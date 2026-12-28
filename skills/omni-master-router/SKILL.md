@@ -1,0 +1,46 @@
+---
+name: omni-master-router
+description: >-
+  Master Auto-Router & Stack Orchestrator across ALL installed Video, 3D, Higgsfield,
+  Website, Mobile App, and Enterprise System Application skills. Automatically detects
+  what the user wants to build—(1) Viral 3D / Roblox / Diorama Videos, (2) Higgsfield
+  Cinematic AI Media, (3) Three.js Interactive 3D Web/Apps, or (4) High-Craft Websites,
+  Mobile Apps (iOS/Android), Dashboards & System Applications—and chains the exact
+  specialist skills (impeccable, ui-ux-pro-max, design-taste-frontend, modern-web-guidance,
+  unslop, threejs-3d-engine, higgsfield-studio, autonomous-viral-3d-studio) without the
+  user needing to memorize individual skill names! Activate on `/omni`, `auto-mode`, or
+  any multi-disciplinary build request.
+---
+
+# Omni Master Router (`omni-master-router`)
+
+Whenever the user gives a task—even in casual Taglish or one sentence without naming any skill—**automatically route and chain the right specialist skills** based on intent:
+
+## Automatic Intent-to-Skill Routing Matrix
+
+### Track 1: Websites, Dashboards, Landing Pages & Web Systems
+Automatically chain in this exact order:
+1. **`modern-web-guidance`** (*FIRST*): Query latest HTML/CSS/JS platform primitives (dialogs, popovers, view transitions, container queries, responsive tables, passkeys, CWV performance) so zero outdated code is written.
+2. **`ui-ux-pro-max`** + **`design-taste-frontend`**: Establish industry-matched design system tokens, typography scale, color logic, plain-language copywriting, and a clear 3-second public opening.
+3. **`impeccable`**: Enforce craft floor, layout rhythm, accessibility, interaction states (hover/focus/loading/empty/error), and subtle motion.
+4. **`unslop`** (*FINAL PASS*): Audit and strip every "AI-generated" tell (no generic purple gradients, no glowing borders, no emoji-stuffed badges, no botsplaining copy, no uneven spacing)—leaving a sharp, product-authentic interface.
+
+### Track 2: Mobile Apps (`iOS / Android / React Native / Flutter / PWA`) & System Applications
+Automatically chain:
+1. **`impeccable`** (`reference/ios.md`, `reference/android.md`, `reference/adapt.native.md`, `reference/harden.md`): Platform-native navigation, touch targets (`>=44pt/48dp`), safe areas, offline/error resilience, and operational clarity (`mode-operate.md`).
+2. **`ui-ux-pro-max`**: Information architecture, role-based dashboard workflows, data tables/charts, and component token consistency.
+3. **`unslop`**: Clean operational chrome where data and primary actions shine without decorative clutter.
+
+### Track 3: Interactive 3D Websites, Configurators & 3D Web/Mobile Views
+Automatically chain:
+1. **`threejs-3d-engine`**: Bootstrap official `mrdoob/three.js` + JSM addons (`GLTFLoader`, `DRACOLoader`, `RoomEnvironment`, `EffectComposer`, `GTAOPass`, `OrbitControls`).
+2. **`modern-web-guidance`** + **`design-taste-frontend`** + **`unslop`**: Frame the 3D canvas inside a high-taste, fast-loading, non-generic UI shell.
+
+### Track 4: Viral 9:16 / 16:9 Video Creation
+Automatically chain:
+1. **`autonomous-viral-3d-studio`**:
+   - *Roblox / `"In This Town"` rule stories* -> Category 1 (`60fps` blocky R6 + 1-word captions).
+   - *3D Explainers ("Sana Ganito" / `"Alam mo ba?"` / Business / Civic / Tech / Finance)* -> Category 2 (`30fps` 3D Diorama / Cel-Shaded Toon + `#0E2A47` Blueprint Simulation + `-14 LUFS` 4-Bus SFX).
+   - *Motorcycles, Cars, Trucks deep technical guides* -> Pair with **`vehicle-3d-explainer-studio`**.
+2. **`threejs-3d-engine`**: Powers the underlying WebGL2/Three.js 3D rigs, `.glb` loaders, and headless Chromium -> FFmpeg MP4 render pipeline.
+3. **`higgsfield-studio`**: Activate whenever photorealistic cinematic B-roll, Soul V2 character shots, Seedance 2.5 / Kling 3.0 / Veo 3.1 motion clips, or Nano Banana Pro anchor visuals are needed alongside or inside the edit!

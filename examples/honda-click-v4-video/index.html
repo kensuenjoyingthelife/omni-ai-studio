@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="UTF-8" />
+<title>Honda Click 125 Version 4 — 3D Cel-Shaded Explainer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #CFE8F7;
+    font-family: 'Plus Jakarta Sans', 'Inter', 'Arial Rounded MT Bold', -apple-system, BlinkMacSystemFont, sans-serif;
+    position: relative;
+  }
+  canvas#webgl {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    z-index: 1;
+  }
+  .ui-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+  }
+  /* Signature 1LEuXnW3q1 Top Yellow Outlined Cartoon Pill Badge */
+  .top-pill {
+    position: absolute;
+    top: 165px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-1.2deg);
+    background: #FFE047;
+    color: #18181B;
+    border: 7px solid #18181B;
+    border-radius: 22px;
+    padding: 16px 42px;
+    font-size: 42px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    box-shadow: 0 10px 0 #18181B;
+  }
+  .top-pill.green {
+    background: #4ADE80;
+  }
+
+  /* Colorway Swatch Indicator Bar (Scene 2) */
+  #colorway-hud {
+    position: absolute;
+    top: 300px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #FFFFFF;
+    border: 6px solid #18181B;
+    border-radius: 24px;
+    padding: 18px 34px;
+    box-shadow: 0 9px 0 #18181B;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    min-width: 720px;
+  }
+  .cw-name {
+    font-size: 36px;
+    font-weight: 900;
+    color: #18181B;
+    letter-spacing: 0.4px;
+  }
+  .cw-dots {
+    display: flex;
+    gap: 20px;
+  }
+  .cw-dot {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 5px solid #18181B;
+    transition: transform 0.1s;
+  }
+  .cw-dot.active {
+    transform: scale(1.28);
+    box-shadow: 0 0 0 5px #FFE047;
+  }
+
+  /* Step Checklist Card (Scene 3 Starting & Scene 7 PMS) */
+  #checklist-card {
+    position: absolute;
+    top: 295px;
+    left: 70px;
+    background: #2E7D5B;
+    border: 8px solid #8B5A2B;
+    border-radius: 18px;
+    padding: 22px 30px;
+    color: #FFFFFF;
+    box-shadow: 0 10px 0 rgba(0,0,0,0.22);
+    display: none;
+    min-width: 470px;
+  }
+  .chk-row {
+    font-size: 30px;
+    font-weight: 900;
+    margin: 9px 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    opacity: 0.48;
+  }
+  .chk-row.done {
+    opacity: 1.0;
+    color: #FFE047;
+  }
+
+  /* Digital Speedometer & Spec Counter Card (Scene 4, 5, 6) */
+  #spec-gauge {
+    position: absolute;
+    top: 295px;
+    right: 68px;
+    background: #141E2E;
+    border: 7px solid #18181B;
+    border-radius: 24px;
+    padding: 22px 34px;
+    color: #FFFFFF;
+    box-shadow: 0 10px 0 #18181B;
+    display: none;
+    min-width: 390px;
+    text-align: center;
+  }
+  .sg-lbl {
+    font-size: 23px;
+    font-weight: 800;
+    color: #93C5FD;
+    letter-spacing: 1px;
+  }
+  .sg-val {
+    font-size: 76px;
+    font-weight: 900;
+    color: #FFE047;
+    line-height: 1.05;
+    margin-top: 4px;
+  }
+  .sg-sub {
+    margin-top: 8px;
+    background: #1E293B;
+    border-radius: 12px;
+    padding: 8px 16px;
+    font-size: 24px;
+    font-weight: 800;
+    color: #4ADE80;
+  }
+
+  /* Floating Cartoon Callout Tag */
+  #floating-tag {
+    position: absolute;
+    top: 605px;
+    left: 72px;
+    background: #FFFFFF;
+    border: 6px solid #18181B;
+    border-radius: 18px;
+    padding: 14px 26px;
+    font-size: 30px;
+    font-weight: 900;
+    color: #18181B;
+    box-shadow: 0 8px 0 #18181B;
+    display: none;
+  }
+
+  /* Exact 1LEuXnW3q1 Lower-Third Clean White Bold Outlined Sentence-Case Captions */
+  .caption-wrap {
+    position: absolute;
+    bottom: 490px;
+    left: 64px;
+    right: 64px;
+    text-align: center;
+  }
+  .caption-text {
+    display: inline;
+    font-size: 56px;
+    font-weight: 900;
+    line-height: 1.24;
+    color: #FFFFFF;
+    -webkit-text-stroke: 11px #18181B;
+    paint-order: stroke fill;
+    filter: drop-shadow(0 6px 0 rgba(24, 24, 27, 0.38));
+  }
+  .w-active {
+    color: #FFE047;
+  }
+</style>
+</head>
+<body>
+  <canvas id="webgl" width="1080" height="1920"></canvas>
+
+  <div class="ui-layer">
+    <div id="top-pill" class="top-pill">HONDA CLICK 125 V4</div>
+
+    <div id="colorway-hud">
+      <div id="cw-name" class="cw-name">MATTE FRESCO BROWN (SAND KHAKI)</div>
+      <div class="cw-dots" id="cw-dots"></div>
+    </div>
+
+    <div id="checklist-card">
+      <div id="chk-1" class="chk-row">1. SIDE STAND ITAAS</div>
+      <div id="chk-2" class="chk-row">2. SMART KEY &amp; METER ON</div>
+      <div id="chk-3" class="chk-row">3. KALIWANG BRAKE</div>
+      <div id="chk-4" class="chk-row">4. ACG SILENT START!</div>
+    </div>
+
+    <div id="spec-gauge">
+      <div id="sg-lbl" class="sg-lbl">DIGITAL SPEEDOMETER</div>
+      <div id="sg-val" class="sg-val">115 km/h</div>
+      <div id="sg-sub" class="sg-sub">50.3 km/L • 11.1 HP eSP</div>
+    </div>
+
+    <div id="floating-tag">111 KG • MAGAAN ISINGIT!</div>
+
+    <div class="caption-wrap">
+      <span id="caption-text" class="caption-text"></span>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from './node_modules/three/build/three.module.js';
+
+    const timelineResp = await fetch('./audio/timeline.json');
+    const TIMELINE = await timelineResp.json();
+    window.__TIMELINE = TIMELINE;
+
+    // 6 Official & Iconic Honda Click 125 v4 Colorways (Starting w/ User's Uploaded Matte Fresco Brown / Sand Khaki!)
+    const COLORWAYS = [
+      { name: "MATTE FRESCO BROWN (SAND KHAKI)", hex: "#C8AE86", rim: "#6E5A44" },
+      { name: "OBSIDIAN BLACK METALLIC",         hex: "#24272D", rim: "#8C734B" },
+      { name: "PEARL ARCTIC WHITE",              hex: "#F4F6F8", rim: "#1F2937" },
+      { name: "PEARL SYLVESTRIS GRAY",           hex: "#7B848E", rim: "#1F2937" },
+      { name: "STELLAR BLUE METALLIC",           hex: "#1E4E9E", rim: "#1F2937" },
+      { name: "PEARL CRIMSON RED",               hex: "#C81E2B", rim: "#1F2937" },
+    ];
+
+    const cwDotsEl = document.getElementById('cw-dots');
+    COLORWAYS.forEach((c, idx) => {
+      const d = document.createElement('div');
+      d.className = 'cw-dot';
+      d.id = `cw-dot-${idx}`;
+      d.style.background = c.hex;
+      cwDotsEl.appendChild(d);
+    });
+
+    // Setup Three.js Cel-Shaded / Toon Renderer matching 1LEuXnW3q1!
+    const canvas = document.getElementById('webgl');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setSize(1080, 1920, false);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    // 4-Band Crisp Cel-Shading Gradient Map
+    const toonData = new Uint8Array([95, 165, 225, 255]);
+    const gradTex = new THREE.DataTexture(toonData, 4, 1, THREE.RedFormat);
+    gradTex.minFilter = THREE.NearestFilter;
+    gradTex.magFilter = THREE.NearestFilter;
+    gradTex.needsUpdate = true;
+
+    const outlineMat = new THREE.MeshBasicMaterial({ color: 0x18181B, side: THREE.BackSide });
+
+    function toonMat(hex) {
+      return new THREE.MeshToonMaterial({ color: hex, gradientMap: gradTex });
+    }
+
+    function addOutlined(parent, geo, mat, outlineThickness = 0.028, castShadow = true) {
+      const grp = new THREE.Group();
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.castShadow = castShadow;
+      mesh.receiveShadow = true;
+      grp.add(mesh);
+      if (outlineThickness > 0) {
+        const out = new THREE.Mesh(geo, outlineMat);
+        out.scale.multiplyScalar(1.0 + outlineThickness);
+        grp.add(out);
+      }
+      parent.add(grp);
+      return { grp, mesh };
+    }
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xCBE7F8);
+
+    const sun = new THREE.DirectionalLight(0xFFFDF5, 2.2);
+    sun.position.set(10, 18, 14);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -15; sun.shadow.camera.right = 15;
+    sun.shadow.camera.top = 15; sun.shadow.camera.bottom = -15;
+    scene.add(sun);
+    scene.add(new THREE.AmbientLight(0xE2F1FF, 1.35));
+
+    // ==================== ENVIRONMENT 1: HONDA SHOWROOM PODIUM (Scenes 1 & 2) ====================
+    const envShowroom = new THREE.Group();
+    scene.add(envShowroom);
+
+    // Showroom Tiled Floor & Cream Wall + Red Stripe (Exact match to 1LEuXnW3q1 Frame 1!)
+    const srFloor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), toonMat(0xECEAE4));
+    srFloor.rotation.x = -Math.PI / 2; srFloor.receiveShadow = true;
+    envShowroom.add(srFloor);
+
+    for (let gx = -12; gx <= 12; gx += 1.5) {
+      const lineX = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.01, 26), new THREE.MeshBasicMaterial({ color: 0xBDB8AE }));
+      lineX.position.set(gx, 0.005, 0); envShowroom.add(lineX);
+      const lineZ = new THREE.Mesh(new THREE.BoxGeometry(26, 0.01, 0.03), new THREE.MeshBasicMaterial({ color: 0xBDB8AE }));
+      lineZ.position.set(0, 0.005, gx); envShowroom.add(lineZ);
+    }
+
+    const srWall = new THREE.Mesh(new THREE.BoxGeometry(36, 20, 0.5), toonMat(0xF5F0E1));
+    srWall.position.set(0, 10, -7.2); envShowroom.add(srWall);
+    const srDado = new THREE.Mesh(new THREE.BoxGeometry(36, 2.5, 0.56), toonMat(0xD62828));
+    srDado.position.set(0, 1.25, -7.15); envShowroom.add(srDado);
+
+    // Circular White Showroom Turntable Podium with Red Rim & Glowing Yellow Bulbs!
+    const podiumGroup = new THREE.Group();
+    addOutlined(podiumGroup, new THREE.CylinderGeometry(2.75, 2.85, 0.28, 40), toonMat(0xD62828), 0.018);
+    const podTop = new THREE.Mesh(new THREE.CylinderGeometry(2.58, 2.58, 0.30, 40), toonMat(0xFFFFFF));
+    podTop.position.y = 0.02; podTop.receiveShadow = true; podiumGroup.add(podTop);
+    for (let b = 0; b < 18; b++) {
+      const ang = (b / 18) * Math.PI * 2;
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 12), new THREE.MeshBasicMaterial({ color: 0xFFE047 }));
+      bulb.position.set(Math.sin(ang) * 2.79, 0.14, Math.cos(ang) * 2.79);
+      podiumGroup.add(bulb);
+    }
+    podiumGroup.position.set(0, 0.14, 0);
+    envShowroom.add(podiumGroup);
+
+    // Wall Key-Board & Clock Prop (from 1LEuXnW3q1 showroom!)
+    addOutlined(envShowroom, new THREE.BoxGeometry(2.4, 1.7, 0.15), toonMat(0xA47148), 0.02).grp.position.set(3.4, 4.6, -6.85);
+    const clk = addOutlined(envShowroom, new THREE.CylinderGeometry(0.55, 0.55, 0.1, 24), toonMat(0xFFFFFF), 0.05);
+    clk.grp.rotation.x = Math.PI / 2; clk.grp.position.set(3.6, 6.4, -6.85);
+
+    // ==================== ENVIRONMENT 2: SUNNY PHILIPPINE HIGHWAY & BARANGAY ROAD (Scenes 3–7) ====================
+    const envRoad = new THREE.Group();
+    scene.add(envRoad);
+
+    const grassPlane = new THREE.Mesh(new THREE.PlaneGeometry(80, 60), toonMat(0x9AE66E));
+    grassPlane.rotation.x = -Math.PI / 2; grassPlane.receiveShadow = true;
+    envRoad.add(grassPlane);
+
+    const asphaltRoad = new THREE.Mesh(new THREE.BoxGeometry(80, 0.08, 6.4), toonMat(0xCBD5E1));
+    asphaltRoad.position.set(0, 0.04, 0.4); asphaltRoad.receiveShadow = true;
+    envRoad.add(asphaltRoad);
+
+    const roadDashes = [];
+    for (let dx = -24; dx <= 24; dx += 3.2) {
+      const d = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.09, 0.18), new THREE.MeshBasicMaterial({ color: 0xFFFFFF }));
+      d.position.set(dx, 0.05, 1.2);
+      envRoad.add(d);
+      roadDashes.push(d);
+    }
+
+    // Scrolling Barangay Houses, Trees & Fiesta Banderitas!
+    const roadScenery = new THREE.Group();
+    envRoad.add(roadScenery);
+    const houseCols = [0xF3E5AB, 0xFDE68A, 0xD1FAE5, 0xFFE4E6];
+    for (let hx = -28; hx <= 28; hx += 9.5) {
+      const hGrp = new THREE.Group();
+      addOutlined(hGrp, new THREE.BoxGeometry(6.8, 4.6, 4.5), toonMat(houseCols[Math.abs(Math.round(hx)) % 4]), 0.018).grp.position.set(0, 2.3, -5.8);
+      addOutlined(hGrp, new THREE.BoxGeometry(6.84, 1.3, 4.54), toonMat(0x52B788), 0.012).grp.position.set(0, 0.65, -5.8);
+      // Window with green-white striped awning (Exact match to 1LEuXnW3q1!)
+      addOutlined(hGrp, new THREE.BoxGeometry(1.8, 1.6, 0.2), toonMat(0xBAE6FD), 0.03).grp.position.set(-1.3, 2.6, -3.5);
+      const awn = addOutlined(hGrp, new THREE.BoxGeometry(2.1, 0.15, 0.8), toonMat(0x22C55E), 0.03);
+      awn.grp.position.set(-1.3, 3.5, -3.2); awn.grp.rotation.x = 0.35;
+
+      // Cartoon Round Puffy Tree
+      addOutlined(hGrp, new THREE.CylinderGeometry(0.28, 0.36, 3.2, 10), toonMat(0x8D5524), 0.04).grp.position.set(4.1, 1.6, -4.8);
+      addOutlined(hGrp, new THREE.SphereGeometry(1.55, 16, 16), toonMat(0x65B741), 0.03).grp.position.set(4.1, 3.9, -4.8);
+      addOutlined(hGrp, new THREE.SphereGeometry(1.1, 14, 14), toonMat(0x7DCE52), 0.03).grp.position.set(4.9, 3.4, -4.4);
+
+      hGrp.position.x = hx;
+      roadScenery.add(hGrp);
+    }
+
+    // Fiesta Banderitas Overhead!
+    const flagCols = [0xEF4444, 0xFACC15, 0x38BDF8, 0x4ADE80, 0xF472B6];
+    for (let fx = -10; fx <= 10; fx += 0.85) {
+      const fl = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.52, 3), new THREE.MeshBasicMaterial({ color: flagCols[Math.abs(Math.round(fx * 2)) % 5] }));
+      fl.rotation.x = Math.PI;
+      fl.position.set(fx, 5.7 - Math.cos(fx * 0.18) * 0.35, -2.0);
+      envRoad.add(fl);
+    }
+
+    // ==================== HERO 3D HONDA CLICK 125 VERSION 4 RIG ====================
+    // Modeled directly after user's uploaded Sand Khaki / Matte Fresco Brown Click 125 v4 photo!
+    const scooter = new THREE.Group();
+    scene.add(scooter);
+
+    const bodyPaintMat = toonMat(COLORWAYS[0].hex);
+    const rimPaintMat = toonMat(COLORWAYS[0].rim);
+    const matteBlackMat = toonMat(0x22252A);
+    const darkGrayMat = toonMat(0x3B4048);
+    const silverMat = toonMat(0xD1D5DB);
+    const seatMat = toonMat(0x1C1F24);
+    const ledGlowMat = new THREE.MeshBasicMaterial({ color: 0xE0F2FE });
+    const tailGlowMat = new THREE.MeshBasicMaterial({ color: 0xEF4444 });
+    const radiatorGlowMat = toonMat(0x38BDF8);
+
+    // 14-inch Sporty Y-Spoke Wheels (Front & Rear)
+    function makeClickWheel(isFront = true) {
+      const wg = new THREE.Group();
+      const tireGeo = new THREE.TorusGeometry(0.42, 0.135, 14, 28);
+      addOutlined(wg, tireGeo, matteBlackMat, 0.035);
+      addOutlined(wg, new THREE.CylinderGeometry(0.30, 0.30, 0.08, 20), rimPaintMat, 0.02).grp.rotation.x = Math.PI / 2;
+      for (let s = 0; s < 5; s++) {
+        const sp = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.56, 0.06), rimPaintMat);
+        sp.rotation.z = (s / 5) * Math.PI;
+        wg.add(sp);
+      }
+      if (isFront) {
+        // Wavy Front Hydraulic Disc Rotor + Nissin-style Caliper!
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.02, 20), silverMat);
+        disc.rotation.x = Math.PI / 2; disc.position.z = 0.07;
+        wg.add(disc);
+      }
+      return wg;
+    }
+
+    const frontWheel = makeClickWheel(true);
+    frontWheel.position.set(0.95, 0.55, 0);
+    scooter.add(frontWheel);
+
+    const rearWheel = makeClickWheel(false);
+    rearWheel.position.set(-0.92, 0.55, 0);
+    scooter.add(rearWheel);
+
+    // Front Telescopic Forks + Painted V4 Front Fender
+    const forkL = addOutlined(scooter, new THREE.CylinderGeometry(0.048, 0.048, 0.85, 12), darkGrayMat, 0.04);
+    forkL.grp.position.set(0.84, 0.88, 0.14); forkL.grp.rotation.z = 0.34;
+    const forkR = addOutlined(scooter, new THREE.CylinderGeometry(0.048, 0.048, 0.85, 12), darkGrayMat, 0.04);
+    forkR.grp.position.set(0.84, 0.88, -0.14); forkR.grp.rotation.z = 0.34;
+
+    const fender = addOutlined(scooter, new THREE.BoxGeometry(0.56, 0.18, 0.34), bodyPaintMat, 0.03);
+    fender.grp.position.set(0.96, 0.96, 0); fender.grp.rotation.z = -0.24;
+
+    // Flat Step-Through Floorboard & Underbody Belly Pan
+    addOutlined(scooter, new THREE.BoxGeometry(0.98, 0.18, 0.52), matteBlackMat, 0.025).grp.position.set(0.02, 0.58, 0);
+    addOutlined(scooter, new THREE.BoxGeometry(0.42, 0.82, 0.48), matteBlackMat, 0.025).grp.position.set(0.46, 1.02, 0);
+
+    // Sharp Aggressive V4 Front Apron Shield + Black Center V-Chest + Dual LED DRLs!
+    const frontShield = addOutlined(scooter, new THREE.BoxGeometry(0.48, 0.88, 0.62), bodyPaintMat, 0.026);
+    frontShield.grp.position.set(0.66, 1.25, 0); frontShield.grp.rotation.z = 0.30;
+
+    // Iconic Black V-Panel on Click 125 v4 Front Nose
+    const vChest = addOutlined(scooter, new THREE.BoxGeometry(0.22, 0.52, 0.42), matteBlackMat, 0.02);
+    vChest.grp.position.set(0.77, 1.44, 0); vChest.grp.rotation.z = 0.34;
+
+    // Sharp V4 Side Boomerang Fairings + Intake Vent Slits
+    for (const sz of [-0.31, 0.31]) {
+      const wing = addOutlined(scooter, new THREE.BoxGeometry(0.52, 0.64, 0.08), bodyPaintMat, 0.03);
+      wing.grp.position.set(0.58, 1.16, sz); wing.grp.rotation.z = 0.22;
+      const slit = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, 0.10), matteBlackMat);
+      slit.position.set(0.56, 1.18, sz * 1.04); slit.rotation.z = 0.22;
+      scooter.add(slit);
+    }
+
+    // Dual Sharp V4 LED Headlights & Eyebrow DRLs
+    for (const hz of [-0.18, 0.18]) {
+      const hl = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.18), ledGlowMat);
+      hl.position.set(0.88, 1.16, hz); hl.rotation.z = 0.25;
+      scooter.add(hl);
+      const drl = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, 0.14), ledGlowMat);
+      drl.position.set(0.82, 1.34, hz * 1.12); drl.rotation.z = 0.48;
+      scooter.add(drl);
+    }
+
+    // Sculpted Rear Body Panels + 18L Underseat Compartment Box + Stepped Black Seat
+    const rearBody = addOutlined(scooter, new THREE.BoxGeometry(1.18, 0.52, 0.58), bodyPaintMat, 0.025);
+    rearBody.grp.position.set(-0.56, 1.04, 0); rearBody.grp.rotation.z = -0.14;
+
+    const seatGrp = new THREE.Group();
+    const seatMesh = addOutlined(seatGrp, new THREE.BoxGeometry(1.06, 0.22, 0.52), seatMat, 0.028);
+    seatMesh.grp.position.set(-0.52, 0.11, 0);
+    seatGrp.position.set(0.0, 1.24, 0); // Pivot at front hinge so 18L U-Box can open in Scene 6!
+    scooter.add(seatGrp);
+
+    // Rear Grab Bar + LED Taillight + Sporty Muffler & CVT Airbox + Liquid-Cooled Radiator Highlight
+    addOutlined(scooter, new THREE.BoxGeometry(0.36, 0.10, 0.48), matteBlackMat, 0.03).grp.position.set(-1.12, 1.38, 0);
+    const tailLed = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 0.28), tailGlowMat);
+    tailLed.position.set(-1.18, 1.24, 0); scooter.add(tailLed);
+
+    // Left CVT Transmission Case & Right Liquid-Cooled eSP Radiator + Exhaust Muffler
+    addOutlined(scooter, new THREE.BoxGeometry(0.76, 0.28, 0.18), matteBlackMat, 0.03).grp.position.set(-0.62, 0.62, 0.28);
+    const exhaust = addOutlined(scooter, new THREE.CylinderGeometry(0.11, 0.13, 0.78, 14), matteBlackMat, 0.035);
+    exhaust.grp.rotation.z = Math.PI / 2 - 0.16; exhaust.grp.position.set(-0.68, 0.64, -0.32);
+
+    const radiatorMesh = addOutlined(scooter, new THREE.BoxGeometry(0.28, 0.28, 0.08), radiatorGlowMat, 0.03);
+    radiatorMesh.grp.position.set(-0.34, 0.68, -0.28);
+
+    // Animated Side Stand (Kicks UP with safety switch glow in Scene 3!)
+    const sideStandPivot = new THREE.Group();
+    sideStandPivot.position.set(-0.08, 0.48, 0.26);
+    const standBar = addOutlined(sideStandPivot, new THREE.CylinderGeometry(0.028, 0.024, 0.52, 10), matteBlackMat, 0.05);
+    standBar.grp.position.set(-0.08, -0.22, 0.06);
+    standBar.grp.rotation.z = -0.32;
+    standBar.grp.rotation.x = 0.25;
+    scooter.add(sideStandPivot);
+
+    // Steering Handlebar Cowl, Full Digital Panel Meter, Mirrors, & Silver Brake Levers!
+    const steerGroup = new THREE.Group();
+    steerGroup.position.set(0.56, 1.66, 0);
+    addOutlined(steerGroup, new THREE.BoxGeometry(0.32, 0.22, 0.48), bodyPaintMat, 0.03);
+    addOutlined(steerGroup, new THREE.BoxGeometry(0.22, 0.18, 0.36), matteBlackMat, 0.02).grp.position.set(0.08, 0.05, 0);
+
+    // Glowing Blue Digital Panel Meter + Smart Key Knob
+    const digiMeter = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 0.24), new THREE.MeshBasicMaterial({ color: 0x1E293B }));
+    digiMeter.position.set(-0.08, 0.13, 0); steerGroup.add(digiMeter);
+
+    const smartKeyGlow = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.016, 10, 20), new THREE.MeshBasicMaterial({ color: 0x334155 }));
+    smartKeyGlow.rotation.y = Math.PI / 2;
+    smartKeyGlow.position.set(0.41, 1.38, -0.11);
+    scooter.add(smartKeyGlow);
+
+    // Handlebars + Left Rear Brake Lever + Right Starter Button + Angular V4 Mirrors
+    for (const side of [-1, 1]) {
+      const grip = addOutlined(steerGroup, new THREE.CylinderGeometry(0.036, 0.036, 0.34, 12), matteBlackMat, 0.05);
+      grip.grp.rotation.x = Math.PI / 2; grip.grp.position.set(-0.04, 0.02, side * 0.38);
+
+      const lever = addOutlined(steerGroup, new THREE.BoxGeometry(0.04, 0.025, 0.22), silverMat, 0.05);
+      lever.grp.position.set(0.06, 0.02, side * 0.40);
+      if (side === 1) window.__leftBrakeLever = lever.grp;
+
+      const stalk = addOutlined(steerGroup, new THREE.CylinderGeometry(0.016, 0.016, 0.32, 8), matteBlackMat, 0.06);
+      stalk.grp.position.set(0.0, 0.22, side * 0.26); stalk.grp.rotation.x = side * 0.25;
+      const mir = addOutlined(steerGroup, new THREE.BoxGeometry(0.06, 0.12, 0.22), matteBlackMat, 0.04);
+      mir.grp.position.set(0.0, 0.38, side * 0.35);
+    }
+    const starterBtn = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 12), new THREE.MeshBasicMaterial({ color: 0x334155 }));
+    starterBtn.position.set(-0.08, 0.05, -0.27);
+    steerGroup.add(starterBtn);
+
+    scooter.add(steerGroup);
+
+    // ==================== SIGNATURE "ALAM MO BA?" ROUND-HEAD CEL-SHADED RIDER CHARACTER ====================
+    // Matches 1LEuXnW3q1 1:1 (Big round warm-tan head, cute pill eyes, blue vest w/ white dashed stitching, white open-face helmet!)
+    const rider = new THREE.Group();
+    scene.add(rider);
+
+    // Cute Cartoon Face Canvas Texture
+    function makeToonFace(happy = true) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#C98C50';
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = '#18181B';
+      ctx.fillStyle = '#18181B';
+      ctx.lineWidth = 11;
+      ctx.lineCap = 'round';
+      // Brows
+      ctx.beginPath(); ctx.moveTo(74, 86); ctx.lineTo(104, 84); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(152, 84); ctx.lineTo(182, 86); ctx.stroke();
+      // Glossy oval eyes + white catchlight
+      ctx.beginPath(); ctx.ellipse(90, 118, 12, 16, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(166, 118, 12, 16, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.arc(87, 112, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(163, 112, 4.5, 0, Math.PI * 2); ctx.fill();
+      // Smile
+      ctx.strokeStyle = '#18181B';
+      ctx.fillStyle = '#991B1B';
+      if (happy) {
+        ctx.beginPath(); ctx.arc(128, 150, 20, 0.15, Math.PI - 0.15); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(128, 154, 15, 0.2, Math.PI - 0.2); ctx.stroke();
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    const rHeadGrp = new THREE.Group();
+    addOutlined(rHeadGrp, new THREE.SphereGeometry(0.46, 24, 24), toonMat(0xC98C50), 0.04);
+
+    // Crisp 3D Cartoon Eyes, Catchlights, Brows & Smile on Front (+Z of rHeadGrp)!
+    const blackBasic = new THREE.MeshBasicMaterial({ color: 0x18181B });
+    const whiteBasic = new THREE.MeshBasicMaterial({ color: 0xFFFFFF });
+    const mouthBasic = new THREE.MeshBasicMaterial({ color: 0x991B1B });
+    for (const ex of [-0.15, 0.15]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), blackBasic);
+      eye.scale.set(1.0, 1.32, 0.5);
+      eye.position.set(ex, 0.02, 0.435);
+      rHeadGrp.add(eye);
+
+      const glint = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 10), whiteBasic);
+      glint.position.set(ex - 0.016, 0.05, 0.465);
+      rHeadGrp.add(glint);
+
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.032, 0.04), blackBasic);
+      brow.position.set(ex, 0.16, 0.43);
+      rHeadGrp.add(brow);
+    }
+    const smile = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.022, 8, 16, Math.PI), mouthBasic);
+    smile.rotation.z = Math.PI;
+    smile.position.set(0, -0.10, 0.44);
+    rHeadGrp.add(smile);
+
+    // White Open-Face Helmet (Covers Back/Sides/Top while leaving +Z Front Face 100% Open!)
+    const helmetGrp = new THREE.Group();
+    const helmBack = addOutlined(helmetGrp, new THREE.SphereGeometry(0.515, 24, 24, Math.PI * 0.22, Math.PI * 1.56, 0, Math.PI * 0.85), toonMat(0xF8FAFC), 0.04);
+    helmBack.grp.rotation.y = Math.PI / 2;
+    const helmVisor = addOutlined(helmetGrp, new THREE.CylinderGeometry(0.53, 0.53, 0.14, 24, 1, true, -0.7, 1.4), toonMat(0x1E3A5F), 0.03);
+    helmVisor.grp.position.y = 0.26;
+    rHeadGrp.add(helmetGrp);
+
+    // Neat Black Hair Cap (Leaves Face Below Y=+0.18 Completely Visible!)
+    const hairGrp = addOutlined(rHeadGrp, new THREE.SphereGeometry(0.485, 22, 22, 0, Math.PI * 2, 0, Math.PI * 0.36), toonMat(0x18181B), 0.035);
+    rHeadGrp.position.y = 2.25;
+    rider.add(rHeadGrp);
+
+    // Pill-Shaped Blue Vest Torso (Exact match to 1LEuXnW3q1!)
+    const rTorso = addOutlined(rider, new THREE.CapsuleGeometry(0.32, 0.48, 12, 20), toonMat(0x299FD8), 0.045);
+    rTorso.grp.position.y = 1.42;
+
+    // White Collar + Vertical White Dashed Seam
+    for (let dy = 1.15; dy <= 1.62; dy += 0.11) {
+      const st = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.055, 0.03), new THREE.MeshBasicMaterial({ color: 0xFFFFFF }));
+      st.position.set(0.325, dy, 0); rider.add(st);
+    }
+
+    // Slender Cartoon Black Limbs & Brown Shoes
+    const armL = addOutlined(rider, new THREE.CapsuleGeometry(0.058, 0.56, 8, 12), toonMat(0x27201C), 0.08);
+    const armR = addOutlined(rider, new THREE.CapsuleGeometry(0.058, 0.56, 8, 12), toonMat(0x27201C), 0.08);
+    const legL = addOutlined(rider, new THREE.CapsuleGeometry(0.068, 0.62, 8, 12), toonMat(0x27201C), 0.08);
+    const legR = addOutlined(rider, new THREE.CapsuleGeometry(0.068, 0.62, 8, 12), toonMat(0x27201C), 0.08);
+    addOutlined(legL.grp, new THREE.SphereGeometry(0.11, 12, 12), toonMat(0x8D4925), 0.07).grp.position.set(0.05, -0.35, 0);
+    addOutlined(legR.grp, new THREE.SphereGeometry(0.11, 12, 12), toonMat(0x8D4925), 0.07).grp.position.set(0.05, -0.35, 0);
+
+    // LTO Driver's License Prop Card (Scene 7 Safety Outro!)
+    const licenseCard = new THREE.Group();
+    addOutlined(licenseCard, new THREE.BoxGeometry(0.04, 0.44, 0.68), toonMat(0xFFFFFF), 0.04);
+    const licHeader = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.10, 0.64), new THREE.MeshBasicMaterial({ color: 0xDC2626 }));
+    licHeader.position.y = 0.15; licenseCard.add(licHeader);
+    const licSeal = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.05, 16), toonMat(0xFFE047));
+    licSeal.rotation.z = Math.PI / 2; licSeal.position.set(0, -0.04, 0.16); licenseCard.add(licSeal);
+    licenseCard.visible = false;
+    rider.add(licenseCard);
+
+    const camera = new THREE.PerspectiveCamera(34, 1080 / 1920, 0.2, 150);
+
+    function setRiderSeated(seated = true) {
+      if (seated) {
+        armL.grp.position.set(0.24, 1.56, 0.24); armL.grp.rotation.set(0, 0, -1.15);
+        armR.grp.position.set(0.24, 1.56, -0.24); armR.grp.rotation.set(0, 0, -1.15);
+        legL.grp.position.set(0.16, 0.92, 0.20); legL.grp.rotation.set(0, 0, -0.45);
+        legR.grp.position.set(0.16, 0.92, -0.20); legR.grp.rotation.set(0, 0, -0.45);
+      } else {
+        armL.grp.position.set(0.0, 1.42, 0.40); armL.grp.rotation.set(0.35, 0, 0);
+        armR.grp.position.set(0.25, 1.58, -0.42); armR.grp.rotation.set(-0.6, 0, -0.8);
+        legL.grp.position.set(0, 0.65, 0.16); legL.grp.rotation.set(0, 0, 0);
+        legR.grp.position.set(0, 0.65, -0.16); legR.grp.rotation.set(0, 0, 0);
+      }
+    }
+
+    // ==================== DETERMINISTIC FRAME RENDER FUNCTION f(frame) ====================
+    const topPillEl = document.getElementById('top-pill');
+    const cwHudEl = document.getElementById('colorway-hud');
+    const cwNameEl = document.getElementById('cw-name');
+    const chkCardEl = document.getElementById('checklist-card');
+    const specGaugeEl = document.getElementById('spec-gauge');
+    const sgLblEl = document.getElementById('sg-lbl');
+    const sgValEl = document.getElementById('sg-val');
+    const sgSubEl = document.getElementById('sg-sub');
+    const floatTagEl = document.getElementById('floating-tag');
+    const captionEl = document.getElementById('caption-text');
+
+    // Floating Cartoon Callout Tag positioned cleanly above lower-third captions
+    floatTagEl.style.top = '1125px';
+    floatTagEl.style.left = '50%';
+    floatTagEl.style.transform = 'translateX(-50%)';
+    floatTagEl.style.whiteSpace = 'nowrap';
+
+    sun.shadow.bias = -0.0018;
+    sun.shadow.normalBias = 0.035;
+
+    // Rotate rider head group +90deg around Y so face & visor face +X (forward along the Click 125!)
+    rHeadGrp.rotation.y = Math.PI / 2 - 0.35;
+
+    window.renderFrame = (frame) => {
+      const t = frame / TIMELINE.fps;
+      let sc = TIMELINE.scenes[TIMELINE.scenes.length - 1];
+      for (const s of TIMELINE.scenes) {
+        if (t >= s.start && t < s.end) { sc = s; break; }
+      }
+      const st = t - sc.start;
+      const sDur = Math.max(0.1, sc.end - sc.start);
+      const u = Math.min(1.0, Math.max(0.0, st / sDur));
+
+      // Top Cartoon Pill Badge
+      topPillEl.textContent = sc.badge;
+      topPillEl.className = sc.index === 6 ? 'top-pill green' : 'top-pill';
+
+      // Reset dynamic overlays
+      cwHudEl.style.display = 'none';
+      chkCardEl.style.display = 'none';
+      specGaugeEl.style.display = 'none';
+      floatTagEl.style.display = 'none';
+      licenseCard.visible = false;
+      seatGrp.rotation.z = 0;
+      scooter.rotation.set(0, 0, 0);
+      rider.rotation.set(0, 0, 0);
+      rHeadGrp.rotation.y = Math.PI / 2 - 0.38; // Looking 3/4 forward-right toward viewer!
+
+      // Sync Lower-Third Sentence-Case Outlined Caption + Active Yellow Word!
+      let activePhrase = null;
+      for (const p of TIMELINE.phrases) {
+        if (t >= p.start && t <= p.end) { activePhrase = p; break; }
+      }
+      if (activePhrase) {
+        captionEl.innerHTML = activePhrase.words.map(w => {
+          const isSpeaking = (t >= w.start - 0.04 && t <= w.end + 0.08);
+          return isSpeaking ? `<span class="w-active">${w.word}</span>` : w.word;
+        }).join(' ');
+      } else {
+        captionEl.innerHTML = '';
+      }
+
+      if (sc.index === 0) {
+        // Scene 1: Wide Showroom Podium Hook (Full Turntable + Rider + Sand Khaki V4!)
+        envShowroom.visible = true; envRoad.visible = false;
+        bodyPaintMat.color.set(COLORWAYS[0].hex);
+        rimPaintMat.color.set(COLORWAYS[0].rim);
+        sideStandPivot.rotation.z = 0.0;
+        scooter.position.set(0, 0.28, 0.15);
+        scooter.rotation.y = -0.45 + u * 0.35;
+
+        rider.visible = true;
+        helmetGrp.visible = false; hairGrp.visible = true;
+        setRiderSeated(true);
+        rider.position.set(-0.22, 0.42, 0.15);
+        rider.rotation.y = scooter.rotation.y;
+
+        floatTagEl.style.display = 'block';
+        floatTagEl.textContent = '✨ VERSION 4 • MATTE FRESCO BROWN';
+
+        camera.fov = 38; camera.updateProjectionMatrix();
+        camera.position.set(0.2, 2.55, 10.4 - u * 0.8);
+        camera.lookAt(0, 1.35, 0);
+
+      } else if (sc.index === 1) {
+        // Scene 2: All 6 Official Honda Click 125 v4 Colorways Showcase on Rotating Turntable!
+        envShowroom.visible = true; envRoad.visible = false;
+        rider.visible = false;
+        cwHudEl.style.display = 'flex';
+        sideStandPivot.rotation.z = 0.0;
+
+        const cIdx = st < 2.6 ? 0 : Math.min(5, Math.floor(((st - 2.6) / Math.max(0.5, sDur - 2.8)) * 6));
+        bodyPaintMat.color.set(COLORWAYS[cIdx].hex);
+        rimPaintMat.color.set(COLORWAYS[cIdx].rim);
+        cwNameEl.textContent = COLORWAYS[cIdx].name;
+        COLORWAYS.forEach((_, idx) => {
+          document.getElementById(`cw-dot-${idx}`).className = idx === cIdx ? 'cw-dot active' : 'cw-dot';
+        });
+
+        scooter.position.set(0, 0.28, 0.2);
+        scooter.rotation.y = -0.55 + st * 0.58;
+
+        camera.fov = 38; camera.updateProjectionMatrix();
+        camera.position.set(0.3, 2.35, 9.2);
+        camera.lookAt(0, 1.15, 0.1);
+
+      } else if (sc.index === 2) {
+        // Scene 3: Exact Step-by-Step Starting Sequence (Side Stand -> Smart Key/Meter -> Left Brake -> ACG Start!)
+        envShowroom.visible = false; envRoad.visible = true;
+        bodyPaintMat.color.set(COLORWAYS[0].hex);
+        rimPaintMat.color.set(COLORWAYS[0].rim);
+        chkCardEl.style.display = 'block';
+        document.getElementById('chk-1').textContent = '1. SIDE STAND ITAAS';
+        document.getElementById('chk-2').textContent = '2. SMART KEY & METER ON';
+        document.getElementById('chk-3').textContent = '3. KALIWANG BRAKE';
+        document.getElementById('chk-4').textContent = '4. ACG SILENT START!';
+
+        const step1 = st > 2.2;
+        const step2 = st > 5.8;
+        const step3 = st > 9.2;
+        const step4 = st > 11.8;
+        document.getElementById('chk-1').className = step1 ? 'chk-row done' : 'chk-row';
+        document.getElementById('chk-2').className = step2 ? 'chk-row done' : 'chk-row';
+        document.getElementById('chk-3').className = step3 ? 'chk-row done' : 'chk-row';
+        document.getElementById('chk-4').className = step4 ? 'chk-row done' : 'chk-row';
+
+        // Kick Side Stand UP cleanly parallel to floorboard!
+        const standProg = Math.min(1.0, Math.max(0.0, (st - 2.2) / 0.6));
+        sideStandPivot.rotation.z = standProg * 1.45;
+        sideStandPivot.visible = standProg < 0.98;
+
+        smartKeyGlow.material.color.setHex(step2 ? 0x38BDF8 : 0x334155);
+        digiMeter.material.color.setHex(step2 ? 0x38BDF8 : 0x1E293B);
+        if (window.__leftBrakeLever) {
+          window.__leftBrakeLever.rotation.y = step3 ? -0.28 : 0.0;
+        }
+        starterBtn.material.color.setHex(step4 ? 0x22C55E : 0xEF4444);
+
+        const idleVib = step4 ? Math.sin(frame * 1.7) * 0.008 : 0;
+        scooter.position.set(0.2, 0.08 + idleVib, 0.8);
+        scooter.rotation.y = 0.42;
+        rider.visible = false;
+
+        camera.fov = 38; camera.updateProjectionMatrix();
+        const camLift = Math.min(1.0, Math.max(0.0, (st - 4.0) / 3.2));
+        camera.position.set(1.1 - camLift * 1.6, 1.45 + camLift * 0.95, 6.2 - camLift * 1.2);
+        camera.lookAt(0.25 + camLift * 0.25, 0.95 + camLift * 0.65, 0.7);
+
+      } else if (sc.index === 3) {
+        // Scene 4: How to Use / Smooth Throttle & Combi Brake System (Full Rider & Scooter Side-3/4 View!)
+        envShowroom.visible = false; envRoad.visible = true;
+        sideStandPivot.visible = false;
+        scooter.position.set(0, 0.08, 0.8);
+        scooter.rotation.y = 0.08;
+
+        rider.visible = true; helmetGrp.visible = true; hairGrp.visible = false;
+        setRiderSeated(true);
+        rider.position.set(-0.28, 0.22, 0.8);
+        rider.rotation.y = 0.08;
+
+        const spd = 0.16;
+        frontWheel.rotation.z -= spd * 1.6;
+        rearWheel.rotation.z -= spd * 1.6;
+        roadScenery.position.x = -((st * 4.2) % 9.5);
+        roadDashes.forEach((d, idx) => { d.position.x = -24 + ((idx * 3.2 - st * 4.2) % 48 + 48) % 48; });
+
+        const braking = st > (sDur - 4.2);
+        scooter.rotation.z = braking ? -0.045 : 0.0;
+        floatTagEl.style.display = 'block';
+        floatTagEl.textContent = braking ? '🛑 COMBI BRAKE (HARAP + LIKOD)' : '⚖️ 111 KG • MAGAAN ISINGIT!';
+
+        camera.fov = 38; camera.updateProjectionMatrix();
+        camera.position.set(0.4, 2.15, 9.6);
+        camera.lookAt(0.0, 1.45, 0.6);
+
+      } else if (sc.index === 4) {
+        // Scene 5: Top Speed 110–115 km/h + 50.3 km/L Fuel Economy Counter!
+        envShowroom.visible = false; envRoad.visible = true;
+        sideStandPivot.visible = false;
+        specGaugeEl.style.display = 'block';
+        sgLblEl.textContent = 'TOP SPEED TEST (125cc eSP)';
+
+        const accel = Math.min(1.0, Math.pow(st / (sDur * 0.62), 0.78));
+        const kmh = Math.round(45 + accel * 70);
+        sgValEl.textContent = `${kmh} km/h`;
+        sgSubEl.textContent = '50.3 km/L WMTC • 11.1 HP';
+
+        scooter.position.set(-0.25, 0.08 + Math.sin(frame * 0.9) * 0.01, 0.85);
+        scooter.rotation.y = 0.24;
+        rider.visible = true; helmetGrp.visible = true; hairGrp.visible = false;
+        setRiderSeated(true);
+        rider.position.set(-0.55, 0.22, 0.78);
+        rider.rotation.y = 0.24;
+        rider.rotation.z = -0.07;
+
+        frontWheel.rotation.z -= 0.55;
+        rearWheel.rotation.z -= 0.55;
+        roadScenery.position.x = -((st * 11.5) % 9.5);
+        roadDashes.forEach((d, idx) => { d.position.x = -24 + ((idx * 3.2 - st * 11.5) % 48 + 48) % 48; });
+
+        camera.fov = 38; camera.updateProjectionMatrix();
+        camera.position.set(2.8, 2.25, 8.8);
+        camera.lookAt(-0.1, 1.45, 0.8);
+
+      } else if (sc.index === 5) {
+        // Scene 6: Long Ride & Uphill Performance (Liquid-Cooled Radiator, 5.5L = 270km Range, USB-C, 18L U-Box!)
+        envShowroom.visible = false; envRoad.visible = true;
+        sideStandPivot.visible = false;
+        specGaugeEl.style.display = 'block';
+        sgLblEl.textContent = 'LONG RIDE & AHON';
+        sgValEl.textContent = '270+ km';
+        sgSubEl.textContent = '5.5L TANK • LIQUID-COOLED';
+
+        const firstHalf = st < (sDur * 0.55);
+        scooter.position.set(-0.2, firstHalf ? 0.22 : 0.08, 0.85);
+        scooter.rotation.z = firstHalf ? 0.11 : 0.0;
+        scooter.rotation.y = firstHalf ? -0.12 : -0.38;
+        radiatorGlowMat.color.setHex(0x38BDF8);
+
+        if (firstHalf) {
+          rider.visible = true; helmetGrp.visible = true; hairGrp.visible = false;
+          setRiderSeated(true);
+          rider.position.set(-0.48, 0.35, 0.80);
+          rider.rotation.z = 0.11; rider.rotation.y = -0.12;
+          frontWheel.rotation.z -= 0.35; rearWheel.rotation.z -= 0.35;
+          roadScenery.position.x = -((st * 6.5) % 9.5);
+          floatTagEl.style.display = 'block';
+          floatTagEl.textContent = '❄️ LIQUID-COOLED RADIATOR (IWAS OVERHEAT)';
+        } else {
+          rider.visible = false;
+          seatGrp.rotation.z = 0.52;
+          floatTagEl.style.display = 'block';
+          floatTagEl.textContent = '🔌 USB TYPE-C + 18L COMPARTMENT';
+        }
+
+        camera.fov = 38; camera.updateProjectionMatrix();
+        camera.position.set(-0.6, 2.35, 9.4);
+        camera.lookAt(-0.1, 1.4, 0.8);
+
+      } else {
+        // Scene 7: PMS Maintenance & LTO License Safety Outro (Full Character + License + Parked Click V4!)
+        envShowroom.visible = false; envRoad.visible = true;
+        sideStandPivot.visible = true; sideStandPivot.rotation.z = 0.0;
+        chkCardEl.style.display = 'block';
+        document.getElementById('chk-1').textContent = '✓ ENGINE OIL: 1,500 KM';
+        document.getElementById('chk-2').textContent = '✓ COOLANT & GEAR OIL';
+        document.getElementById('chk-3').textContent = '✓ TIRE: 29 / 33 PSI';
+        document.getElementById('chk-4').textContent = '✓ LISENSYA AT HELMET!';
+        document.getElementById('chk-1').className = 'chk-row done';
+        document.getElementById('chk-2').className = st > 2.0 ? 'chk-row done' : 'chk-row';
+        document.getElementById('chk-3').className = st > 4.2 ? 'chk-row done' : 'chk-row';
+        document.getElementById('chk-4').className = st > 6.5 ? 'chk-row done' : 'chk-row';
+
+        scooter.position.set(-0.95, 0.08, 0.35);
+        scooter.rotation.y = 0.42;
+
+        // Rider facing camera directly holding LTO Driver's License!
+        rider.visible = true; helmetGrp.visible = true; hairGrp.visible = false;
+        setRiderSeated(false);
+        rider.position.set(0.88, 0.08, 1.25);
+        rider.rotation.set(0, -Math.PI / 2, 0);
+        rHeadGrp.rotation.y = Math.PI / 2; // Face straight toward camera!
+        licenseCard.visible = true;
+        licenseCard.position.set(0.45, 1.50, -0.48);
+        licenseCard.rotation.y = -0.15;
+
+        camera.fov = 38; camera.updateProjectionMatrix();
+        camera.position.set(0.15, 2.25, 9.2 - u * 0.5);
+        camera.lookAt(0.1, 1.45, 0.8);
+      }
+
+      renderer.render(scene, camera);
+    };
+
+    window.renderFrame(0);
+    window.__READY = true;
+  </script>
+</body>
+</html>

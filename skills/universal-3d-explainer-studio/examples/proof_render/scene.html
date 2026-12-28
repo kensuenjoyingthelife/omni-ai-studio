@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Dual-Category Viral 3D Studio — Live Proof Engine</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #0E2A47;
+    font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    position: relative;
+  }
+  canvas#webgl {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    z-index: 1;
+  }
+  .hud-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .watermark {
+    position: absolute;
+    top: 225px;
+    right: 68px;
+    font-size: 62px;
+    font-weight: 900;
+    color: rgba(255, 255, 255, 0.36);
+    letter-spacing: -3px;
+  }
+  .state-pill {
+    position: absolute;
+    top: 220px;
+    left: 68px;
+    background: rgba(20, 29, 43, 0.95);
+    border: 3px dashed #F5C430;
+    border-radius: 16px;
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.28);
+  }
+  .state-ring {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 4px dashed #F5C430;
+    flex-shrink: 0;
+  }
+  .state-title {
+    color: #FFFFFF;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+  }
+  .state-sub {
+    color: #CBD5E1;
+    font-size: 21px;
+    font-weight: 500;
+    margin-top: 3px;
+  }
+  svg.pointers {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+  }
+  .callout-card {
+    position: absolute;
+    border-radius: 15px;
+    padding: 16px 28px;
+    box-shadow: 0 10px 24px rgba(13, 27, 42, 0.3);
+    text-align: center;
+  }
+  .callout-yellow { background: #F5C430; color: #0F172A; }
+  .callout-red { background: #E04F5F; color: #FFFFFF; }
+  .callout-card .c-head { font-size: 29px; font-weight: 900; }
+  .callout-card .c-sub { font-size: 21px; font-weight: 600; margin-top: 2px; }
+
+  .ratio-wrap {
+    position: absolute;
+    top: 205px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .ratio-card {
+    background: #182230;
+    border-radius: 22px;
+    padding: 24px 56px;
+    display: flex;
+    align-items: center;
+    gap: 54px;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.24);
+    min-width: 660px;
+    justify-content: center;
+  }
+  .ratio-col { display: flex; flex-direction: column; align-items: center; }
+  .ratio-num { font-size: 92px; font-weight: 900; line-height: 1; }
+  .ratio-label { margin-top: 8px; font-size: 28px; font-weight: 800; color: #FFFFFF; letter-spacing: 1px; }
+  .ratio-arrow { font-size: 56px; color: #E2E8F0; font-weight: 700; }
+  .ratio-subpill {
+    background: #182230;
+    color: #F1F5F9;
+    font-size: 25px;
+    font-weight: 600;
+    padding: 12px 30px;
+    border-radius: 14px;
+  }
+
+  .concept-header {
+    position: absolute;
+    top: 340px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 94px;
+    font-weight: 900;
+    color: #F5C430;
+    letter-spacing: -1px;
+    text-shadow: 0 10px 28px rgba(0,0,0,0.35);
+  }
+
+  .caption-box {
+    position: absolute;
+    bottom: 430px;
+    left: 60px;
+    right: 60px;
+    text-align: center;
+    font-size: 62px;
+    font-weight: 900;
+    line-height: 1.18;
+    color: #FFFFFF;
+    -webkit-text-stroke: 12px #0D1B2A;
+    paint-order: stroke fill;
+    filter: drop-shadow(0 6px 10px rgba(13, 27, 42, 0.45));
+  }
+  .kw-yellow { color: #F5C430; }
+  .kw-red { color: #F87171; }
+
+  /* Category 1: Roblox 1-Word Center-Low Caption + Floating Comic Sticker */
+  .roblox-caption {
+    position: absolute;
+    top: 68.5%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 86px;
+    font-weight: 900;
+    color: #FFFFFF;
+    -webkit-text-stroke: 16px #000000;
+    paint-order: stroke fill;
+    filter: drop-shadow(0 10px 14px rgba(0,0,0,0.55));
+    letter-spacing: -1px;
+  }
+  .roblox-sticker {
+    position: absolute;
+    top: 390px;
+    right: 135px;
+    background: #EF4444;
+    color: #FFFFFF;
+    font-size: 56px;
+    font-weight: 900;
+    padding: 14px 30px;
+    border-radius: 22px;
+    border: 7px solid #000000;
+    transform: rotate(9deg);
+    box-shadow: 0 10px 0 #000000;
+  }
+  .roblox-counter-tag {
+    position: absolute;
+    top: 300px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.82);
+    color: #FFD13B;
+    font-size: 42px;
+    font-weight: 900;
+    padding: 10px 28px;
+    border-radius: 14px;
+    border: 3px solid #FFD13B;
+  }
+</style>
+</head>
+<body>
+  <canvas id="webgl" width="1080" height="1920"></canvas>
+
+  <!-- CAT 2 SHOT A: EDSA-TAFT HIGH CORRIDOR -->
+  <div id="hud-corridor" class="hud-layer">
+    <div class="watermark">S</div>
+    <div class="state-pill">
+      <div class="state-ring"></div>
+      <div>
+        <div class="state-title">HIPOTETIKAL NA DISENYO</div>
+        <div class="state-sub">Gamit ang dating lane • 3D simulation</div>
+      </div>
+    </div>
+    <svg class="pointers">
+      <line x1="530" y1="620" x2="795" y2="855" stroke="#0D1B2A" stroke-width="10" stroke-linecap="round"/>
+      <line x1="530" y1="620" x2="795" y2="855" stroke="#F5C430" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="795" cy="855" r="11" fill="#F5C430" stroke="#0D1B2A" stroke-width="5"/>
+      <line x1="780" y1="990" x2="885" y2="1145" stroke="#0D1B2A" stroke-width="10" stroke-linecap="round"/>
+      <line x1="780" y1="990" x2="885" y2="1145" stroke="#E04F5F" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="885" cy="1145" r="11" fill="#E04F5F" stroke="#0D1B2A" stroke-width="5"/>
+    </svg>
+    <div class="callout-card callout-yellow" style="top: 545px; left: 250px;">
+      <div class="c-head">YUNG LANE KANINA</div>
+    </div>
+    <div class="callout-card callout-red" style="top: 905px; left: 635px;">
+      <div class="c-head">GASTOS</div>
+      <div class="c-sub">pagpapagawa, pondo</div>
+    </div>
+    <div class="caption-box">
+      yung <span class="kw-yellow">lane</span> na tinanggal,<br/>may <span class="kw-red">gastos</span> din
+    </div>
+  </div>
+
+  <!-- CAT 2 SHOT B: STUDIO VOID X-RAY ISOLATION -->
+  <div id="hud-void" class="hud-layer" style="display:none;">
+    <div class="watermark" style="color: rgba(15,23,42,0.22);">S</div>
+    <div class="ratio-wrap">
+      <div class="ratio-card">
+        <div class="ratio-col">
+          <div class="ratio-num" style="color:#4ADE80;">1</div>
+          <div class="ratio-label">BUS</div>
+        </div>
+        <div class="ratio-arrow">→</div>
+        <div class="ratio-col">
+          <div class="ratio-num" style="color:#FFFFFF;">50</div>
+          <div class="ratio-label">TAO</div>
+        </div>
+      </div>
+      <div class="ratio-subpill">43 nakaupo + 7 nakatayo</div>
+    </div>
+    <div class="caption-box">
+      kasya sa isang <span class="kw-yellow">bus</span>
+    </div>
+  </div>
+
+  <!-- CAT 2 SHOT C: 1JSKoiiAXe DEEP NAVY #0E2A47 SIMULATION STAGE (BUS BUNCHING) -->
+  <div id="hud-blueprint" class="hud-layer" style="display:none;">
+    <div class="watermark">S</div>
+    <div class="state-pill">
+      <div class="state-ring"></div>
+      <div>
+        <div class="state-title">HALIMBAWANG SIMULATION</div>
+        <div class="state-sub">Isang ruta, tatlong sasakyan</div>
+      </div>
+    </div>
+    <div class="concept-header">BUS BUNCHING</div>
+    <div class="caption-box">
+      nag-aabot na yung <span class="kw-yellow">dalawang bus</span>
+    </div>
+  </div>
+
+  <!-- CAT 1 SHOT D: ROBLOX "IN THIS TOWN..." 3D BLOCKY R6 CINEMA -->
+  <div id="hud-roblox" class="hud-layer" style="display:none;">
+    <div class="roblox-counter-tag">LIES TOLD: 0</div>
+    <div class="roblox-sticker">+1 LIE!</div>
+    <div class="roblox-caption">TOWN</div>
+  </div>
+
+  <script type="module">
+    import * as THREE from './node_modules/three/build/three.module.js';
+
+    const canvas = document.getElementById('webgl');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setSize(1080, 1920, false);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    const clay = (hex, opts = {}) => new THREE.MeshStandardMaterial({
+      color: hex,
+      roughness: opts.roughness ?? 0.74,
+      metalness: opts.metalness ?? 0.04,
+      transparent: opts.transparent ?? false,
+      opacity: opts.opacity ?? 1.0,
+      depthWrite: opts.depthWrite ?? true,
+    });
+
+    function makeCar(colorHex) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.72, 4.1), clay(colorHex, { roughness: 0.52 }));
+      body.position.y = 0.56;
+      body.castShadow = true;
+      g.add(body);
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.62, 2.25), clay(colorHex, { roughness: 0.48 }));
+      cabin.position.set(0, 1.15, -0.15);
+      cabin.castShadow = true;
+      g.add(cabin);
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.46, 2.30), clay(0x1E293B, { roughness: 0.25 }));
+      glass.position.set(0, 1.14, -0.15);
+      g.add(glass);
+      return g;
+    }
+
+    function makeBus(xray = false, mainColor = 0xF8FAFC, stripeColor = 0x0284C7) {
+      const g = new THREE.Group();
+      const lower = new THREE.Mesh(new THREE.BoxGeometry(2.65, 1.05, 11.2), clay(mainColor, { roughness: 0.55 }));
+      lower.position.y = 0.85;
+      lower.castShadow = true;
+      g.add(lower);
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.68, 0.30, 11.24), clay(stripeColor));
+      stripe.position.y = 0.95;
+      g.add(stripe);
+
+      if (xray) {
+        const seatMat = clay(0x1D4ED8);
+        const skinColors = [0xC68E65, 0xB97C52, 0xD19C72];
+        const shirtColors = [0xF59E0B, 0x38BDF8, 0xEC4899, 0x22C55E, 0xE2E8F0, 0xA855F7];
+        let idx = 0;
+        for (let row = -4.5; row <= 4.4; row += 0.88) {
+          for (const sx of [-0.92, -0.44, 0.44, 0.92]) {
+            const seat = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.55, 0.38), seatMat);
+            seat.position.set(sx, 1.35, row);
+            g.add(seat);
+            if (idx < 43) {
+              const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.46, 12), clay(shirtColors[idx % shirtColors.length]));
+              torso.position.set(sx, 1.72, row);
+              g.add(torso);
+              const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), clay(skinColors[idx % 3]));
+              head.position.set(sx, 2.08, row);
+              g.add(head);
+            }
+            idx++;
+          }
+        }
+        const shell = new THREE.Mesh(
+          new THREE.BoxGeometry(2.66, 1.55, 11.2),
+          clay(0xE2E8F0, { transparent: true, opacity: 0.22, depthWrite: false, roughness: 0.2 })
+        );
+        shell.position.y = 2.12;
+        g.add(shell);
+      } else {
+        const upper = new THREE.Mesh(new THREE.BoxGeometry(2.65, 1.48, 11.2), clay(mainColor, { roughness: 0.5 }));
+        upper.position.y = 2.1;
+        upper.castShadow = true;
+        g.add(upper);
+        const win = new THREE.Mesh(new THREE.BoxGeometry(2.68, 0.85, 10.4), clay(0x1E293B, { roughness: 0.22 }));
+        win.position.y = 2.22;
+        g.add(win);
+        const sign = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.26, 0.08), new THREE.MeshBasicMaterial({ color: 0xF5C430 }));
+        sign.position.set(0, 2.6, 5.62);
+        g.add(sign);
+      }
+      return g;
+    }
+
+    // ================= 1. CORRIDOR SCENE =================
+    const sceneCorridor = new THREE.Scene();
+    sceneCorridor.background = new THREE.Color(0xC9DCF2);
+    sceneCorridor.fog = new THREE.Fog(0xD8E5F3, 75, 230);
+    const sun1 = new THREE.DirectionalLight(0xFFF3DC, 2.5);
+    sun1.position.set(-45, 75, 35);
+    sun1.castShadow = true;
+    sun1.shadow.mapSize.set(2048, 2048);
+    sun1.shadow.camera.left = -65; sun1.shadow.camera.right = 65;
+    sun1.shadow.camera.top = 95; sun1.shadow.camera.bottom = -95;
+    sceneCorridor.add(sun1);
+    sceneCorridor.add(new THREE.HemisphereLight(0xDCEBFF, 0x7A828E, 1.05));
+
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(46, 260), clay(0x525862, { roughness: 0.86 }));
+    road.rotation.x = -Math.PI / 2; road.position.z = -50; road.receiveShadow = true;
+    sceneCorridor.add(road);
+
+    const canopy = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.25, 240), clay(0x5EA89C));
+    canopy.position.set(-4.2, 3.2, -50);
+    sceneCorridor.add(canopy);
+
+    for (let z = 40; z > -130; z -= 2.2) {
+      const col = (Math.abs(Math.round(z)) % 2 === 0) ? 0xF5C430 : 0x1E293B;
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.75, 1.05), clay(col));
+      bar.position.set(-1.7, 0.38, z);
+      sceneCorridor.add(bar);
+    }
+    const b1 = makeBus(false); b1.position.set(-7.6, 0, 10); sceneCorridor.add(b1);
+    const b2 = makeBus(false); b2.position.set(0.3, 0, -14); sceneCorridor.add(b2);
+
+    const carPalette = [0xDC2626, 0xF8FAFC, 0x334155, 0x94A3B8, 0xB91C1C, 0xE2E8F0, 0x1E3A8A];
+    let cIdx = 0;
+    for (const laneX of [3.5, 6.7, 9.9, -11.5, -14.7]) {
+      for (let z = 36; z > -125; z -= 6.4) {
+        const c = makeCar(carPalette[cIdx % carPalette.length]);
+        c.position.set(laneX, 0, z + (cIdx % 2) * 0.7);
+        sceneCorridor.add(c);
+        cIdx++;
+      }
+    }
+    const bufferLane = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.08, 240), clay(0x2A3441));
+    bufferLane.position.set(12.9, 0.04, -50); sceneCorridor.add(bufferLane);
+    for (const edgeX of [11.6, 14.2]) {
+      const yLine = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 240), new THREE.MeshBasicMaterial({ color: 0xF5C430 }));
+      yLine.position.set(edgeX, 0.08, -50); sceneCorridor.add(yLine);
+    }
+    const wideSidewalk = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.32, 240), clay(0xCBD5E1));
+    wideSidewalk.position.set(17.5, 0.16, -50); sceneCorridor.add(wideSidewalk);
+
+    const bldgColors = [0xE5D3B3, 0xDCE3EA, 0xCBD5E1, 0xD6C7B2, 0xE2E8F0];
+    for (let i = 0; i < 14; i++) {
+      const h = 14 + (i % 5) * 8;
+      const b = new THREE.Mesh(new THREE.BoxGeometry(16, h, 14), clay(bldgColors[i % 5]));
+      b.position.set(27 + (i % 2) * 5, h / 2, 25 - i * 13);
+      sceneCorridor.add(b);
+      const lb = new THREE.Mesh(new THREE.BoxGeometry(18, h + 6, 14), clay(bldgColors[(i + 2) % 5]));
+      lb.position.set(-29 - (i % 2) * 5, (h + 6) / 2, 20 - i * 14);
+      sceneCorridor.add(lb);
+    }
+    const camCorridor = new THREE.PerspectiveCamera(32, 1080 / 1920, 0.5, 400);
+    camCorridor.position.set(2.2, 24.5, 48);
+    camCorridor.lookAt(2.5, 2.5, -45);
+
+    // ================= 2. STUDIO VOID X-RAY BUS =================
+    const sceneVoid = new THREE.Scene();
+    sceneVoid.background = new THREE.Color(0xD5D0C8);
+    const sun2 = new THREE.DirectionalLight(0xFFF6E5, 2.3);
+    sun2.position.set(22, 36, 18); sun2.castShadow = true;
+    sceneVoid.add(sun2);
+    sceneVoid.add(new THREE.HemisphereLight(0xF8FAFC, 0x94A3B8, 1.1));
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(18.5, 0.4, 70), clay(0xB8B4AE, { roughness: 0.88 }));
+    slab.position.y = -0.2; slab.receiveShadow = true; sceneVoid.add(slab);
+
+    const fpMat = new THREE.MeshBasicMaterial({ color: 0xD46A6A });
+    for (const cx of [-7.2, -3.6, 0.0, 3.6, 7.2]) {
+      for (let cz = -20; cz <= 20; cz += 7.5) {
+        for (const [bw, bd, bx, bz] of [[2.1, 0.09, 0, -2.3], [2.1, 0.09, 0, 2.3], [0.09, 4.6, -1.05, 0], [0.09, 4.6, 1.05, 0]]) {
+          const edge = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.03, bd), fpMat);
+          edge.position.set(cx + bx, 0.025, cz + bz); sceneVoid.add(edge);
+        }
+      }
+    }
+    const xrayBus = makeBus(true); xrayBus.position.set(0, 0.02, 1.2); sceneVoid.add(xrayBus);
+    const camVoid = new THREE.PerspectiveCamera(26, 1080 / 1920, 0.5, 250);
+    camVoid.position.set(-22, 23, 25); camVoid.lookAt(0, -1.5, 0);
+
+    // ================= 3. 1JSKoiiAXe DEEP NAVY #0E2A47 BUS BUNCHING STAGE =================
+    const sceneBlueprint = new THREE.Scene();
+    sceneBlueprint.background = new THREE.Color(0x0E2A47);
+    const sun3 = new THREE.DirectionalLight(0xFFF6E5, 2.4);
+    sun3.position.set(-18, 32, 22); sun3.castShadow = true;
+    sceneBlueprint.add(sun3);
+    sceneBlueprint.add(new THREE.HemisphereLight(0x93C5FD, 0x0F172A, 0.95));
+
+    // Curved transit road arc
+    const ringGeo = new THREE.RingGeometry(16.5, 23.5, 64);
+    ringGeo.rotateX(-Math.PI / 2);
+    const ringRoad = new THREE.Mesh(ringGeo, clay(0x64748B, { roughness: 0.82 }));
+    ringRoad.position.set(14, 0, 4);
+    ringRoad.receiveShadow = true;
+    sceneBlueprint.add(ringRoad);
+
+    const curbGeo = new THREE.RingGeometry(23.5, 24.4, 64);
+    curbGeo.rotateX(-Math.PI / 2);
+    const curbMesh = new THREE.Mesh(curbGeo, clay(0xCBD5E1));
+    curbMesh.position.set(14, 0.05, 4);
+    sceneBlueprint.add(curbMesh);
+
+    // Two bunched buses nose-to-tail!
+    const leadBus = makeBus(false, 0xF8FAFC, 0x991B1B);
+    leadBus.position.set(-5.2, 0.05, 8.2);
+    leadBus.rotation.y = 0.24;
+    sceneBlueprint.add(leadBus);
+
+    const trailBus = makeBus(false, 0xFACC15, 0x1E293B);
+    trailBus.position.set(-6.0, 0.05, -4.6);
+    trailBus.rotation.y = -0.22;
+    sceneBlueprint.add(trailBus);
+
+    // Bus stop platform + commuter with blue umbrella
+    const stopPad = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 5.2), clay(0xE2E8F0));
+    stopPad.position.set(-9.4, 0.11, 5.5);
+    sceneBlueprint.add(stopPad);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.7, 12), clay(0xE2E8F0));
+    pole.position.set(-9.6, 1.35, 4.5);
+    sceneBlueprint.add(pole);
+    const signDisk = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.12, 20), clay(0xF5C430));
+    signDisk.rotation.z = Math.PI / 2;
+    signDisk.position.set(-9.6, 2.55, 4.5);
+    sceneBlueprint.add(signDisk);
+    const personTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 1.15, 14), clay(0x0284C7));
+    personTorso.position.set(-9.1, 1.35, 4.8);
+    sceneBlueprint.add(personTorso);
+    const personHead = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 16), clay(0xC68E65));
+    personHead.position.set(-9.1, 2.15, 4.8);
+    sceneBlueprint.add(personHead);
+    const umbrella = new THREE.Mesh(new THREE.ConeGeometry(1.35, 0.55, 10), clay(0x38BDF8));
+    umbrella.position.set(-9.1, 2.95, 4.8);
+    sceneBlueprint.add(umbrella);
+
+    const camBlueprint = new THREE.PerspectiveCamera(32, 1080 / 1920, 0.5, 250);
+    camBlueprint.position.set(-25.0, 27.0, 32.0);
+    camBlueprint.lookAt(-5.5, 0.8, 2.2);
+
+    // ================= 4. CATEGORY 1: ROBLOX "IN THIS TOWN" BLOCKY R6 =================
+    const sceneRoblox = new THREE.Scene();
+    sceneRoblox.background = new THREE.Color(0x3898FF);
+    const sun4 = new THREE.DirectionalLight(0xFFF9EB, 2.6);
+    sun4.position.set(14, 26, 18); sun4.castShadow = true;
+    sceneRoblox.add(sun4);
+    sceneRoblox.add(new THREE.HemisphereLight(0xBAE6FD, 0x4ADE80, 1.1));
+
+    // Bright green Roblox town grass + gray sidewalk
+    const grass = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), clay(0x4ADE80, { roughness: 0.8 }));
+    grass.rotation.x = -Math.PI / 2; grass.receiveShadow = true;
+    sceneRoblox.add(grass);
+    const rRoad = new THREE.Mesh(new THREE.BoxGeometry(14, 0.12, 100), clay(0x475569));
+    rRoad.position.set(0, 0.06, -10); sceneRoblox.add(rRoad);
+
+    // Create 2D Canvas Decal Face for Blocky R6 Character!
+    function makeR6FaceTexture(expr = 'shock') {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#F3C38E';
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = '#111827';
+      ctx.fillStyle = '#111827';
+      ctx.lineCap = 'round';
+      if (expr === 'shock') {
+        // Expressive brows
+        ctx.lineWidth = 12;
+        ctx.beginPath(); ctx.moveTo(52, 74); ctx.lineTo(100, 58); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(204, 74); ctx.lineTo(156, 58); ctx.stroke();
+        // Big white eyes + pupils
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.ellipse(82, 108, 24, 28, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(174, 108, 24, 28, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#111827';
+        ctx.beginPath(); ctx.arc(84, 110, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(172, 110, 10, 0, Math.PI * 2); ctx.fill();
+        // Open O-mouth
+        ctx.fillStyle = '#991B1B';
+        ctx.beginPath(); ctx.ellipse(128, 178, 26, 30, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else {
+        // Smug bully face
+        ctx.lineWidth = 12;
+        ctx.beginPath(); ctx.moveTo(55, 68); ctx.lineTo(104, 84); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(201, 68); ctx.lineTo(152, 84); ctx.stroke();
+        ctx.fillStyle = '#111827';
+        ctx.beginPath(); ctx.arc(84, 108, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(172, 108, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(128, 162, 34, 0.15, Math.PI - 0.15); ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeBlockyR6(torsoHex, legsHex, hairHex, expr, lieBlocks = 0) {
+      const g = new THREE.Group();
+      const skinMat = clay(0xF3C38E, { roughness: 0.45 });
+      const faceMat = new THREE.MeshStandardMaterial({ map: makeR6FaceTexture(expr), roughness: 0.45 });
+      //Legs
+      for (const lx of [-0.52, 0.52]) {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.95, 0.98), clay(legsHex, { roughness: 0.5 }));
+        leg.position.set(lx, 0.98, 0); leg.castShadow = true; g.add(leg);
+      }
+      // Torso
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(1.98, 1.98, 0.98), clay(torsoHex, { roughness: 0.48 }));
+      torso.position.set(0, 2.95, 0); torso.castShadow = true; g.add(torso);
+      // Arms
+      for (const [ax, rotZ] of [[-1.5, 0.22], [1.5, -0.28]]) {
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.95, 0.96), skinMat);
+        arm.position.set(ax, 2.95, 0); arm.rotation.z = rotZ; arm.castShadow = true; g.add(arm);
+      }
+      // Classic Rounded Blocky R6 Head with 2D Face Front
+      const headMats = [skinMat, skinMat, skinMat, skinMat, faceMat, skinMat];
+      const head = new THREE.Mesh(new THREE.BoxGeometry(1.18, 1.18, 1.18), headMats);
+      head.position.set(0, 4.55, 0); head.castShadow = true; g.add(head);
+      // Chunky Roblox Hair / Beanie
+      const hair = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.45, 1.32), clay(hairHex, { roughness: 0.55 }));
+      hair.position.set(0, 5.22, 0); g.add(hair);
+
+      // Visible World Rule: Stacked Red Lie Blocks on Head!
+      for (let b = 0; b < lieBlocks; b++) {
+        const blk = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.48, 1.05), clay(b % 2 === 0 ? 0xEF4444 : 0xDC2626, { roughness: 0.35 }));
+        blk.position.set(0, 5.72 + b * 0.5, 0); blk.castShadow = true; g.add(blk);
+      }
+      return g;
+    }
+
+    const heroR6 = makeBlockyR6(0xF59E0B, 0x1E3A8A, 0x451A03, 'shock', 0);
+    heroR6.position.set(-0.85, 0, 0);
+    heroR6.rotation.y = 0.22;
+    sceneRoblox.add(heroR6);
+
+    const bullyR6 = makeBlockyR6(0xDC2626, 0x18181B, 0x111827, 'smug', 6);
+    bullyR6.position.set(1.95, 0, -2.4);
+    bullyR6.rotation.y = -0.35;
+    sceneRoblox.add(bullyR6);
+
+    // Background Brick Town Houses
+    for (const [hx, hz, col] of [[-11, -14, 0xB45309], [11, -16, 0x2563EB], [0, -26, 0xE2E8F0]]) {
+      const house = new THREE.Mesh(new THREE.BoxGeometry(9, 10, 9), clay(col));
+      house.position.set(hx, 5, hz); sceneRoblox.add(house);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(7.2, 4.2, 4), clay(0x7F1D1D));
+      roof.position.set(hx, 12.1, hz); roof.rotation.y = Math.PI / 4; sceneRoblox.add(roof);
+    }
+
+    // Measured Roblox Camera: FOV 50 at 7.8 units + subtle -4.5 deg Dutch Roll!
+    const camRoblox = new THREE.PerspectiveCamera(50, 1080 / 1920, 0.2, 200);
+    camRoblox.position.set(-0.2, 4.25, 7.6);
+    camRoblox.lookAt(0.2, 4.1, 0);
+    camRoblox.rotation.z = -0.075;
+
+    window.setShot = (mode) => {
+      document.getElementById('hud-corridor').style.display = mode === 'corridor' ? 'block' : 'none';
+      document.getElementById('hud-void').style.display = mode === 'void_xray' ? 'block' : 'none';
+      document.getElementById('hud-blueprint').style.display = mode === 'blueprint_loop' ? 'block' : 'none';
+      document.getElementById('hud-roblox').style.display = mode === 'roblox_town' ? 'block' : 'none';
+
+      if (mode === 'corridor') renderer.render(sceneCorridor, camCorridor);
+      else if (mode === 'void_xray') renderer.render(sceneVoid, camVoid);
+      else if (mode === 'blueprint_loop') renderer.render(sceneBlueprint, camBlueprint);
+      else if (mode === 'roblox_town') renderer.render(sceneRoblox, camRoblox);
+    };
+
+    window.setShot('corridor');
+    window.__READY = true;
+  </script>
+</body>
+</html>

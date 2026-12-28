@@ -1,0 +1,8 @@
+node_modules/
+frames_tmp/
+*.pyc
+__pycache__/
+.DS_Store
+*.zip
+*.wav
+*.mp4
