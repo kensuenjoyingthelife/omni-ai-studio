@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090B" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Andromeda" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <title>ANDROMEDA — Multi-Agent Engineering Command Studio</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
@@ -16,6 +23,17 @@
       background-color: #09090B;
       color: #FAFAFA;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .pocket-shell-sim {
+      max-width: 394px !important;
+      margin-left: auto;
+      margin-right: auto;
+      border-left: 1px solid #27272A;
+      border-right: 1px solid #27272A;
+      box-shadow: 0 0 0 9999px #030304;
+    }
+    .safe-bottom-nav {
+      padding-bottom: max(6px, env(safe-area-inset-bottom));
     }
     /* Heavy Condensed Industrial Display matching HOGTIDE / bossrod.games */
     .font-display {
@@ -140,14 +158,14 @@
   </style>
 </head>
 <body class="bg-[#09090B] text-[#FAFAFA] antialiased selection:bg-white selection:text-black">
-  <div class="w-full min-h-screen flex flex-col max-w-full">
+  <div id="studioShell" class="w-full min-h-screen flex flex-col max-w-full pb-[62px] md:pb-0">
 
     <!-- =======================================================================
          TOP GLOBAL HEADER BAR (BOSSROD / INDUSTRIAL MONOCHROME STYLE)
          ======================================================================= -->
-    <header class="w-full bg-[#09090B] border-b border-[#242429] px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <header class="w-full bg-[#09090B] border-b border-[#242429] px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
       <!-- Brand Mark + Title -->
-      <div class="flex items-center gap-3 min-w-0">
+      <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-8 h-8 border border-[#3F3F46] bg-[#101013] flex items-center justify-center shrink-0" aria-hidden="true">
           <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="12 2 22 20 2 20 12 2"></polygon>
@@ -157,31 +175,49 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-display text-[22px] text-white">ANDROMEDA</span>
-            <span class="badge-white">v2.6</span>
+            <span class="badge-white">PWA</span>
           </div>
-          <p id="hudClock" class="text-[12px] font-mono text-[#71717A] tabular truncate">SYS 00:00:00.000 · CAVEMAN + RTK -88.6% TOKENS</p>
+          <p id="hudClock" class="text-[12px] font-mono text-[#71717A] tabular truncate">SYS 00:00:00.000 · RTK -88.6%</p>
         </div>
       </div>
 
-      <!-- Primary View Switcher: STUDIO LOBBY (Outside) <-> 4-CAM CCTV (Inside) -->
-      <div class="flex items-center gap-2 flex-wrap">
-        <button type="button" id="navLobbyBtn" class="btn-ghost-stark min-h-[38px] px-3.5 flex items-center gap-2">
+      <!-- Primary View Switcher + Phone UI Simulator + PWA Install -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" id="navLobbyBtn" class="hidden md:flex btn-ghost-stark min-h-[38px] px-3 items-center gap-1.5">
           <span>STUDIO LOBBY</span>
           <span aria-hidden="true">↓</span>
         </button>
-        <button type="button" id="navCctvBtn" class="btn-primary-stark min-h-[38px] px-3.5 flex items-center gap-2">
+        <button type="button" id="navCctvBtn" class="hidden md:flex btn-primary-stark min-h-[38px] px-3 items-center gap-1.5">
           <span>4-CAM MATRIX</span>
           <span aria-hidden="true">↗</span>
         </button>
-        <button type="button" id="openQuotaBtn" class="btn-ghost-stark min-h-[38px] px-3 flex items-center gap-2 tabular" title="Daily & Weekly usage % per model">
-          <span id="hudQuotaSummary">QUOTA D:38% W:49%</span>
+        <button type="button" id="togglePhoneSimBtn" class="hidden md:flex btn-ghost-stark min-h-[38px] px-3 items-center gap-1.5" title="Preview exact 390px Pocket Phone CCTV layout">
+          <span>PHONE UI</span>
           <span aria-hidden="true">▶</span>
+        </button>
+        <button type="button" id="openQuotaBtn" class="btn-ghost-stark min-h-[38px] px-2.5 flex items-center gap-1.5 tabular" title="Daily & Weekly usage % per model">
+          <span id="hudQuotaSummary">D:38% W:49%</span>
+          <span aria-hidden="true">▶</span>
+        </button>
+        <button type="button" id="installAppBtn" hidden class="btn-primary-stark min-h-[38px] px-3 items-center gap-1.5">
+          <span>INSTALL APP</span>
+          <span aria-hidden="true">↗</span>
+        </button>
+        <button type="button" id="openPwaModalBtn" class="btn-ghost-stark min-h-[38px] px-2.5 flex items-center gap-1.5" title="Download offline mobile app or install PWA">
+          <span>APP / PWA</span>
+          <span aria-hidden="true">↓</span>
         </button>
       </div>
     </header>
 
-    <!-- PER-MODEL DAILY & WEEKLY QUOTA STRIP (ALWAYS VISIBLE TELEMETRY) -->
-    <section aria-label="Model daily and weekly usage limits" class="w-full bg-[#0D0D10] border-b border-[#242429] px-3 sm:px-5 py-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+    <!-- MOBILE COLLAPSIBLE QUOTA TOGGLE BAR (VISIBLE IN PHONE / POCKET MODE) -->
+    <button type="button" id="mobileQuotaDrawerToggle" class="md:hidden w-full bg-[#101013] border-b border-[#242429] px-3 py-2 flex items-center justify-between text-[12px] font-mono tabular">
+      <span class="text-[#A1A1AA]">MODEL QUOTAS (4 ROUTES)</span>
+      <span id="mobileQuotaCompactText" class="text-white font-bold">DAILY 38% · WEEKLY 49% ▾</span>
+    </button>
+
+    <!-- PER-MODEL DAILY & WEEKLY QUOTA STRIP -->
+    <section id="quotaStripSection" aria-label="Model daily and weekly usage limits" class="hidden md:grid w-full bg-[#0D0D10] border-b border-[#242429] px-3 sm:px-5 py-2 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
       <div id="quotaStripCards" class="contents"></div>
     </section>
 
@@ -728,7 +764,82 @@
       </div>
     </footer>
 
+    <!-- =======================================================================
+         MOBILE & POCKET CCTV THUMB-ZONE BOTTOM NAVIGATION BAR (>=48PX TARGETS)
+         ======================================================================= -->
+    <nav id="mobilePocketNav" aria-label="Mobile pocket CCTV camera switcher" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#09090B] border-t border-[#27272A] safe-bottom-nav px-1.5 pt-1.5 grid grid-cols-6 gap-1">
+      <button type="button" data-mnav="lobby" class="mnav-btn btn-ghost-stark min-h-[46px] px-1 flex flex-col items-center justify-center leading-tight">
+        <span class="text-[11px] font-bold tracking-wider">LOBBY</span>
+      </button>
+      <button type="button" data-mnav="1" class="mnav-btn btn-primary-stark min-h-[46px] px-1 flex flex-col items-center justify-center leading-tight">
+        <span class="text-[11px] font-bold tracking-wider">CAM 1</span>
+      </button>
+      <button type="button" data-mnav="2" class="mnav-btn btn-ghost-stark min-h-[46px] px-1 flex flex-col items-center justify-center leading-tight">
+        <span class="text-[11px] font-bold tracking-wider">CAM 2</span>
+      </button>
+      <button type="button" data-mnav="3" class="mnav-btn btn-ghost-stark min-h-[46px] px-1 flex flex-col items-center justify-center leading-tight">
+        <span class="text-[11px] font-bold tracking-wider">CAM 3</span>
+      </button>
+      <button type="button" data-mnav="4" class="mnav-btn btn-ghost-stark min-h-[46px] px-1 flex flex-col items-center justify-center leading-tight">
+        <span class="text-[11px] font-bold tracking-wider">CAM 4</span>
+      </button>
+      <button type="button" data-mnav="all" class="mnav-btn btn-ghost-stark min-h-[46px] px-1 flex flex-col items-center justify-center leading-tight">
+        <span class="text-[11px] font-bold tracking-wider">ALL 4</span>
+      </button>
+    </nav>
+
   </div>
+
+  <!-- MODAL: MOBILE APP / PWA INSTALL & OFFLINE DOWNLOAD -->
+  <dialog id="pwaDialog" class="w-full max-w-lg bg-[#101013] text-white border border-[#3F3F46] p-5">
+    <div class="flex items-center justify-between pb-3 border-b border-[#242429]">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="badge-white">PWA</span>
+          <span class="font-display text-[24px]">MOBILE APP &amp; OFFLINE DOWNLOAD</span>
+        </div>
+        <p class="text-[12px] text-[#A1A1AA] mt-0.5">Install on Android / iPhone Home Screen or download standalone offline app</p>
+      </div>
+      <button type="button" id="closePwaDialogBtn" class="btn-ghost-stark min-h-[34px] px-3">CLOSE ✕</button>
+    </div>
+
+    <div class="py-4 space-y-3.5 text-[12px]">
+      <p id="installStatus" role="status" tabindex="-1" class="text-[#22C55E] font-mono hidden"></p>
+
+      <!-- Option 1: Direct Offline App Download + Pocket Simulator -->
+      <div class="p-3.5 bg-[#09090B] border border-[#242429] space-y-2.5">
+        <div class="kicker text-white">01 · INSTANT OFFLINE APP FILE &amp; PHONE SIMULATOR</div>
+        <p class="text-[#A1A1AA] leading-relaxed">Download the self-contained <code class="text-white">Andromeda-Pocket-Studio.html</code> file straight to your phone or laptop, or toggle the 390px Pocket Phone UI right now.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" id="downloadOfflineAppBtn" class="btn-primary-stark min-h-[44px] px-3 flex items-center justify-center gap-2">
+            <span>DOWNLOAD APP FILE</span><span>↓</span>
+          </button>
+          <button type="button" id="modalTogglePhoneBtn" class="btn-ghost-stark min-h-[44px] px-3 flex items-center justify-center gap-2">
+            <span>PREVIEW PHONE UI</span><span>▶</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Option 2: Native PWA Home Screen Installation (Android & iOS) -->
+      <div class="p-3.5 bg-[#09090B] border border-[#242429] space-y-2">
+        <div class="kicker text-white">02 · INSTALL AS FULLSCREEN NATIVE PWA (ANDROID &amp; IOS)</div>
+        <div class="border-t border-[#222227] pt-1 font-mono text-[12px]">
+          <div class="spec-row">
+            <span class="text-[#71717A]">ANDROID CHROME</span>
+            <span class="text-white text-right">Tap ⋮ Menu -&gt; Add to Home screen / Install app</span>
+          </div>
+          <div class="spec-row">
+            <span class="text-[#71717A]">IPHONE SAFARI</span>
+            <span class="text-white text-right">Tap Share ⬆ -&gt; Add to Home Screen</span>
+          </div>
+          <div class="spec-row border-b-0">
+            <span class="text-[#71717A]">OFFLINE BUNDLE</span>
+            <span class="text-[#22C55E] text-right">manifest.webmanifest + sw.js + icons ready</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
   <!-- MODAL: PER-MODEL DAILY & WEEKLY USAGE LIMITS + OMNIROUTE -->
   <dialog id="quotaDialog" class="w-full max-w-lg bg-[#101013] text-white border border-[#3F3F46] p-5">
@@ -758,6 +869,9 @@
       // =======================================================================
       const state = {
         viewMode: 'cctv', // 'lobby' | 'cctv'
+        phoneSimMode: false,
+        mobileFocusCam: 1, // 1 | 2 | 3 | 4 | 'all' (used on <768px or phoneSimMode)
+        mobileQuotaOpen: false,
         activeProject: 'website',
         activeScreen: 'overview',
         activeFile: 'DESIGN.md',
@@ -844,8 +958,54 @@
       };
 
       // =======================================================================
-      // 2. VIEW SWITCHER: OUTSIDE LOBBY <-> INSIDE 4-CAM MATRIX
+      // 2. VIEW SWITCHER & POCKET PHONE MODE (<768px OR DESKTOP PHONE UI SIM)
       // =======================================================================
+      function isPocketActive() {
+        return state.phoneSimMode || window.innerWidth < 768;
+      }
+
+      function syncMobileNavHighlight() {
+        const activeToken = state.viewMode === 'lobby' ? 'lobby' : String(state.mobileFocusCam);
+        document.querySelectorAll('.mnav-btn').forEach(b => {
+          const isAct = b.dataset.mnav === activeToken;
+          b.className = (isAct ? 'mnav-btn btn-primary-stark' : 'mnav-btn btn-ghost-stark') +
+            ' min-h-[46px] px-1 flex flex-col items-center justify-center leading-tight';
+        });
+      }
+
+      function applyPhoneSimulatorChrome() {
+        const shell = document.getElementById('studioShell');
+        const nav = document.getElementById('mobilePocketNav');
+        const qToggle = document.getElementById('mobileQuotaDrawerToggle');
+        const qSec = document.getElementById('quotaStripSection');
+        const simBtn = document.getElementById('togglePhoneSimBtn');
+
+        shell.classList.toggle('pocket-shell-sim', state.phoneSimMode);
+        if (state.phoneSimMode) {
+          shell.classList.add('pb-[66px]');
+          nav.classList.remove('md:hidden');
+          nav.style.maxWidth = '394px';
+          nav.style.margin = '0 auto';
+          qToggle.classList.remove('md:hidden');
+          if (!state.mobileQuotaOpen) {
+            qSec.classList.remove('md:grid');
+            qSec.classList.add('hidden');
+          }
+          if (simBtn) simBtn.innerHTML = '<span>DESKTOP UI</span><span aria-hidden="true">↗</span>';
+        } else {
+          nav.classList.add('md:hidden');
+          nav.style.maxWidth = '';
+          nav.style.margin = '';
+          qToggle.classList.add('md:hidden');
+          if (!state.mobileQuotaOpen) {
+            qSec.classList.add('md:grid');
+          }
+          if (simBtn) simBtn.innerHTML = '<span>PHONE UI</span><span aria-hidden="true">▶</span>';
+        }
+        updateMonitorLayout();
+        syncMobileNavHighlight();
+      }
+
       function setViewMode(mode) {
         state.viewMode = mode;
         const lobby = document.getElementById('lobbyView');
@@ -856,15 +1016,17 @@
         if (mode === 'lobby') {
           lobby.classList.remove('hidden');
           cctv.classList.add('hidden');
-          bLobby.className = 'btn-primary-stark min-h-[38px] px-3.5 flex items-center gap-2';
-          bCctv.className = 'btn-ghost-stark min-h-[38px] px-3.5 flex items-center gap-2';
+          bLobby.className = 'hidden md:flex btn-primary-stark min-h-[38px] px-3 items-center gap-1.5';
+          bCctv.className = 'hidden md:flex btn-ghost-stark min-h-[38px] px-3 items-center gap-1.5';
         } else {
           lobby.classList.add('hidden');
           cctv.classList.remove('hidden');
-          bLobby.className = 'btn-ghost-stark min-h-[38px] px-3.5 flex items-center gap-2';
-          bCctv.className = 'btn-primary-stark min-h-[38px] px-3.5 flex items-center gap-2';
+          bLobby.className = 'hidden md:flex btn-ghost-stark min-h-[38px] px-3 items-center gap-1.5';
+          bCctv.className = 'hidden md:flex btn-primary-stark min-h-[38px] px-3 items-center gap-1.5';
+          updateMonitorLayout();
           requestAnimationFrame(runRealDomCustomerAudit);
         }
+        syncMobileNavHighlight();
       }
 
       document.getElementById('navLobbyBtn').addEventListener('click', () => setViewMode('lobby'));
@@ -874,6 +1036,7 @@
       document.querySelectorAll('.lobby-launch-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           switchProject(btn.dataset.launch);
+          state.mobileFocusCam = 1;
           setViewMode('cctv');
         });
       });
@@ -914,7 +1077,9 @@
 
         const avgD = Math.round(state.models.reduce((a, m) => a + m.daily, 0) / state.models.length);
         const avgW = Math.round(state.models.reduce((a, m) => a + m.weekly, 0) / state.models.length);
-        document.getElementById('hudQuotaSummary').textContent = `QUOTA D:${avgD}% W:${avgW}%`;
+        document.getElementById('hudQuotaSummary').textContent = `D:${avgD}% W:${avgW}%`;
+        const mobQ = document.getElementById('mobileQuotaCompactText');
+        if (mobQ) mobQ.textContent = `DAILY ${avgD}% · WEEKLY ${avgW}% ${state.mobileQuotaOpen ? '▴' : '▾'}`;
         document.getElementById('activeRouteBadge').textContent = `ROUTE: ${getHealthyRoute().name}`;
 
         const modal = document.getElementById('modalQuotaControls');
@@ -941,27 +1106,33 @@
       }
 
       // =======================================================================
-      // 4. PER-MONITOR MINIMIZE & FULL SCREEN CONTROLS
+      // 4. PER-MONITOR MINIMIZE, FULL SCREEN & MOBILE POCKET CAMERA FOCUS
       // =======================================================================
       function updateMonitorLayout() {
         const grid = document.getElementById('cctvGrid');
         const panels = document.querySelectorAll('.cam-panel');
         const dock = document.getElementById('minimizedDock');
         const chips = document.getElementById('minimizedChips');
+        const pocket = isPocketActive();
 
         let visible = 0;
         panels.forEach(p => {
           const id = Number(p.dataset.cam);
-          const hide = state.minimizedCams.has(id) || (state.fullscreenCam !== null && state.fullscreenCam !== id);
+          let hide = false;
+          if (pocket) {
+            hide = state.mobileFocusCam !== 'all' && Number(state.mobileFocusCam) !== id;
+          } else {
+            hide = state.minimizedCams.has(id) || (state.fullscreenCam !== null && state.fullscreenCam !== id);
+          }
           p.classList.toggle('hidden', hide);
           if (!hide) visible++;
         });
 
-        grid.className = (state.fullscreenCam !== null || visible <= 1)
+        grid.className = (pocket || state.fullscreenCam !== null || visible <= 1)
           ? 'w-full flex-1 grid grid-cols-1 gap-3 min-w-0'
           : 'w-full flex-1 grid grid-cols-1 lg:grid-cols-2 gap-3 min-w-0';
 
-        if (state.minimizedCams.size > 0 && state.fullscreenCam === null) {
+        if (!pocket && state.minimizedCams.size > 0 && state.fullscreenCam === null) {
           dock.classList.remove('hidden');
           const names = { 1: 'CAM-01 UI/UX', 2: 'CAM-02 CODE/RTK', 3: 'CAM-03 12-STACK', 4: 'CAM-04 CRITIC' };
           chips.innerHTML = Array.from(state.minimizedCams).sort().map(id => `
@@ -1460,19 +1631,141 @@
       document.getElementById('closeQuotaDialogBtn').addEventListener('click', () => qDialog.close());
       qDialog.addEventListener('click', e => { if (e.target === qDialog) qDialog.close(); });
 
+      // Mobile Pocket Thumb-Bar Switcher
+      document.querySelectorAll('.mnav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.mnav;
+          if (target === 'lobby') {
+            setViewMode('lobby');
+          } else {
+            state.mobileFocusCam = target === 'all' ? 'all' : Number(target);
+            setViewMode('cctv');
+            updateMonitorLayout();
+            syncMobileNavHighlight();
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      // Mobile Collapsible Quota Drawer
+      document.getElementById('mobileQuotaDrawerToggle').addEventListener('click', () => {
+        state.mobileQuotaOpen = !state.mobileQuotaOpen;
+        const qSec = document.getElementById('quotaStripSection');
+        if (state.mobileQuotaOpen) {
+          qSec.classList.remove('hidden');
+          qSec.classList.add('grid');
+        } else {
+          qSec.classList.remove('grid');
+          qSec.classList.add('hidden');
+          if (!state.phoneSimMode) qSec.classList.add('md:grid');
+        }
+        renderQuotas();
+      });
+
+      // Desktop 390px Pocket Phone UI Simulator Toggle
+      function togglePhoneSim() {
+        state.phoneSimMode = !state.phoneSimMode;
+        applyPhoneSimulatorChrome();
+        requestAnimationFrame(runRealDomCustomerAudit);
+      }
+      document.getElementById('togglePhoneSimBtn').addEventListener('click', togglePhoneSim);
+
+      // PWA & Offline App Download Modal + Progressive Web Install API
+      const pwaDialog = document.getElementById('pwaDialog');
+      document.getElementById('openPwaModalBtn').addEventListener('click', () => pwaDialog.showModal());
+      document.getElementById('closePwaDialogBtn').addEventListener('click', () => pwaDialog.close());
+      pwaDialog.addEventListener('click', e => { if (e.target === pwaDialog) pwaDialog.close(); });
+
+      document.getElementById('modalTogglePhoneBtn').addEventListener('click', () => {
+        pwaDialog.close();
+        if (!state.phoneSimMode) togglePhoneSim();
+      });
+
+      document.getElementById('downloadOfflineAppBtn').addEventListener('click', () => {
+        const htmlBlob = new Blob([document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(htmlBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Andromeda-Pocket-Studio.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        pushLog('PWA', 'Downloaded standalone offline app -> Andromeda-Pocket-Studio.html');
+      });
+
+      // Modern Web Guidance: navigator.install() + beforeinstallprompt fallback
+      const installBtn = document.getElementById('installAppBtn');
+      const installStatus = document.getElementById('installStatus');
+      const supportsWebInstall = typeof Navigator !== 'undefined' && typeof Navigator.prototype?.install === 'function';
+      let deferredInstallPrompt;
+
+      if (supportsWebInstall) {
+        installBtn.hidden = false;
+        installBtn.classList.add('flex');
+      }
+      window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        if (!supportsWebInstall) {
+          installBtn.hidden = false;
+          installBtn.classList.add('flex');
+        }
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (installBtn.getAttribute('aria-disabled') === 'true') return;
+        installBtn.setAttribute('aria-disabled', 'true');
+        installStatus.classList.remove('hidden');
+        try {
+          if (supportsWebInstall) {
+            await navigator.install();
+            installStatus.textContent = 'Andromeda app installed or opened.';
+            installStatus.focus();
+            installBtn.hidden = true;
+          } else if (deferredInstallPrompt) {
+            const promptEvent = deferredInstallPrompt;
+            deferredInstallPrompt = undefined;
+            await promptEvent.prompt();
+            const { outcome } = await promptEvent.userChoice;
+            installStatus.textContent = outcome === 'accepted' ? 'Andromeda app installed.' : 'Installation canceled.';
+            if (!deferredInstallPrompt) {
+              installStatus.focus();
+              installBtn.hidden = true;
+            }
+          }
+        } catch (err) {
+          installStatus.textContent = err?.name === 'AbortError'
+            ? 'Installation canceled.'
+            : 'Use browser menu -> Add to Home Screen.';
+        } finally {
+          installBtn.removeAttribute('aria-disabled');
+        }
+      });
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
       setInterval(() => {
         const d = new Date();
         const p = (n, l=2) => String(n).padStart(l, '0');
         document.getElementById('hudClock').textContent =
-          `SYS ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${p(d.getMilliseconds(),3)} · CAVEMAN + RTK -88.6% TOKENS`;
+          `SYS ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${p(d.getMilliseconds(),3)} · RTK -88.6%`;
       }, 110);
 
       renderQuotas();
       renderCam2();
       renderChecklist();
       renderRoster();
+      updateMonitorLayout();
+      syncMobileNavHighlight();
       requestAnimationFrame(runRealDomCustomerAudit);
-      window.addEventListener('resize', () => requestAnimationFrame(runRealDomCustomerAudit));
+      window.addEventListener('resize', () => {
+        updateMonitorLayout();
+        syncMobileNavHighlight();
+        requestAnimationFrame(runRealDomCustomerAudit);
+      });
     })();
   </script>
 </body>
