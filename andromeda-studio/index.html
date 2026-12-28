@@ -14,6 +14,7 @@
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     html, body {
       margin: 0;
       padding: 0;
@@ -448,7 +449,7 @@
             <div id="stageFrame" class="relative w-full max-w-full bg-[#101013] border border-[#27272A] p-4 space-y-4 overflow-hidden">
 
               <!-- Multiplayer Live Agent Cursors -->
-              <div id="cursorLayer" class="absolute inset-0 pointer-events-none z-20 overflow-hidden" aria-hidden="true">
+              <div id="cursorLayer" class="hidden sm:block absolute inset-0 pointer-events-none z-20 overflow-hidden" aria-hidden="true">
                 <div id="cursor-ui" class="agent-cursor absolute top-0 left-0 flex items-center gap-1" style="transform: translate(290px, 10px);">
                   <svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M4 2l16 10-7 2-3 8L4 2z"/></svg>
                   <span class="badge-white">UI ARCHITECT</span>
