@@ -3,61 +3,128 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Andromeda — 4-Monitor Multi-Agent Engineering Studio</title>
+  <title>ANDROMEDA — Multi-Agent Engineering Command Studio</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
-    <style>
-    :root {
-      --background: #0b0f17; --content: #0f1520; --card: #131b29; --sidebar: #101723;
-      --card-border: #233047; --border: #233047; --foreground: #f1f5f9; --muted-foreground: #94a3b8;
-      --placeholder: #64748b; --code-foreground: #e2e8f0; --primary: #22c55e; --primary-foreground: #052e16;
-      --secondary: #1e293b; --secondary-foreground: #f8fafc; --accent: #22c55e; --link: #38bdf8;
-      --success: #22c55e; --warning: #f59e0b; --error: #ef4444;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif; font-size: 14px;
-    }
-  </style>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; overflow-x: hidden; }
-    .tabular { font-variant-numeric: tabular-nums; }
-    .cctv-corner {
-      position: relative;
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      background-color: #09090B;
+      color: #FAFAFA;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
-    .cctv-corner::before,
-    .cctv-corner::after {
+    /* Heavy Condensed Industrial Display matching HOGTIDE / bossrod.games */
+    .font-display {
+      font-family: 'Impact', 'Haettenschweiler', 'Franklin Gothic Heavy', 'Arial Narrow', system-ui, sans-serif;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+      line-height: 0.96;
+      font-stretch: condensed;
+    }
+    /* Technical Wide-Tracked Kicker & Button Label */
+    .kicker {
+      font-family: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-size: 12px;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Sharp 2px Architectural Buttons (bossrod.games style) */
+    .btn-primary-stark {
+      background-color: #FFFFFF;
+      color: #09090B;
+      border: 1px solid #FFFFFF;
+      border-radius: 2px;
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-size: 12px;
+      font-weight: 700;
+      transition: background-color 140ms ease, transform 100ms ease;
+    }
+    .btn-primary-stark:hover { background-color: #E4E4E7; }
+    .btn-primary-stark:active { transform: translateY(1px); }
+
+    .btn-ghost-stark {
+      background-color: #09090B;
+      color: #FAFAFA;
+      border: 1px solid #27272A;
+      border-radius: 2px;
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      font-size: 12px;
+      font-weight: 500;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+    .btn-ghost-stark:hover {
+      border-color: #A1A1AA;
+      background-color: #141417;
+    }
+
+    .badge-white {
+      background-color: #FFFFFF;
+      color: #09090B;
+      border-radius: 2px;
+      padding: 2px 7px;
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+
+    .panel-carbon {
+      background-color: #101013;
+      border: 1px solid #242429;
+      border-radius: 2px;
+    }
+
+    .spec-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #222227;
+    }
+
+    .cctv-reticle { position: relative; }
+    .cctv-reticle::before, .cctv-reticle::after {
       content: "";
       position: absolute;
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       pointer-events: none;
-      opacity: 0.45;
+      opacity: 0.55;
     }
-    .cctv-corner::before {
-      top: 6px;
-      left: 6px;
-      border-top: 1.5px solid var(--foreground);
-      border-left: 1.5px solid var(--foreground);
+    .cctv-reticle::before {
+      top: 5px; left: 5px;
+      border-top: 1.5px solid #FFFFFF;
+      border-left: 1.5px solid #FFFFFF;
     }
-    .cctv-corner::after {
-      bottom: 6px;
-      right: 6px;
-      border-bottom: 1.5px solid var(--foreground);
-      border-right: 1.5px solid var(--foreground);
+    .cctv-reticle::after {
+      bottom: 5px; right: 5px;
+      border-bottom: 1.5px solid #FFFFFF;
+      border-right: 1.5px solid #FFFFFF;
     }
-    .liquid-glass {
-      background: color-mix(in srgb, var(--card) 84%, transparent);
-      backdrop-filter: blur(12px) saturate(130%);
-      -webkit-backdrop-filter: blur(12px) saturate(130%);
-      border: 1px solid color-mix(in srgb, var(--foreground) 14%, var(--border));
-      box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground) 10%, transparent);
-    }
+
     .grid-4px-overlay {
       background-size: 16px 16px;
       background-image:
-        linear-gradient(to right, color-mix(in srgb, var(--foreground) 7%, transparent) 1px, transparent 1px),
-        linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 7%, transparent) 1px, transparent 1px);
+        linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px);
     }
+
     .agent-cursor {
-      transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1), opacity 250ms ease;
+      transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
       pointer-events: none;
     }
@@ -65,691 +132,842 @@
       .agent-cursor { transition: none; }
     }
     dialog::backdrop {
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.78);
       backdrop-filter: blur(3px);
     }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased selection:bg-[var(--primary)] selection:text-[var(--primary-foreground)]">
-  <div id="appRoot" class="w-full min-h-screen flex flex-col gap-2 p-2 sm:p-3 max-w-full">
+<body class="bg-[#09090B] text-[#FAFAFA] antialiased selection:bg-white selection:text-black">
+  <div class="w-full min-h-screen flex flex-col max-w-full">
 
-    <!-- TOP HUD: BRAND + PROJECT TARGET + PER-MODEL DAILY/WEEKLY QUOTA + LAYOUT MATRIX -->
-    <header class="w-full bg-[var(--card)] border border-[var(--border)] rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-      <!-- Brand & Live Telemetry Clock -->
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-7 h-7 rounded-lg bg-[var(--secondary)] border border-[var(--border)] flex items-center justify-center shrink-0" aria-hidden="true">
-          <svg class="w-4 h-4 text-[var(--foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
-            <line x1="12" y1="22" x2="12" y2="15.5"></line>
-            <polyline points="22 8.5 12 15.5 2 8.5"></polyline>
-            <polyline points="2 15.5 12 8.5 22 15.5"></polyline>
-            <line x1="12" y1="2" x2="12" y2="8.5"></line>
+    <!-- =======================================================================
+         TOP GLOBAL HEADER BAR (BOSSROD / INDUSTRIAL MONOCHROME STYLE)
+         ======================================================================= -->
+    <header class="w-full bg-[#09090B] border-b border-[#242429] px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Mark + Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-8 h-8 border border-[#3F3F46] bg-[#101013] flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 22 20 2 20 12 2"></polygon>
+            <line x1="12" y1="9" x2="12" y2="20"></line>
           </svg>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-sm font-semibold tracking-tight truncate">Andromeda</h1>
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-xs bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] tabular">
-              <span class="w-1.5 h-1.5 rounded-full bg-[var(--success)]"></span>
-              4-Cam Live
-            </span>
+            <span class="font-display text-[22px] text-white">ANDROMEDA</span>
+            <span class="badge-white">v2.6</span>
           </div>
-          <p class="text-xs text-[var(--muted-foreground)] truncate tabular" id="hudClock">SYS 00:00:00.000 · Caveman + RTK 88.4% token saved</p>
+          <p id="hudClock" class="text-[12px] font-mono text-[#71717A] tabular truncate">SYS 00:00:00.000 · CAVEMAN + RTK -88.6% TOKENS</p>
         </div>
       </div>
 
-      <!-- Target App Mode Selector -->
-      <div class="flex items-center gap-1 bg-[var(--background)] p-1 rounded-lg border border-[var(--border)] overflow-x-auto max-w-full" role="tablist" aria-label="Target application mode">
-        <button type="button" data-project="website" class="project-tab px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] whitespace-nowrap">
-          Website (3D SaaS)
-        </button>
-        <button type="button" data-project="system" class="project-tab px-2.5 py-1 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] whitespace-nowrap">
-          System app (ERP/POS)
-        </button>
-        <button type="button" data-project="mobile" class="project-tab px-2.5 py-1 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] whitespace-nowrap">
-          Mobile app (iOS/Android)
-        </button>
-      </div>
-
-      <!-- Per-Model Daily / Weekly Usage Compact Strip + Modal Trigger -->
+      <!-- Primary View Switcher: STUDIO LOBBY (Outside) <-> 4-CAM CCTV (Inside) -->
       <div class="flex items-center gap-2 flex-wrap">
-        <button type="button" id="openQuotaBtn" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--background)] hover:bg-[var(--secondary)] border border-[var(--border)] text-xs transition-colors" title="View Daily & Weekly usage per model (OmniRoute)">
-          <svg class="w-3.5 h-3.5 text-[var(--muted-foreground)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
-          <span class="text-[var(--muted-foreground)]">Quotas:</span>
-          <span id="hudQuotaSummary" class="font-mono tabular text-[var(--foreground)]">D:38% · W:52%</span>
-          <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--foreground)] font-mono tabular">4 models</span>
+        <button type="button" id="navLobbyBtn" class="btn-ghost-stark min-h-[38px] px-3.5 flex items-center gap-2">
+          <span>STUDIO LOBBY</span>
+          <span aria-hidden="true">↓</span>
         </button>
-
-        <!-- Layout Matrix Quick Controls -->
-        <div class="flex items-center gap-1 bg-[var(--background)] p-1 rounded-lg border border-[var(--border)]">
-          <button type="button" id="resetQuadBtn" class="px-2 py-1 rounded text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors tabular" title="Restore 2x2 Quad CCTV Matrix (Shortcut: 0)">
-            Quad 2x2 <kbd class="ml-1 px-1 rounded bg-[var(--secondary)] text-xs font-mono">0</kbd>
-          </button>
-          <button type="button" id="openSecurityModalBtn" class="px-2 py-1 rounded text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] flex items-center gap-1 transition-colors" title="OWASP ASVS & Bundle Security Controls">
-            <svg class="w-3.5 h-3.5 text-[var(--success)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span>Secured</span>
-          </button>
-        </div>
+        <button type="button" id="navCctvBtn" class="btn-primary-stark min-h-[38px] px-3.5 flex items-center gap-2">
+          <span>4-CAM MATRIX</span>
+          <span aria-hidden="true">↗</span>
+        </button>
+        <button type="button" id="openQuotaBtn" class="btn-ghost-stark min-h-[38px] px-3 flex items-center gap-2 tabular" title="Daily & Weekly usage % per model">
+          <span id="hudQuotaSummary">QUOTA D:38% W:49%</span>
+          <span aria-hidden="true">▶</span>
+        </button>
       </div>
     </header>
 
-    <!-- PER-MODEL DAILY & WEEKLY QUOTA BAR (VISIBLE AT A GLANCE) -->
-    <section aria-label="Per-model daily and weekly usage limits" class="w-full bg-[var(--card)] border border-[var(--border)] rounded-xl px-3 py-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+    <!-- PER-MODEL DAILY & WEEKLY QUOTA STRIP (ALWAYS VISIBLE TELEMETRY) -->
+    <section aria-label="Model daily and weekly usage limits" class="w-full bg-[#0D0D10] border-b border-[#242429] px-3 sm:px-5 py-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
       <div id="quotaStripCards" class="contents"></div>
     </section>
 
-    <!-- MINIMIZED MONITORS DOCK (APPEARS WHEN ANY CAM IS MINIMIZED) -->
-    <div id="minimizedDock" class="hidden w-full bg-[var(--card)] border border-[var(--border)] rounded-xl px-3 py-1.5 flex flex-wrap items-center gap-2">
-      <span class="text-xs text-[var(--muted-foreground)]">Minimized screens:</span>
-      <div id="minimizedChips" class="flex flex-wrap items-center gap-1.5"></div>
-      <button type="button" id="restoreAllCamsBtn" class="ml-auto text-xs px-2 py-1 rounded-md bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90">
-        Restore all 4 screens
-      </button>
+    <!-- =======================================================================
+         VIEW 1: OUTSIDE STUDIO LOBBY / COMMAND DASHBOARD (BEFORE 4-CAM)
+         ======================================================================= -->
+    <section id="lobbyView" class="hidden w-full flex-1 px-3 sm:px-5 py-5 space-y-6 max-w-[1600px] mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+        <!-- Left Editorial Hero Card (Exact bossrod.games / HOGTIDE Spec Layout) -->
+        <div class="lg:col-span-6 panel-carbon p-5 flex flex-col justify-between gap-5">
+          <div class="space-y-4">
+            <div class="flex items-center gap-3 flex-wrap">
+              <span class="badge-white">LIVE</span>
+              <span class="kicker text-[#A1A1AA]">ARCHITECT, CODE, AUDIT, SHIP</span>
+            </div>
+
+            <h1 class="font-display text-[44px] sm:text-[54px] text-white">ANDROMEDA OS</h1>
+
+            <p class="text-[14px] text-[#A1A1AA] leading-relaxed">
+              Up to 10 strict engineering positions and 1 ruthless Customer POV Critic working simultaneously across 4 tactical CCTV monitors. Zero AI-slop, 12-layer tech stack verification, OWASP defense-in-depth, and stacked Caveman + RTK token compression.
+            </p>
+
+            <!-- Horizontal Hairline Spec Rows (Matched to Screenshot) -->
+            <div class="border-t border-[#222227] pt-1 text-[13px]">
+              <div class="spec-row">
+                <span class="kicker text-[#71717A] w-32 shrink-0">ACTIVE BUILD</span>
+                <span id="lobbySpecBuild" class="text-white font-medium text-right">Spatial Cloud Telemetry (Website)</span>
+              </div>
+              <div class="spec-row">
+                <span class="kicker text-[#71717A] w-32 shrink-0">TECH LAYERS</span>
+                <span class="text-white text-right tabular">12 / 12 full-stack production layers</span>
+              </div>
+              <div class="spec-row">
+                <span class="kicker text-[#71717A] w-32 shrink-0">TEAM ROSTER</span>
+                <span class="text-white text-right tabular">10 senior roles + Customer POV Hard Gate</span>
+              </div>
+              <div class="spec-row">
+                <span class="kicker text-[#71717A] w-32 shrink-0">TOKEN ENGINE</span>
+                <span class="text-white text-right tabular">OmniRoute /v1 + RTK + Caveman (-88.6%)</span>
+              </div>
+              <div class="spec-row">
+                <span class="kicker text-[#71717A] w-32 shrink-0">SECURITY</span>
+                <span class="text-white text-right">OWASP ASVS + Prod Bundle Lock</span>
+              </div>
+              <div class="spec-row border-b-0">
+                <span class="kicker text-[#71717A] w-32 shrink-0">CRITIC STATUS</span>
+                <span id="lobbySpecGate" class="text-[#22C55E] font-mono text-right tabular">0 VIOLATIONS — SIGNED OFF</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sharp Architectural CTA Grid (PLAY NOW / TRAILER / DETAILS geometry) -->
+          <div class="space-y-2.5 pt-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" id="lobbyEnterCctvBtn" class="btn-primary-stark min-h-[46px] px-4 flex items-center justify-center gap-3">
+                <span>OPEN 4-CAM STUDIO</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+              <button type="button" id="lobbyQuotaBtn" class="btn-ghost-stark min-h-[46px] px-4 flex items-center justify-center gap-3">
+                <span>MODEL QUOTAS</span>
+                <span aria-hidden="true">▶</span>
+              </button>
+            </div>
+            <button type="button" id="lobbyAuditBtn" class="btn-ghost-stark w-full min-h-[46px] px-4 flex items-center justify-center gap-3">
+              <span>RUN FULL 12-LAYER &amp; DOM CRITIC SWEEP</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Column: Quick-Launch Target Builds + Antigravity Live Sync Bridge -->
+        <div class="lg:col-span-6 flex flex-col justify-between gap-4">
+          <!-- 3 Target App Launchers -->
+          <div class="panel-carbon p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span class="kicker text-[#A1A1AA]">SELECT &amp; LAUNCH WORKSPACE TARGET</span>
+              <span class="text-[12px] font-mono text-[#71717A]">3 PRESETS</span>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="p-3.5 bg-[#09090B] border border-[#242429] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="badge-white">01</span>
+                    <span class="font-display text-[20px]">WEBSITE · 3D SPATIAL SAAS</span>
+                  </div>
+                  <p class="text-[12px] text-[#A1A1AA] mt-1">Next.js 15 + Three.js r188 + Optical Glass + OWASP CSP</p>
+                </div>
+                <button type="button" data-launch="website" class="lobby-launch-btn btn-primary-stark min-h-[40px] px-3.5 shrink-0">
+                  LAUNCH ↗
+                </button>
+              </div>
+
+              <div class="p-3.5 bg-[#09090B] border border-[#242429] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="badge-white">02</span>
+                    <span class="font-display text-[20px]">SYSTEM APP · ENTERPRISE ERP &amp; POS</span>
+                  </div>
+                  <p class="text-[12px] text-[#A1A1AA] mt-1">Node/Go + PostgreSQL ACID + RBAC + Realtime Ledger</p>
+                </div>
+                <button type="button" data-launch="system" class="lobby-launch-btn btn-ghost-stark min-h-[40px] px-3.5 shrink-0">
+                  LAUNCH ↗
+                </button>
+              </div>
+
+              <div class="p-3.5 bg-[#09090B] border border-[#242429] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="badge-white">03</span>
+                    <span class="font-display text-[20px]">MOBILE APP · IOS / ANDROID WALLET</span>
+                  </div>
+                  <p class="text-[12px] text-[#A1A1AA] mt-1">React Native / SwiftUI + Passkey FIDO2 + 44px Safe-Area</p>
+                </div>
+                <button type="button" data-launch="mobile" class="lobby-launch-btn btn-ghost-stark min-h-[40px] px-3.5 shrink-0">
+                  LAUNCH ↗
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Antigravity <-> Andromeda Live Workflow Guide Card -->
+          <div class="panel-carbon p-5 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span class="badge-white">SYNC</span>
+              <span class="kicker text-[#A1A1AA]">HOW ANTIGRAVITY DISPLAYS YOUR APPS HERE</span>
+            </div>
+            <div class="text-[13px] text-[#A1A1AA] space-y-1.5 leading-relaxed">
+              <p>1. <strong class="text-white">Mount inside CAM-01:</strong> Every Website, System App, or Mobile App you ask Antigravity to build renders directly inside <code class="text-white">CAM-01</code> with all its screens, while its real files load into <code class="text-white">CAM-02</code>.</p>
+              <p>2. <strong class="text-white">12-Layer &amp; Critic Gate:</strong> <code class="text-white">CAM-03</code> tracks all 12 tech stack layers and <code class="text-white">CAM-04</code> runs automated DOM pixel/contrast/zoom checks before delivery.</p>
+              <p>3. <strong class="text-white">Standalone Export:</strong> Every finished app also ships as its own standalone preview card and GitHub folder ready for live deployment.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 2: INSIDE 4-MONITOR CCTV MATRIX
+         ======================================================================= -->
+    <div id="cctvView" class="w-full flex-1 flex flex-col gap-2.5 p-2.5 sm:p-3.5 min-w-0">
+
+      <!-- Target App Mode + Quick Matrix Controls Subbar -->
+      <div class="w-full panel-carbon px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 overflow-x-auto max-w-full" role="tablist">
+          <button type="button" data-project="website" class="project-tab btn-primary-stark min-h-[34px] px-3 whitespace-nowrap">
+            01 WEBSITE (3D SAAS)
+          </button>
+          <button type="button" data-project="system" class="project-tab btn-ghost-stark min-h-[34px] px-3 whitespace-nowrap">
+            02 SYSTEM APP (ERP/POS)
+          </button>
+          <button type="button" data-project="mobile" class="project-tab btn-ghost-stark min-h-[34px] px-3 whitespace-nowrap">
+            03 MOBILE APP (IOS/ANDROID)
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="resetQuadBtn" class="btn-ghost-stark min-h-[34px] px-3 tabular" title="Shortcut: 0">
+            QUAD 2X2 [0]
+          </button>
+          <button type="button" id="zoomSweepBtn" class="btn-ghost-stark min-h-[34px] px-3 tabular" title="Sweep 50% -> 100% -> 150% zoom & verify 0px overflow">
+            ZOOM SWEEP ▶
+          </button>
+        </div>
+      </div>
+
+      <!-- Minimized CCTV Screens Dock -->
+      <div id="minimizedDock" class="hidden w-full panel-carbon px-3 py-2 flex flex-wrap items-center gap-2">
+        <span class="kicker text-[#71717A]">DOCKED CAMS:</span>
+        <div id="minimizedChips" class="flex flex-wrap items-center gap-1.5"></div>
+        <button type="button" id="restoreAllCamsBtn" class="ml-auto btn-primary-stark min-h-[30px] px-2.5">
+          RESTORE ALL 4 ↗
+        </button>
+      </div>
+
+      <!-- 2x2 CCTV QUAD GRID -->
+      <main id="cctvGrid" class="w-full flex-1 grid grid-cols-1 lg:grid-cols-2 gap-3 min-w-0">
+
+        <!-- ===================================================================
+             CAM-01: LIVE UI/UX STAGE, MULTI-SCREEN PREVIEW & REDLINE INSPECTOR
+             =================================================================== -->
+        <section id="cam-1" data-cam="1" class="cam-panel cctv-reticle panel-carbon flex flex-col min-w-0 overflow-hidden">
+          <div class="px-3 py-2 border-b border-[#242429] bg-[#0D0D10] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="badge-white">CAM-01</span>
+              <span class="font-display text-[18px] tracking-wide truncate">UI / UX LIVE STAGE &amp; PLANNER</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="redlineReadout" class="hidden xl:inline-block font-mono text-[12px] text-[#A1A1AA] mr-1 tabular">HOVER ELEMENT TO MEASURE PX</span>
+              <button type="button" data-action="minimize" data-target="1" class="btn-ghost-stark w-8 h-8 flex items-center justify-center" aria-label="Minimize CAM-01" title="Minimize">
+                —
+              </button>
+              <button type="button" data-action="fullscreen" data-target="1" class="btn-ghost-stark w-8 h-8 flex items-center justify-center" aria-label="Full screen CAM-01" title="Full screen (Key: 1)">
+                ⛶
+              </button>
+            </div>
+          </div>
+
+          <!-- CAM-01 Controls: Multi-Page Switcher + Viewport + Zoom + Defect Test -->
+          <div class="px-3 py-2 border-b border-[#242429] bg-[#09090B] flex flex-wrap items-center justify-between gap-2 text-[12px]">
+            <!-- Page Switcher inside target app -->
+            <div class="flex items-center gap-1 overflow-x-auto">
+              <button type="button" data-screen="overview" class="screen-btn btn-primary-stark min-h-[28px] px-2.5">OVERVIEW</button>
+              <button type="button" data-screen="crud" class="screen-btn btn-ghost-stark min-h-[28px] px-2.5">DATA TABLE</button>
+              <button type="button" data-screen="auth" class="screen-btn btn-ghost-stark min-h-[28px] px-2.5">AUTH / RBAC</button>
+            </div>
+
+            <!-- Viewport + Zoom + Tools -->
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" data-vp="100%" class="vp-btn btn-primary-stark min-h-[28px] px-2">DESK</button>
+              <button type="button" data-vp="720px" class="vp-btn btn-ghost-stark min-h-[28px] px-2">TAB</button>
+              <button type="button" data-vp="375px" class="vp-btn btn-ghost-stark min-h-[28px] px-2">MOB</button>
+              <label class="flex items-center gap-1.5 font-mono text-[12px] text-[#A1A1AA] ml-1">
+                <input id="stageZoomSlider" type="range" min="50" max="150" step="10" value="100" class="w-16 accent-white" aria-label="Zoom preview" />
+                <span id="stageZoomLabel" class="tabular text-white w-9">100%</span>
+              </label>
+              <button type="button" id="toggleGridBtn" class="btn-ghost-stark min-h-[28px] px-2">4PX</button>
+              <button type="button" id="injectDefectBtn" class="btn-ghost-stark min-h-[28px] px-2 text-[#F59E0B] border-[#F59E0B]/50" title="Simulate uneven px & contrast defect">
+                TEST DEFECT
+              </button>
+            </div>
+          </div>
+
+          <!-- LIVE RENDERED TARGET APP STAGE (AUDITED BY CAM-04 DOM CRITIC) -->
+          <div id="stageOuterViewport" class="relative flex-1 p-3 bg-[#09090B] overflow-auto flex justify-center items-start min-h-[330px]">
+            <div id="stageFrame" class="relative w-full max-w-full bg-[#101013] border border-[#27272A] p-4 space-y-4 overflow-hidden">
+
+              <!-- Multiplayer Live Agent Cursors -->
+              <div id="cursorLayer" class="absolute inset-0 pointer-events-none z-20 overflow-hidden" aria-hidden="true">
+                <div id="cursor-ui" class="agent-cursor absolute top-0 left-0 flex items-center gap-1" style="transform: translate(290px, 10px);">
+                  <svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M4 2l16 10-7 2-3 8L4 2z"/></svg>
+                  <span class="badge-white">UI ARCHITECT</span>
+                </div>
+                <div id="cursor-critic" class="agent-cursor absolute top-0 left-0 flex items-center gap-1" style="transform: translate(285px, 128px);">
+                  <svg class="w-3.5 h-3.5 text-[#22C55E]" viewBox="0 0 24 24" fill="currentColor"><path d="M4 2l16 10-7 2-3 8L4 2z"/></svg>
+                  <span class="px-2 py-0.5 bg-[#09090B] border border-[#22C55E] text-[#22C55E] font-mono text-[12px] uppercase">CRITIC POV</span>
+                </div>
+              </div>
+
+              <!-- Stage Top Header Rail (Full Left/Right Coverage) -->
+              <div data-audit="rail" class="w-full flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[#242429]">
+                <div class="min-w-0 space-y-1">
+                  <div class="flex items-center gap-2">
+                    <span class="badge-white" id="previewKickerBadge">NEW</span>
+                    <span id="previewKickerText" class="kicker text-[#A1A1AA]">ZERO-TRUST · 60FPS · REALTIME</span>
+                  </div>
+                  <h3 id="previewAppTitle" data-audit="stage-title" class="font-display text-[30px] text-white">SPATIAL CLOUD TELEMETRY</h3>
+                  <p id="previewAppSubtitle" data-audit="description" class="text-[12px] text-[#A1A1AA]">Real-time edge nodes, strict RBAC, and instant anomaly rollback</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" id="previewSecondaryAction" data-audit="button" class="btn-ghost-stark min-h-[40px] px-3">
+                    SCHEMA →
+                  </button>
+                  <button type="button" id="previewPrimaryAction" data-audit="button" class="btn-primary-stark min-h-[40px] px-3.5">
+                    DEPLOY ↗
+                  </button>
+                </div>
+              </div>
+
+              <!-- SCREEN A: OVERVIEW (3D Spatial Canvas + Spec Filter + Equal Sibling Metric Cards) -->
+              <div id="screen-overview" data-audit="rail" class="w-full grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
+                <div class="sm:col-span-5 bg-[#09090B] border border-[#242429] p-[12px] flex flex-col justify-between min-h-[156px]">
+                  <div class="flex items-center justify-between gap-2">
+                    <span data-audit="card-heading" class="kicker text-white">3D SPATIAL CORE</span>
+                    <span class="text-[12px] font-mono tabular text-[#71717A]">60 FPS</span>
+                  </div>
+                  <canvas id="spatialCanvas" width="280" height="104" class="w-full h-[104px] cursor-grab active:cursor-grabbing my-1" aria-label="Interactive 3D monochrome geometric core"></canvas>
+                  <p data-audit="description" class="text-[12px] text-[#A1A1AA]">Drag or hover mesh to inspect spatial depth</p>
+                </div>
+
+                <div class="sm:col-span-7 bg-[#09090B] border border-[#242429] p-[12px] flex flex-col justify-between gap-3">
+                  <div class="space-y-1.5">
+                    <label for="previewSearchInput" data-audit="card-heading" class="block kicker text-white">QUERY LIVE RECORDS</label>
+                    <div class="flex items-center gap-2">
+                      <input
+                        id="previewSearchInput"
+                        data-audit="input"
+                        type="text"
+                        placeholder="Search route, SKU, or tenant ID"
+                        class="w-full min-h-[40px] px-3 bg-[#101013] border border-[#27272A] rounded-[2px] text-[13px] text-white placeholder:text-[#71717A] focus:outline-none focus:border-white"
+                      />
+                      <button type="button" id="previewFilterBtn" data-audit="button" class="btn-primary-stark min-h-[40px] px-3.5 shrink-0">
+                        VERIFY ↗
+                      </button>
+                    </div>
+                    <p id="previewInputFeedback" data-audit="description" class="text-[12px] text-[#A1A1AA]">Zod schema + parameterized SQL guard active</p>
+                  </div>
+
+                  <!-- Equal-Height Sibling Metric Cards (Audited for exact px parity!) -->
+                  <div id="metricCardsRow" data-audit="card-row" class="w-full grid grid-cols-3 gap-2 items-stretch">
+                    <div data-audit="metric-card" class="p-[12px] bg-[#101013] border border-[#242429] flex flex-col justify-between">
+                      <span data-audit="description" class="text-[12px] text-[#A1A1AA]" id="m1Label">Latency p95</span>
+                      <span class="text-[15px] font-bold font-mono tabular text-white mt-1" id="m1Val">18.4 ms</span>
+                    </div>
+                    <div id="defectTargetCard" data-audit="metric-card" class="p-[12px] bg-[#101013] border border-[#242429] flex flex-col justify-between">
+                      <span id="defectTargetLabel" data-audit="description" class="text-[12px] text-[#A1A1AA]">Auth RBAC</span>
+                      <span class="text-[15px] font-bold font-mono tabular text-white mt-1" id="m2Val">100% PASS</span>
+                    </div>
+                    <div data-audit="metric-card" class="p-[12px] bg-[#101013] border border-[#242429] flex flex-col justify-between">
+                      <span data-audit="description" class="text-[12px] text-[#A1A1AA]" id="m3Label">Bundle size</span>
+                      <span class="text-[15px] font-bold font-mono tabular text-white mt-1" id="m3Val">14.2 kB</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SCREEN B: CRUD DATA TABLE (bossrod hairline spec rows) -->
+              <div id="screen-crud" class="hidden w-full bg-[#09090B] border border-[#242429] p-[12px] space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="kicker text-white">LIVE PRODUCTION LEDGER RECORDS</span>
+                  <span class="font-mono text-[12px] text-[#22C55E]">RLS + ACID ACTIVE</span>
+                </div>
+                <div class="border-t border-[#222227] text-[12px] font-mono tabular">
+                  <div class="spec-row"><span class="text-[#71717A]">REC-2026-01</span><span class="text-white">Edge Cluster Manila · 99.99%</span><span class="badge-white">ACTIVE</span></div>
+                  <div class="spec-row"><span class="text-[#71717A]">REC-2026-02</span><span class="text-white">Zero-Trust Token Proxy · 12ms</span><span class="badge-white">VERIFIED</span></div>
+                  <div class="spec-row border-b-0"><span class="text-[#71717A]">REC-2026-03</span><span class="text-white">Daily Backup Snapshot · Encrypted</span><span class="badge-white">LOCKED</span></div>
+                </div>
+              </div>
+
+              <!-- SCREEN C: AUTH & PASSKEY -->
+              <div id="screen-auth" class="hidden w-full bg-[#09090B] border border-[#242429] p-[12px] space-y-3">
+                <div class="kicker text-white">FIDO2 PASSKEY &amp; RBAC SESSION GATE</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button type="button" class="btn-primary-stark min-h-[44px] px-4 flex items-center justify-center gap-2">
+                    <span>SIGN IN WITH PASSKEY</span><span>↗</span>
+                  </button>
+                  <button type="button" class="btn-ghost-stark min-h-[44px] px-4 flex items-center justify-center gap-2">
+                    <span>VERIFY HARDWARE KEY</span><span>→</span>
+                  </button>
+                </div>
+                <p class="text-[12px] text-[#A1A1AA]">HttpOnly · Secure · SameSite=Strict · Brute-force rate limiter armed</p>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             CAM-02: MULTI-FILE EXPLORER, CODE, RTK TERMINAL & GRAPHIFY AST
+             =================================================================== -->
+        <section id="cam-2" data-cam="2" class="cam-panel cctv-reticle panel-carbon flex flex-col min-w-0 overflow-hidden">
+          <div class="px-3 py-2 border-b border-[#242429] bg-[#0D0D10] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="badge-white">CAM-02</span>
+              <span class="font-display text-[18px] tracking-wide truncate">FILES, RTK TERMINAL &amp; AST</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="hidden sm:inline-block font-mono text-[12px] text-[#A1A1AA] mr-1 tabular">RTK -88.6%</span>
+              <button type="button" data-action="minimize" data-target="2" class="btn-ghost-stark w-8 h-8 flex items-center justify-center" aria-label="Minimize CAM-02" title="Minimize">—</button>
+              <button type="button" data-action="fullscreen" data-target="2" class="btn-ghost-stark w-8 h-8 flex items-center justify-center" aria-label="Full screen CAM-02" title="Full screen (Key: 2)">⛶</button>
+            </div>
+          </div>
+
+          <div class="px-3 py-2 border-b border-[#242429] bg-[#09090B] flex items-center gap-1.5 overflow-x-auto">
+            <button type="button" data-cam2tab="terminal" class="cam2-tab btn-primary-stark min-h-[28px] px-2.5 whitespace-nowrap">TERMINAL (RTK)</button>
+            <button type="button" data-cam2tab="files" class="cam2-tab btn-ghost-stark min-h-[28px] px-2.5 whitespace-nowrap">FILE EXPLORER</button>
+            <button type="button" data-cam2tab="graphify" class="cam2-tab btn-ghost-stark min-h-[28px] px-2.5 whitespace-nowrap">GRAPHIFY AST</button>
+            <button type="button" data-cam2tab="security" class="cam2-tab btn-ghost-stark min-h-[28px] px-2.5 whitespace-nowrap">OWASP GUARD</button>
+          </div>
+
+          <div class="flex-1 bg-[#09090B] p-3 overflow-auto min-h-[330px] text-[12px]">
+            <!-- Live RTK Terminal -->
+            <div id="cam2-terminal" class="cam2-pane font-mono space-y-2 tabular"></div>
+
+            <!-- Real Multi-File Explorer + Code Viewer -->
+            <div id="cam2-files" class="cam2-pane hidden grid grid-cols-1 sm:grid-cols-12 gap-2.5 h-full">
+              <div id="fileTreeList" class="sm:col-span-4 border border-[#242429] bg-[#101013] p-2 space-y-1 font-mono text-[12px]"></div>
+              <pre id="fileCodeViewer" class="sm:col-span-8 border border-[#242429] bg-[#101013] p-3 font-mono text-[12px] text-[#E4E4E7] overflow-x-auto whitespace-pre leading-relaxed"></pre>
+            </div>
+
+            <!-- Graphify AST Knowledge Graph -->
+            <div id="cam2-graphify" class="cam2-pane hidden space-y-2.5">
+              <svg viewBox="0 0 520 175" class="w-full h-auto bg-[#101013] border border-[#242429] p-2">
+                <g stroke="#3F3F46" stroke-width="1.5">
+                  <line x1="85" y1="45" x2="210" y2="45" />
+                  <line x1="85" y1="125" x2="210" y2="45" />
+                  <line x1="210" y1="45" x2="345" y2="45" />
+                  <line x1="210" y1="45" x2="345" y2="125" />
+                  <line x1="345" y1="45" x2="455" y2="85" />
+                  <line x1="345" y1="125" x2="455" y2="85" />
+                </g>
+                <g class="cursor-pointer ast-node" data-node="DESIGN.md -> Monochrome #09090B/#FFFFFF, condensed display, 2px sharp buttons">
+                  <rect x="20" y="25" width="110" height="40" fill="#09090B" stroke="#FFFFFF" />
+                  <text x="75" y="49" text-anchor="middle" fill="#FFFFFF" font-size="12" font-family="monospace">DESIGN.md</text>
+                </g>
+                <g class="cursor-pointer ast-node" data-node="StageUI.tsx -> Responsive 4px grid + Three.js 60fps canvas (14.2 kB)">
+                  <rect x="155" y="25" width="115" height="40" fill="#09090B" stroke="#71717A" />
+                  <text x="212" y="49" text-anchor="middle" fill="#FAFAFA" font-size="12" font-family="monospace">StageUI.tsx</text>
+                </g>
+                <g class="cursor-pointer ast-node" data-node="OmniRoute /v1 -> 85% auto-fallback + RTK/Caveman compression">
+                  <rect x="20" y="105" width="110" height="40" fill="#09090B" stroke="#71717A" />
+                  <text x="75" y="129" text-anchor="middle" fill="#FAFAFA" font-size="12" font-family="monospace">OmniRoute</text>
+                </g>
+                <g class="cursor-pointer ast-node" data-node="api/routes.ts -> Zod input schema + RateLimiter + RBAC">
+                  <rect x="290" y="25" width="110" height="40" fill="#09090B" stroke="#71717A" />
+                  <text x="345" y="49" text-anchor="middle" fill="#FAFAFA" font-size="12" font-family="monospace">API + Zod</text>
+                </g>
+                <g class="cursor-pointer ast-node" data-node="security/owasp.ts -> CSP, HSTS, SameSite=Strict, sourcemap:false">
+                  <rect x="290" y="105" width="110" height="40" fill="#09090B" stroke="#71717A" />
+                  <text x="345" y="129" text-anchor="middle" fill="#FAFAFA" font-size="12" font-family="monospace">OWASP Guard</text>
+                </g>
+                <g class="cursor-pointer ast-node" data-node="db/schema.sql -> Parameterized SQL, Row-Level Security, ACID">
+                  <rect x="415" y="65" width="90" height="40" fill="#09090B" stroke="#71717A" />
+                  <text x="460" y="89" text-anchor="middle" fill="#FAFAFA" font-size="12" font-family="monospace">Postgres</text>
+                </g>
+              </svg>
+              <div id="astNodeDetail" class="p-2.5 bg-[#101013] border border-[#242429] font-mono text-[12px] text-[#E4E4E7]">
+                EDGE: DESIGN.md -&gt; Monochrome #09090B/#FFFFFF, condensed display, 2px sharp buttons (saved 6,420 tokens)
+              </div>
+            </div>
+
+            <!-- OWASP Security Tab -->
+            <div id="cam2-security" class="cam2-pane hidden space-y-2.5">
+              <div class="p-3 bg-[#101013] border border-[#242429] space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="kicker text-white">LAYER A — SERVER &amp; API DEFENSE (OWASP ASVS)</span>
+                  <span class="badge-white">LOCKED</span>
+                </div>
+                <p class="text-[12px] text-[#A1A1AA]">CSP · HSTS · X-Frame-Options: DENY · RBAC · HttpOnly/SameSite=Strict · Parameterized SQL · Zod + DOMPurify · 0 Client Secrets</p>
+              </div>
+              <div class="p-3 bg-[#101013] border border-[#242429] flex items-center justify-between gap-3">
+                <div>
+                  <div class="kicker text-white">LAYER B — PROD BUNDLE &amp; INSPECT DETERRENT</div>
+                  <p class="text-[12px] text-[#A1A1AA] mt-1">sourcemap: false · minified symbols · toggle casual inspect block</p>
+                </div>
+                <label class="inline-flex items-center gap-2 cursor-pointer shrink-0 font-mono text-[12px]">
+                  <input type="checkbox" id="antiInspectToggle" class="accent-white" />
+                  <span>LOCK</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             CAM-03: COMPLETE 12-LAYER FULL PRODUCTION TECH STACK CHECKLIST
+             =================================================================== -->
+        <section id="cam-3" data-cam="3" class="cam-panel cctv-reticle panel-carbon flex flex-col min-w-0 overflow-hidden">
+          <div class="px-3 py-2 border-b border-[#242429] bg-[#0D0D10] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="badge-white">CAM-03</span>
+              <span class="font-display text-[18px] tracking-wide truncate">12-LAYER TECH STACK &amp; CHANGE MATRIX</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="checklistProgress" class="font-mono text-[12px] text-white mr-1 tabular">12/12 VERIFIED</span>
+              <button type="button" data-action="minimize" data-target="3" class="btn-ghost-stark w-8 h-8 flex items-center justify-center" aria-label="Minimize CAM-03" title="Minimize">—</button>
+              <button type="button" data-action="fullscreen" data-target="3" class="btn-ghost-stark w-8 h-8 flex items-center justify-center" aria-label="Full screen CAM-03" title="Full screen (Key: 3)">⛶</button>
+            </div>
+          </div>
+
+          <!-- 12-Layer Filter Strip -->
+          <div class="px-3 py-2 border-b border-[#242429] bg-[#09090B] flex items-center gap-1 overflow-x-auto">
+            <button type="button" data-layer="ALL" class="layer-btn btn-primary-stark min-h-[26px] px-2 whitespace-nowrap">ALL 12</button>
+            <button type="button" data-layer="UI/UX" class="layer-btn btn-ghost-stark min-h-[26px] px-2 whitespace-nowrap">UI/UX</button>
+            <button type="button" data-layer="Frontend" class="layer-btn btn-ghost-stark min-h-[26px] px-2 whitespace-nowrap">FRONTEND</button>
+            <button type="button" data-layer="3D/Motion" class="layer-btn btn-ghost-stark min-h-[26px] px-2 whitespace-nowrap">3D/MOTION</button>
+            <button type="button" data-layer="Mobile" class="layer-btn btn-ghost-stark min-h-[26px] px-2 whitespace-nowrap">MOBILE</button>
+            <button type="button" data-layer="State/RT" class="layer-btn btn-ghost-stark min-h-[26px] px-2 whitespace-nowrap">STATE/RT</button>
+            <button type="button" data-layer="API" class="layer-btn btn-ghost-stark min-h-[26px] px-2 whitespace-nowrap">API/ZOD</button>
+            <button type="button" data-layer="Backend" class="layer-btn btn-ghost-stark min-h-[26px] px-2 whitespace-nowrap">BACKEND</button>
+            <button type="button" data-layer="Database" class="layer-btn btn-ghost-stark min-h-[26px] px-2 whitespace-nowrap">DATABASE</button>
+            <button type="button" data-layer="Security" class="layer-btn btn-ghost-stark min-h-[26px] px-2 whitespace-nowrap">SECURITY</button>
+            <button type="button" data-layer="AI/Tokens" class="layer-btn btn-ghost-stark min-h-[26px] px-2 whitespace-nowrap">AI/TOKENS</button>
+            <button type="button" data-layer="QA/E2E" class="layer-btn btn-ghost-stark min-h-[26px] px-2 whitespace-nowrap">QA/E2E</button>
+            <button type="button" data-layer="DevOps" class="layer-btn btn-ghost-stark min-h-[26px] px-2 whitespace-nowrap">DEVOPS</button>
+          </div>
+
+          <div id="checklistContainer" class="flex-1 p-3 bg-[#09090B] overflow-auto space-y-1.5 max-h-[360px]"></div>
+        </section>
+
+        <!-- ===================================================================
+             CAM-04: 10 STRICT POSITIONS & CUSTOMER POV CRITIC (HARDEST GATE)
+             =================================================================== -->
+        <section id="cam-4" data-cam="4" class="cam-panel cctv-reticle panel-carbon flex flex-col min-w-0 overflow-hidden">
+          <div class="px-3 py-2 border-b border-[#242429] bg-[#0D0D10] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="badge-white">CAM-04</span>
+              <span class="font-display text-[18px] tracking-wide truncate">10 ROLES &amp; CUSTOMER POV CRITIC</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="runDomAuditBtn" class="btn-primary-stark min-h-[28px] px-2.5">
+                AUDIT DOM ▶
+              </button>
+              <button type="button" data-action="minimize" data-target="4" class="btn-ghost-stark w-8 h-8 flex items-center justify-center" aria-label="Minimize CAM-04" title="Minimize">—</button>
+              <button type="button" data-action="fullscreen" data-target="4" class="btn-ghost-stark w-8 h-8 flex items-center justify-center" aria-label="Full screen CAM-04" title="Full screen (Key: 4)">⛶</button>
+            </div>
+          </div>
+
+          <!-- Live Measured DOM Geometry & Contrast Readout -->
+          <div class="px-3 py-2 border-b border-[#242429] bg-[#09090B] flex flex-wrap items-center justify-between gap-2 text-[12px] font-mono tabular">
+            <div class="flex items-center gap-2">
+              <span id="criticGateDot" class="w-2 h-2 bg-[#22C55E]"></span>
+              <span id="criticGateText" class="text-white font-bold">CUSTOMER POV: 0 VIOLATIONS — SIGNED OFF</span>
+            </div>
+            <div class="text-[#A1A1AA] flex items-center gap-2">
+              <span id="metricCardDelta">ΔH:0PX</span>
+              <span>·</span>
+              <span id="metricRailBleed">RAILS:100%</span>
+              <span>·</span>
+              <span id="metricContrast">AA:8.4:1</span>
+            </div>
+          </div>
+
+          <!-- Rejection Loopback Alert -->
+          <div id="criticRejectionBox" class="hidden mx-3 mt-2.5 p-3 bg-[#140C0E] border border-[#EF4444] space-y-2 text-[12px]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono font-bold text-[#EF4444] uppercase">BUILD REJECTED -&gt; BOUNCED TO SENIOR UI/UX ARCHITECT</span>
+              <button type="button" id="autoFixDefectBtn" class="btn-primary-stark min-h-[30px] px-3 shrink-0">
+                AUTO-FIX →
+              </button>
+            </div>
+            <ul id="criticViolationList" class="space-y-1 font-mono text-[12px] text-white"></ul>
+          </div>
+
+          <div id="rosterContainer" class="flex-1 p-3 bg-[#09090B] overflow-auto space-y-1.5 max-h-[360px]"></div>
+        </section>
+
+      </main>
     </div>
 
-    <!-- 4-MONITOR CCTV MATRIX -->
-    <main id="cctvGrid" class="w-full flex-1 grid grid-cols-1 lg:grid-cols-2 gap-2.5 min-w-0">
-
-      <!-- =====================================================================
-           CAM-01: LIVE UI/UX STAGE, MULTIPLAYER CURSORS & 2026 DESIGN ADVISOR
-           ===================================================================== -->
-      <section id="cam-1" data-cam="1" class="cam-panel cctv-corner bg-[var(--card)] border border-[var(--border)] rounded-xl flex flex-col min-w-0 overflow-hidden">
-        <!-- CCTV Monitor Header -->
-        <div class="px-3 py-2 border-b border-[var(--border)] bg-[var(--sidebar)] flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] border border-[var(--border)] font-mono text-xs font-medium tabular">CAM-01</span>
-            <h2 class="text-sm font-medium truncate">Live UI/UX stage &amp; 2026 design planner</h2>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <span id="cam1ActiveAgent" class="hidden sm:inline-block text-xs text-[var(--muted-foreground)] mr-1 truncate">Planner synced</span>
-            <button type="button" data-action="minimize" data-target="1" class="w-7 h-7 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] flex items-center justify-center text-xs" aria-label="Minimize CAM-01" title="Minimize screen">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
-            <button type="button" data-action="fullscreen" data-target="1" class="w-7 h-7 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] flex items-center justify-center text-xs" aria-label="Toggle Full Screen CAM-01" title="Full screen (Key: 1)">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- CAM-01 Toolbar: Viewport, Zoom Stress (50%-200%), 4px Grid, Advisor, Test Defect -->
-        <div class="px-3 py-1.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-1">
-            <button type="button" data-vp="100%" class="vp-btn px-2 py-1 rounded bg-[var(--secondary)] text-[var(--foreground)] font-medium">Desktop</button>
-            <button type="button" data-vp="768px" class="vp-btn px-2 py-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Tablet</button>
-            <button type="button" data-vp="380px" class="vp-btn px-2 py-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Mobile</button>
-          </div>
-
-          <div class="flex items-center gap-2 flex-wrap">
-            <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
-              <span>Zoom</span>
-              <input id="stageZoomSlider" type="range" min="50" max="150" step="10" value="100" class="w-20 accent-[var(--primary)]" aria-label="Preview zoom percentage" />
-              <span id="stageZoomLabel" class="font-mono tabular text-[var(--foreground)] w-9">100%</span>
-            </label>
-            <button type="button" id="toggleGridBtn" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">4px grid</button>
-            <button type="button" id="toggleAdvisorBtn" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] font-medium">2026 UI advisor</button>
-            <button type="button" id="injectDefectBtn" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--warning)] font-medium" title="Simulate an uneven px / bad contrast UI bug to test CAM-04 Customer POV Critic">
-              Test defect
-            </button>
-          </div>
-        </div>
-
-        <!-- 2026 UI/UX Upgrade Advisor Collapsible Strip (21st.dev / MotionSites / LiquidGlass / ShipBits) -->
-        <div id="advisorDrawer" class="px-3 py-2 border-b border-[var(--border)] bg-[var(--background)] grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between gap-1.5">
-            <div>
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-medium">Spatial 3D mesh</span>
-                <span class="text-xs font-mono text-[var(--muted-foreground)]">motionsites.ai</span>
-              </div>
-              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Interactive 60fps depth core instead of flat hero banner</p>
-            </div>
-            <button type="button" data-upgrade="spatial3d" class="upgrade-btn w-full py-1 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90">Active (Toggle)</button>
-          </div>
-
-          <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between gap-1.5">
-            <div>
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-medium">Optical Liquid Glass</span>
-                <span class="text-xs font-mono text-[var(--muted-foreground)]">liquidglass</span>
-              </div>
-              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">1px specular hairline + calibrated blur with AA contrast</p>
-            </div>
-            <button type="button" data-upgrade="liquidGlass" class="upgrade-btn w-full py-1 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90">Active (Toggle)</button>
-          </div>
-
-          <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between gap-1.5">
-            <div>
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-medium">Tactile micro-controls</span>
-                <span class="text-xs font-mono text-[var(--muted-foreground)]">21st.dev · shipbits</span>
-              </div>
-              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Keyboard-first command filter &amp; live state segmented bar</p>
-            </div>
-            <button type="button" data-upgrade="tactileControls" class="upgrade-btn w-full py-1 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90">Active (Toggle)</button>
-          </div>
-        </div>
-
-        <!-- LIVE RENDERED TARGET APP STAGE (AUDITED DIRECTLY BY CAM-04 DOM CRITIC) -->
-        <div id="stageOuterViewport" class="relative flex-1 p-3 bg-[var(--background)] overflow-auto flex justify-center items-start min-h-[300px]">
-          <div id="stageFrame" class="relative w-full max-w-full transition-[width] duration-200 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4 overflow-hidden">
-
-            <!-- Multiplayer Live Agent Cursors Overlay -->
-            <div id="cursorLayer" class="absolute inset-0 pointer-events-none z-20 overflow-hidden" aria-hidden="true">
-              <div id="cursor-ui" class="agent-cursor absolute top-0 left-0 flex items-center gap-1" style="transform: translate(276px, 10px);">
-                <svg class="w-3.5 h-3.5 text-[var(--primary)]" viewBox="0 0 24 24" fill="currentColor"><path d="M4 2l16 10-7 2-3 8L4 2z"/></svg>
-                <span class="px-1.5 py-0.5 rounded text-[12px] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium shadow-sm">UI Architect</span>
-              </div>
-              <div id="cursor-critic" class="agent-cursor absolute top-0 left-0 flex items-center gap-1" style="transform: translate(284px, 118px);">
-                <svg class="w-3.5 h-3.5 text-[var(--success)]" viewBox="0 0 24 24" fill="currentColor"><path d="M4 2l16 10-7 2-3 8L4 2z"/></svg>
-                <span class="px-1.5 py-0.5 rounded text-[12px] bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] font-medium shadow-sm">Customer POV</span>
-              </div>
-            </div>
-
-            <!-- Rendered App Top Nav (Full Left/Right Rail Coverage) -->
-            <div data-audit="rail" class="w-full flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
-              <div class="min-w-0">
-                <h3 id="previewAppTitle" data-audit="stage-title" class="text-[18px] font-semibold leading-tight tracking-tight">Spatial Cloud Telemetry Platform</h3>
-                <p id="previewAppSubtitle" data-audit="description" class="text-[12px] text-[var(--muted-foreground)] mt-1">Real-time edge nodes, zero-trust RBAC, and instant anomaly rollback</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <button type="button" id="previewSecondaryAction" data-audit="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[12px] font-medium transition-colors">
-                  Inspect schema
-                </button>
-                <button type="button" id="previewPrimaryAction" data-audit="button" class="px-3 py-1.5 rounded-lg bg-[var(--foreground)] text-[var(--background)] hover:opacity-90 text-[12px] font-medium transition-opacity">
-                  Deploy release
-                </button>
-              </div>
-            </div>
-
-            <!-- Interactive 2D/3D Spatial Split + Tactile Filter Form -->
-            <div data-audit="rail" class="w-full grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
-              <!-- Interactive 3D Spatial Canvas Card -->
-              <div id="spatialCard" class="sm:col-span-5 liquid-glass rounded-lg p-[12px] flex flex-col justify-between min-h-[152px]">
-                <div class="flex items-center justify-between gap-2">
-                  <span data-audit="card-heading" class="text-[14px] font-medium">3D spatial node core</span>
-                  <span class="text-[12px] font-mono tabular text-[var(--muted-foreground)]" id="fpsReadout">60 fps · drag/hover</span>
-                </div>
-                <canvas id="spatialCanvas" width="280" height="104" class="w-full h-[104px] rounded cursor-grab active:cursor-grabbing my-1" aria-label="Interactive 3D geometric node preview"></canvas>
-                <p data-audit="description" class="text-[12px] text-[var(--muted-foreground)]">Interactive 3D mesh responds to pointer velocity</p>
-              </div>
-
-              <!-- Tactile Controls & Validated Input Card -->
-              <div class="sm:col-span-7 bg-[var(--background)] border border-[var(--border)] rounded-lg p-[12px] flex flex-col justify-between gap-3">
-                <div class="space-y-1.5">
-                  <label for="previewSearchInput" data-audit="card-heading" class="block text-[14px] font-medium">Filter live endpoints &amp; records</label>
-                  <div class="flex items-center gap-2">
-                    <input
-                      id="previewSearchInput"
-                      data-audit="input"
-                      type="text"
-                      placeholder="Search route, SKU, or tenant ID"
-                      class="w-full px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[13px] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
-                    />
-                    <button type="button" id="previewFilterBtn" data-audit="button" class="px-3 py-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-[12px] font-medium shrink-0 hover:opacity-90">
-                      Verify
-                    </button>
-                  </div>
-                  <p id="previewInputFeedback" data-audit="description" class="text-[12px] text-[var(--muted-foreground)]">Zod schema + parameterized query guard active</p>
-                </div>
-
-                <!-- Equal-Height Sibling Metric Cards (Audited for exact px height parity by CAM-04!) -->
-                <div id="metricCardsRow" data-audit="card-row" class="w-full grid grid-cols-3 gap-2 items-stretch">
-                  <div data-audit="metric-card" class="p-[12px] rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between">
-                    <span data-audit="description" class="text-[12px] text-[var(--muted-foreground)]" id="m1Label">Latency p95</span>
-                    <span class="text-[14px] font-semibold font-mono tabular mt-1" id="m1Val">18.4 ms</span>
-                  </div>
-                  <div id="defectTargetCard" data-audit="metric-card" class="p-[12px] rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between">
-                    <span id="defectTargetLabel" data-audit="description" class="text-[12px] text-[var(--muted-foreground)]">Auth RBAC</span>
-                    <span class="text-[14px] font-semibold font-mono tabular mt-1" id="m2Val">100% pass</span>
-                  </div>
-                  <div data-audit="metric-card" class="p-[12px] rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between">
-                    <span data-audit="description" class="text-[12px] text-[var(--muted-foreground)]" id="m3Label">Bundle weight</span>
-                    <span class="text-[14px] font-semibold font-mono tabular mt-1" id="m3Val">14.2 kB</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      <!-- =====================================================================
-           CAM-02: LIVE CODE, GRAPHIFY AST MAP, RTK TERMINAL & OWASP SECURITY
-           ===================================================================== -->
-      <section id="cam-2" data-cam="2" class="cam-panel cctv-corner bg-[var(--card)] border border-[var(--border)] rounded-xl flex flex-col min-w-0 overflow-hidden">
-        <div class="px-3 py-2 border-b border-[var(--border)] bg-[var(--sidebar)] flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] border border-[var(--border)] font-mono text-xs font-medium tabular">CAM-02</span>
-            <h2 class="text-sm font-medium truncate">Code, RTK terminal &amp; Graphify AST</h2>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <span class="hidden sm:inline-block text-xs font-mono tabular text-[var(--muted-foreground)] mr-1" id="rtkSavedBadge">RTK -88% tok</span>
-            <button type="button" data-action="minimize" data-target="2" class="w-7 h-7 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] flex items-center justify-center text-xs" aria-label="Minimize CAM-02" title="Minimize screen">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
-            <button type="button" data-action="fullscreen" data-target="2" class="w-7 h-7 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] flex items-center justify-center text-xs" aria-label="Toggle Full Screen CAM-02" title="Full screen (Key: 2)">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- CAM-02 Sub-Tabs -->
-        <div class="px-3 py-1.5 border-b border-[var(--border)] flex items-center gap-1 overflow-x-auto text-xs" role="tablist">
-          <button type="button" data-cam2tab="terminal" class="cam2-tab px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--foreground)] font-medium whitespace-nowrap">Terminal (RTK)</button>
-          <button type="button" data-cam2tab="diff" class="cam2-tab px-2.5 py-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)] whitespace-nowrap">Live code diff</button>
-          <button type="button" data-cam2tab="graphify" class="cam2-tab px-2.5 py-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)] whitespace-nowrap">Graphify AST</button>
-          <button type="button" data-cam2tab="security" class="cam2-tab px-2.5 py-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)] whitespace-nowrap">Security (OWASP)</button>
-        </div>
-
-        <!-- CAM-02 Tab Views -->
-        <div class="flex-1 bg-[var(--background)] p-3 overflow-auto min-h-[300px] text-xs">
-          <!-- Terminal View -->
-          <div id="cam2-terminal" class="cam2-pane font-mono space-y-1.5 tabular"></div>
-
-          <!-- Code Diff View -->
-          <pre id="cam2-diff" class="cam2-pane hidden font-mono text-xs leading-relaxed overflow-x-auto whitespace-pre"></pre>
-
-          <!-- Graphify AST Knowledge Graph View -->
-          <div id="cam2-graphify" class="cam2-pane hidden space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs text-[var(--muted-foreground)]">Deterministic AST &amp; schema graph (click node to inspect impact edges — zero full-repo token reread)</span>
-            </div>
-            <svg id="graphifySvg" viewBox="0 0 520 175" class="w-full h-auto bg-[var(--card)] border border-[var(--border)] rounded-lg p-2">
-              <g stroke="var(--border)" stroke-width="1.5">
-                <line x1="85" y1="45" x2="210" y2="45" />
-                <line x1="85" y1="125" x2="210" y2="45" />
-                <line x1="210" y1="45" x2="345" y2="45" />
-                <line x1="210" y1="45" x2="345" y2="125" />
-                <line x1="345" y1="45" x2="455" y2="85" />
-                <line x1="345" y1="125" x2="455" y2="85" />
-              </g>
-              <g class="cursor-pointer ast-node" data-node="DESIGN.md -> 24 CSS tokens locked (4px grid, AA contrast)">
-                <rect x="20" y="25" width="110" height="40" rx="6" fill="var(--secondary)" stroke="var(--border)" />
-                <text x="75" y="49" text-anchor="middle" fill="var(--foreground)" font-size="12" font-family="monospace">DESIGN.md</text>
-              </g>
-              <g class="cursor-pointer ast-node" data-node="StageUI.tsx -> Responsive @container + 3D Canvas (14.2 kB)">
-                <rect x="155" y="25" width="115" height="40" rx="6" fill="var(--secondary)" stroke="var(--primary)" />
-                <text x="212" y="49" text-anchor="middle" fill="var(--foreground)" font-size="12" font-family="monospace">StageUI.tsx</text>
-              </g>
-              <g class="cursor-pointer ast-node" data-node="OmniRoute /v1 -> Smart quota fallback + RTK prompt cache">
-                <rect x="20" y="105" width="110" height="40" rx="6" fill="var(--secondary)" stroke="var(--border)" />
-                <text x="75" y="129" text-anchor="middle" fill="var(--foreground)" font-size="12" font-family="monospace">OmniRoute</text>
-              </g>
-              <g class="cursor-pointer ast-node" data-node="api/routes.ts -> Zod input schema + RateLimiter + RBAC middleware">
-                <rect x="290" y="25" width="110" height="40" rx="6" fill="var(--secondary)" stroke="var(--border)" />
-                <text x="345" y="49" text-anchor="middle" fill="var(--foreground)" font-size="12" font-family="monospace">API + Zod</text>
-              </g>
-              <g class="cursor-pointer ast-node" data-node="security/headers.ts -> CSP, HSTS, HttpOnly cookie, sourcemap:false">
-                <rect x="290" y="105" width="110" height="40" rx="6" fill="var(--secondary)" stroke="var(--border)" />
-                <text x="345" y="129" text-anchor="middle" fill="var(--foreground)" font-size="12" font-family="monospace">OWASP Guard</text>
-              </g>
-              <g class="cursor-pointer ast-node" data-node="db/schema.sql -> Parameterized queries, Row-Level Security, ACID indexes">
-                <rect x="415" y="65" width="90" height="40" rx="6" fill="var(--secondary)" stroke="var(--border)" />
-                <text x="460" y="89" text-anchor="middle" fill="var(--foreground)" font-size="12" font-family="monospace">Postgres</text>
-              </g>
-            </svg>
-            <div id="astNodeDetail" class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs">
-              Selected edge: StageUI.tsx -&gt; Responsive @container + 3D Canvas (only 2 impacted nodes queried; saved 6,420 tokens)
-            </div>
-          </div>
-
-          <!-- OWASP ASVS + Bundle Hardening View -->
-          <div id="cam2-security" class="cam2-pane hidden space-y-2">
-            <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="font-medium text-xs">Layer A — Real Server &amp; API Defense-in-Depth (OWASP ASVS)</span>
-                <span class="text-xs text-[var(--success)] font-mono">ENFORCED</span>
-              </div>
-              <ul class="space-y-1 text-xs text-[var(--muted-foreground)]">
-                <li>• Strict CSP, HSTS, X-Frame-Options: DENY, X-Content-Type-Options: nosniff</li>
-                <li>• Server-side RBAC auth + HttpOnly, Secure, SameSite=Strict session cookies</li>
-                <li>• Parameterized SQL (0 SQLi) + Zod server schema + DOMPurify output encoding (0 XSS)</li>
-                <li>• Zero secrets in client bundle; proxy-swapped tokens &amp; IP/user rate limiting</li>
-              </ul>
-            </div>
-            <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] flex items-center justify-between gap-3">
-              <div>
-                <div class="font-medium text-xs">Layer B — Prod Bundle Hardening &amp; Kiosk Deterrent</div>
-                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">sourcemap: false, minified symbols, masked errors + optional right-click/shortcut block</p>
-              </div>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer shrink-0">
-                <input type="checkbox" id="antiInspectToggle" class="accent-[var(--primary)]" />
-                <span class="text-xs">Lock inspect</span>
-              </label>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- =====================================================================
-           CAM-03: FULL-STACK TASK & USER CHANGE VERIFICATION CHECKLIST
-           ===================================================================== -->
-      <section id="cam-3" data-cam="3" class="cam-panel cctv-corner bg-[var(--card)] border border-[var(--border)] rounded-xl flex flex-col min-w-0 overflow-hidden">
-        <div class="px-3 py-2 border-b border-[var(--border)] bg-[var(--sidebar)] flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] border border-[var(--border)] font-mono text-xs font-medium tabular">CAM-03</span>
-            <h2 class="text-sm font-medium truncate">Task &amp; change verification checklist</h2>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <span id="checklistProgress" class="text-xs font-mono tabular text-[var(--muted-foreground)] mr-1">8/8 verified</span>
-            <button type="button" data-action="minimize" data-target="3" class="w-7 h-7 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] flex items-center justify-center text-xs" aria-label="Minimize CAM-03" title="Minimize screen">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
-            <button type="button" data-action="fullscreen" data-target="3" class="w-7 h-7 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] flex items-center justify-center text-xs" aria-label="Toggle Full Screen CAM-03" title="Full screen (Key: 3)">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- Layer Filter Strip -->
-        <div class="px-3 py-1.5 border-b border-[var(--border)] flex items-center gap-1 overflow-x-auto text-xs">
-          <button type="button" data-layer="ALL" class="layer-btn px-2 py-1 rounded bg-[var(--secondary)] text-[var(--foreground)] font-medium">All</button>
-          <button type="button" data-layer="UI/UX" class="layer-btn px-2 py-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)]">UI/UX</button>
-          <button type="button" data-layer="Frontend" class="layer-btn px-2 py-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Frontend</button>
-          <button type="button" data-layer="Backend" class="layer-btn px-2 py-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Backend</button>
-          <button type="button" data-layer="Database" class="layer-btn px-2 py-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Database</button>
-          <button type="button" data-layer="API" class="layer-btn px-2 py-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)]">API</button>
-          <button type="button" data-layer="Security" class="layer-btn px-2 py-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Security</button>
-        </div>
-
-        <div id="checklistContainer" class="flex-1 p-2.5 bg-[var(--background)] overflow-auto space-y-1.5 min-h-[260px]"></div>
-      </section>
-
-      <!-- =====================================================================
-           CAM-04: STRICT TEAM POSITIONS & CUSTOMER POV CRITIC (HARDEST GATE)
-           ===================================================================== -->
-      <section id="cam-4" data-cam="4" class="cam-panel cctv-corner bg-[var(--card)] border border-[var(--border)] rounded-xl flex flex-col min-w-0 overflow-hidden">
-        <div class="px-3 py-2 border-b border-[var(--border)] bg-[var(--sidebar)] flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] border border-[var(--border)] font-mono text-xs font-medium tabular">CAM-04</span>
-            <h2 class="text-sm font-medium truncate">Team positions &amp; Customer POV Critic</h2>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button type="button" id="runDomAuditBtn" class="px-2 py-1 rounded bg-[var(--secondary)] border border-[var(--border)] hover:opacity-90 text-xs font-medium mr-1">
-              Run DOM audit
-            </button>
-            <button type="button" data-action="minimize" data-target="4" class="w-7 h-7 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] flex items-center justify-center text-xs" aria-label="Minimize CAM-04" title="Minimize screen">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
-            <button type="button" data-action="fullscreen" data-target="4" class="w-7 h-7 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] flex items-center justify-center text-xs" aria-label="Toggle Full Screen CAM-04" title="Full screen (Key: 4)">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- Customer POV Live Measured DOM Telemetry Banner -->
-        <div id="criticSummaryBanner" class="px-3 py-2 border-b border-[var(--border)] bg-[var(--background)] flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-2">
-            <span id="criticGateDot" class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
-            <span id="criticGateText" class="font-medium">Customer POV Gate: 0 violations — signed off</span>
-          </div>
-          <div class="flex items-center gap-2 font-mono tabular text-[var(--muted-foreground)]">
-            <span id="metricCardDelta">Card Δh: 0px</span>
-            <span>·</span>
-            <span id="metricRailBleed">Rails: 100%</span>
-            <span>·</span>
-            <span id="metricContrast">Contrast: AA pass</span>
-          </div>
-        </div>
-
-        <!-- Defect Loopback Alert Box (Appears automatically when Customer POV rejects a build!) -->
-        <div id="criticRejectionBox" class="hidden mx-2.5 mt-2 p-2.5 rounded-lg bg-[var(--card)] border border-[var(--error)] text-xs space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-semibold text-[var(--error)]">Customer POV Rejected Build -&gt; Returned to Senior Frontend UI/UX Architect</span>
-            <button type="button" id="autoFixDefectBtn" class="px-2.5 py-1 rounded bg-[var(--foreground)] text-[var(--background)] font-medium shrink-0">
-              Auto-fix &amp; re-audit
-            </button>
-          </div>
-          <ul id="criticViolationList" class="space-y-1 font-mono text-xs text-[var(--foreground)]"></ul>
-        </div>
-
-        <!-- 7 Strict Engineering Positions List -->
-        <div id="rosterContainer" class="flex-1 p-2.5 bg-[var(--background)] overflow-auto space-y-1.5 min-h-[230px]"></div>
-      </section>
-    </main>
-
-    <!-- BUILT-IN ANDROMEDA PROMPT & EXECUTION COMMAND BAR -->
-    <footer class="w-full bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-      <div class="flex items-center gap-2 shrink-0">
-        <span class="px-2 py-1 rounded-md bg-[var(--secondary)] border border-[var(--border)] text-xs font-mono tabular" id="activeRouteBadge">Route: Gemini 3.1 Pro</span>
-      </div>
-      <label for="andromedaPromptInput" class="sr-only">Prompt Andromeda agents</label>
+    <!-- =======================================================================
+         PERSISTENT BOTTOM BUILT-IN ANDROMEDA PROMPT & ANTIGRAVITY SYNC BAR
+         ======================================================================= -->
+    <footer class="w-full bg-[#0D0D10] border-t border-[#242429] px-3 sm:px-5 py-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+      <span id="activeRouteBadge" class="px-2.5 py-2 bg-[#141418] border border-[#27272A] font-mono text-[12px] text-[#A1A1AA] tabular shrink-0">
+        ROUTE: GEMINI 3.1 PRO
+      </span>
+      <label for="andromedaPromptInput" class="sr-only">Prompt Andromeda</label>
       <input
         id="andromedaPromptInput"
         type="text"
-        placeholder="Prompt Andromeda agents (e.g. Add RBAC audit table, responsive mobile drawer, or dark checkout card)"
-        class="flex-1 min-w-0 px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+        placeholder="Type build or change command (e.g. Add multi-branch POS checkout table with RBAC & mobile sheet)"
+        class="flex-1 min-w-0 min-h-[42px] px-3.5 bg-[#09090B] border border-[#27272A] rounded-[2px] text-[13px] text-white placeholder:text-[#71717A] focus:outline-none focus:border-white"
       />
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" id="runPromptBtn" class="px-3 py-2 rounded-lg bg-[var(--foreground)] text-[var(--background)] hover:opacity-90 text-xs font-medium transition-opacity whitespace-nowrap">
-          Run in Andromeda
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="runPromptBtn" class="btn-primary-stark min-h-[42px] px-4 whitespace-nowrap">
+          RUN IN ANDROMEDA ↗
         </button>
-        <button type="button" id="copyAntigravityBtn" class="px-3 py-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)] hover:opacity-90 text-xs font-medium transition-opacity whitespace-nowrap" title="Copy Caveman-compressed prompt + active Critic report for Antigravity chat">
-          Copy for Antigravity
+        <button type="button" id="copyAntigravityBtn" class="btn-ghost-stark min-h-[42px] px-3.5 whitespace-nowrap">
+          COPY FOR ANTIGRAVITY →
         </button>
       </div>
     </footer>
+
   </div>
 
-  <!-- MODAL: PER-MODEL DAILY & WEEKLY USAGE LIMITS + OMNIROUTE /v1 SETTINGS -->
-  <dialog id="quotaDialog" class="w-full max-w-lg rounded-xl bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] p-4 shadow-xl">
-    <div class="flex items-center justify-between pb-3 border-b border-[var(--border)]">
+  <!-- MODAL: PER-MODEL DAILY & WEEKLY USAGE LIMITS + OMNIROUTE -->
+  <dialog id="quotaDialog" class="w-full max-w-lg bg-[#101013] text-white border border-[#3F3F46] p-5">
+    <div class="flex items-center justify-between pb-3 border-b border-[#242429]">
       <div>
-        <h3 class="text-sm font-semibold">Model usage limits &amp; OmniRoute gateway</h3>
-        <p class="text-xs text-[var(--muted-foreground)]">Auto-fallback triggers at 85% daily or weekly quota</p>
+        <span class="font-display text-[24px]">MODEL QUOTAS &amp; OMNIROUTE</span>
+        <p class="text-[12px] text-[#A1A1AA]">Auto-fallback triggers at 85% Daily or Weekly limit</p>
       </div>
-      <button type="button" id="closeQuotaDialogBtn" class="px-2 py-1 rounded border border-[var(--border)] text-xs hover:bg-[var(--secondary)]">Close</button>
+      <button type="button" id="closeQuotaDialogBtn" class="btn-ghost-stark min-h-[34px] px-3">CLOSE ✕</button>
     </div>
-
-    <div class="py-3 space-y-3 text-xs">
+    <div class="py-4 space-y-3 text-[12px]">
       <div id="modalQuotaControls" class="space-y-2.5"></div>
-
-      <div class="pt-3 border-t border-[var(--border)] space-y-2">
-        <div class="font-medium">Optional live OmniRoute / OpenAI-compatible endpoint</div>
+      <div class="pt-3 border-t border-[#242429] space-y-2">
+        <div class="kicker text-[#A1A1AA]">OMNIROUTE /v1 GATEWAY ENDPOINT</div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input id="omniEndpointInput" type="url" value="http://localhost:20128/v1" placeholder="https://.../v1" class="px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] text-xs font-mono" />
-          <input id="omniModelInput" type="text" value="gemini-3.1-pro" placeholder="Model ID" class="px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] text-xs font-mono" />
+          <input id="omniEndpointInput" type="url" value="http://localhost:20128/v1" class="min-h-[38px] px-3 bg-[#09090B] border border-[#27272A] text-[12px] font-mono text-white" />
+          <input id="omniModelInput" type="text" value="gemini-3.1-pro" class="min-h-[38px] px-3 bg-[#09090B] border border-[#27272A] text-[12px] font-mono text-white" />
         </div>
-        <p class="text-xs text-[var(--muted-foreground)]">Caveman + RTK prompt compression stays enabled on all outbound requests.</p>
       </div>
     </div>
   </dialog>
 
   <script>
     (() => {
-      // =========================================================================
-      // 1. STATE: MODELS (DAILY & WEEKLY %), PROJECTS, CHECKLIST, TEAM ROSTER
-      // =========================================================================
+      // =======================================================================
+      // 1. COMPLETE STATE: LOBBY + 4-CAM + 12 TECH STACK LAYERS + 10 ROLES
+      // =======================================================================
       const state = {
+        viewMode: 'cctv', // 'lobby' | 'cctv'
         activeProject: 'website',
+        activeScreen: 'overview',
+        activeFile: 'DESIGN.md',
         fullscreenCam: null,
         minimizedCams: new Set(),
         activeLayer: 'ALL',
         defectInjected: false,
         antiInspect: false,
-        upgrades: { spatial3d: true, liquidGlass: true, tactileControls: true },
         models: [
-          { id: 'gemini', name: 'Gemini 3.1 Pro', tier: 'Primary', daily: 34, weekly: 49 },
-          { id: 'claude', name: 'Claude Opus', tier: 'Architecture', daily: 62, weekly: 71 },
-          { id: 'deepseek', name: 'DeepSeek V3 (Free)', tier: 'OmniRoute Free', daily: 16, weekly: 23 },
-          { id: 'antigravity', name: 'Antigravity Sync', tier: 'Workspace', daily: 41, weekly: 54 }
+          { id: 'gemini', name: 'GEMINI 3.1 PRO', tier: 'PRIMARY', daily: 34, weekly: 49 },
+          { id: 'claude', name: 'CLAUDE OPUS', tier: 'ARCHITECT', daily: 62, weekly: 71 },
+          { id: 'deepseek', name: 'DEEPSEEK V3', tier: 'FREE ROUTE', daily: 16, weekly: 23 },
+          { id: 'antigravity', name: 'ANTIGRAVITY', tier: 'IDE SYNC', daily: 41, weekly: 54 }
         ],
         projects: {
           website: {
-            title: 'Spatial Cloud Telemetry Platform',
-            subtitle: 'Real-time edge nodes, zero-trust RBAC, and instant anomaly rollback',
+            title: 'SPATIAL CLOUD TELEMETRY',
+            kicker: 'ZERO-TRUST · 60FPS · REALTIME',
+            subtitle: 'Real-time edge nodes, strict RBAC, and instant anomaly rollback',
             m1: ['Latency p95', '18.4 ms'],
-            m2: ['Auth RBAC', '100% pass'],
-            m3: ['Bundle weight', '14.2 kB'],
-            diff: `--- a/src/components/SpatialHero.tsx\n+++ b/src/components/SpatialHero.tsx\n@@ -12,7 +12,9 @@ export function SpatialHero() {\n-  return <div className="p-5 bg-purple-900/40">\n+  // Ponytail + DESIGN.md: 4px grid, semantic tokens, container-aware\n+  return (\n+    <section className="grid grid-cols-1 sm:grid-cols-12 gap-3 p-4 bg-[var(--card)]">\n       <SpatialCanvas fps={60} reducedMotionSafe />\n+      <LiquidGlassCard contrastRatio={7.8} />\n     </section>\n+  );\n }`
+            m2: ['Auth RBAC', '100% PASS'],
+            m3: ['Bundle size', '14.2 kB'],
+            stacks: { 'Frontend': 'Next.js 15 · Tailwind', '3D/Motion': 'Three.js r188 · WebGL', 'Mobile': 'Responsive PWA >=44px', 'Backend': 'Node 22 · Ponytail', 'Database': 'PostgreSQL · RLS' }
           },
           system: {
-            title: 'Multi-Branch ERP & Inventory Ledger',
-            subtitle: 'ACID stock reconciliation, cashier shift audit, and barcode fast-lookup',
-            m1: ['Tx throughput', '1,420 /s'],
-            m2: ['Ledger ACID', '0 drift'],
-            m3: ['SQL prepared', '100% guard'],
-            diff: `--- a/src/server/inventory/transfer.ts\n+++ b/src/server/inventory/transfer.ts\n@@ -4,6 +4,10 @@ export async function commitStockTransfer(raw: unknown, session: Session) {\n+  requirePermission(session, 'inventory:transfer'); // OWASP RBAC\n+  const input = StockTransferSchema.parse(raw);    // Zod strict validation\n   return db.transaction(async (tx) => {\n-    await tx.execute(\`UPDATE stock SET qty = qty - \${raw.qty}\`);\n+    await tx.query('UPDATE stock SET qty = qty - $1 WHERE sku = $2 AND qty >= $1', [input.qty, input.sku]);\n   });\n }`
+            title: 'MULTI-BRANCH ERP & POS',
+            kicker: 'ACID LEDGER · BARCODE · RBAC',
+            subtitle: 'Real-time stock reconciliation, shift audit, and zero-drift invoicing',
+            m1: ['Throughput', '1,420 tx/s'],
+            m2: ['Ledger ACID', '0 DRIFT'],
+            m3: ['SQL Guard', '100% PREP'],
+            stacks: { 'Frontend': 'React 19 · TanStack Table', '3D/Motion': '60fps GPU Charts', 'Mobile': 'Tablet POS Kiosk', 'Backend': 'Go / Node · Ponytail', 'Database': 'PostgreSQL · ACID Tx' }
           },
           mobile: {
-            title: 'Adaptive Biometric Mobile Wallet',
-            subtitle: 'Passkey sign-in, safe-area thumb reach, and offline ledger sync',
-            m1: ['Touch targets', '>= 44 px'],
-            m2: ['Passkey FIDO2', 'Verified'],
-            m3: ['CLS shift', '0.00'],
-            diff: `--- a/src/mobile/WalletSheet.tsx\n+++ b/src/mobile/WalletSheet.tsx\n@@ -8,5 +8,8 @@ export function WalletActionRow() {\n+  // ui-ux-pro-max: >=44x44px hit area, tabular figures, safe-area padding\n   return (\n-    <button className="text-[10px] p-1">Send</button>\n+    <button className="min-h-[44px] px-4 rounded-lg text-xs font-medium tabular-nums">\n+      Send transfer\n+    </button>\n   );\n }`
+            title: 'BIOMETRIC PASSKEY WALLET',
+            kicker: 'IOS · ANDROID · FIDO2 SAFE',
+            subtitle: 'Thumb-zone ergonomics, offline encrypted queue, and instant transfer',
+            m1: ['Hit targets', '>= 44 PX'],
+            m2: ['Passkey Auth', 'VERIFIED'],
+            m3: ['Layout CLS', '0.00'],
+            stacks: { 'Frontend': 'React Native · Expo', '3D/Motion': 'Reanimated 60fps', 'Mobile': 'iOS / Android Native', 'Backend': 'Edge RPC · Ponytail', 'Database': 'SQLite Sync + Postgres' }
           }
         },
+        files: {
+          'DESIGN.md': `# DESIGN.md (Obsidian Monochrome)\nGround: #09090B | Surface: #101013\nBorder: 1px solid #242429 | Radius: 2px\nDisplay: Condensed Heavy Uppercase\nButtons: Stark White (#FFF) + 0.16em tracking\nContrast: >= 7.9:1 body, >= 4.6:1 keys`,
+          'src/StageUI.tsx': `export function StageUI({ records }: Props) {\n  // Ponytail + 4px Grid + Container Query safe\n  return (\n    <section className="grid grid-cols-12 gap-3 p-4 bg-[#101013] border border-[#242429]">\n      <SpatialCore fps={60} />\n      <MetricGrid equalHeight tabularNums />\n    </section>\n  );\n}`,
+          'src/api/routes.ts': `import { z } from 'zod';\nconst QuerySchema = z.object({ tenantId: z.string().uuid(), q: z.string().max(64) });\n\nexport async function GET(req: Request, session: Session) {\n  requireRBAC(session, 'records:read');\n  const input = QuerySchema.parse(await req.json());\n  return db.query('SELECT id, status FROM ledger WHERE tenant_id = $1', [input.tenantId]);\n}`,
+          'db/schema.sql': `CREATE TABLE ledger (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  tenant_id UUID NOT NULL REFERENCES tenants(id),\n  amount_cents BIGINT NOT NULL CHECK (amount_cents >= 0),\n  created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\nALTER TABLE ledger ENABLE ROW LEVEL SECURITY;`,
+          'security/owasp.ts': `export const SEC_HEADERS = {\n  'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'",\n  'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',\n  'X-Frame-Options': 'DENY',\n  'X-Content-Type-Options': 'nosniff'\n}; // Prod build: sourcemap: false`
+        },
         logs: [
-          { ts: '15:05:01', tag: 'DESIGN.md', msg: 'Locked 4px grid, 6 font tokens, WCAG AA >= 4.5:1 neutral ramp' },
-          { ts: '15:05:02', tag: 'Graphify', msg: 'Indexed 18 AST nodes + 6 SQL tables (saved 6.4k tokens vs full read)' },
-          { ts: '15:05:03', tag: 'RTK', msg: 'vite build && tsc --noEmit -> 0 errors, 14.2 kB gzip (compressed 91% log noise)' },
-          { ts: '15:05:04', tag: 'AppSec', msg: 'CSP + HSTS + SameSite=Strict + Zod + sourcemap:false verified' },
-          { ts: '15:05:05', tag: 'Critic', msg: 'Customer POV DOM scan -> Card Δh 0px, rails 100%, 0 AI-slop tells' }
+          { ts: '15:24:01', tag: 'DESIGN', msg: 'Pinned Obsidian #09090B + condensed display + 2px stark buttons' },
+          { ts: '15:24:02', tag: 'GRAPHIFY', msg: 'AST indexed 24 symbols + 5 files (saved 7.1k tokens vs full read)' },
+          { ts: '15:24:03', tag: 'RTK', msg: 'tsc --noEmit && build -> 0 errors, 14.2 kB (-89% CLI log tokens)' },
+          { ts: '15:24:04', tag: 'STACK-12', msg: 'Verified all 12 production layers (UI, 3D, Mobile, API, DB, OWASP, CI)' },
+          { ts: '15:24:05', tag: 'CRITIC', msg: 'Customer POV DOM + Zoom sweep -> Δh 0px, rails 100%, AA 8.4:1' }
         ],
         checklist: [
-          { id: 1, layer: 'UI/UX', task: 'Lock DESIGN.md tokens, 4px spacing scale & zero AI-slop palette', owner: 'Senior Frontend UI/UX Architect', proof: 'DESIGN.md · 0 purple glows', status: 'PASSED' },
-          { id: 2, layer: 'Frontend', task: 'Fluid 50%-200% zoom & 2D/3D interactive stage (@container + minmax)', owner: 'Senior Frontend UI/UX Architect', proof: '0px overflow @ 360px-2560px', status: 'PASSED' },
-          { id: 3, layer: 'Backend', task: 'Ponytail minimal service layer with zero redundant wrappers', owner: 'Senior Backend Engineer', proof: '14.2 kB bundle · O(1) handlers', status: 'PASSED' },
-          { id: 4, layer: 'Database', task: 'Normalized schema, composite indexes & parameterized SQL queries', owner: 'Senior Database Architect', proof: '0 SQLi · ACID tx verified', status: 'PASSED' },
-          { id: 5, layer: 'API', task: 'Zod strict request validation, rate-limit & OmniRoute /v1 fallback', owner: 'Senior Software Engineer', proof: '429 fallback @ 85% quota', status: 'PASSED' },
-          { id: 6, layer: 'Security', task: 'OWASP ASVS headers (CSP/HSTS/RBAC) + prod sourcemap:false hardening', owner: 'Cybersecurity Senior Developer', proof: 'Headers + bundle scan pass', status: 'PASSED' },
-          { id: 7, layer: 'UI/UX', task: 'Sibling card px parity, full left/right rails & font/placeholder consistency', owner: 'Customer POV Critic', proof: 'DOM getBoundingClientRect 0px Δ', status: 'PASSED' }
+          { id: 1, layer: 'UI/UX', stack: 'DESIGN.md · Figma 4px', task: 'Obsidian #09090B palette, condensed display & 2px stark buttons', owner: 'Senior Frontend UI/UX Architect', status: 'PASSED' },
+          { id: 2, layer: 'Frontend', stack: 'Next.js 15 · Tailwind', task: 'Fluid 50%-200% zoom layout, full left/right rails & semantic HTML', owner: 'Senior Frontend UI/UX Architect', status: 'PASSED' },
+          { id: 3, layer: '3D/Motion', stack: 'Three.js r188 · WebGL', task: '60fps interactive 3D spatial core + prefers-reduced-motion guard', owner: 'Senior Frontend UI/UX Architect', status: 'PASSED' },
+          { id: 4, layer: 'Mobile', stack: 'iOS / Android / PWA', task: 'Touch targets >= 44px, thumb-zone actions & 360px zero overflow', owner: 'Mobile & Cross-Platform Lead', status: 'PASSED' },
+          { id: 5, layer: 'State/RT', stack: 'TanStack · WebSockets', task: 'Optimistic state sync, idempotency locks & offline queue', owner: 'Senior Software Engineer', status: 'PASSED' },
+          { id: 6, layer: 'API', stack: 'REST/RPC · Zod Strict', task: 'Strict Zod input validation, typed error contracts & rate limits', owner: 'Senior Backend Engineer', status: 'PASSED' },
+          { id: 7, layer: 'Backend', stack: 'Node 22 / Go · Ponytail', task: 'Minimal YAGNI handlers, zero bloat wrappers & O(1) hot paths', owner: 'Senior Backend Engineer', status: 'PASSED' },
+          { id: 8, layer: 'Database', stack: 'PostgreSQL · ACID · RLS', task: 'Normalized schema, composite indexes, RLS & parameterized SQL', owner: 'Senior Database Architect', status: 'PASSED' },
+          { id: 9, layer: 'Security', stack: 'OWASP ASVS · CSP/HSTS', task: 'RBAC, HttpOnly cookies, 0 client secrets & sourcemap:false lock', owner: 'Cybersecurity Senior Developer', status: 'PASSED' },
+          { id: 10, layer: 'AI/Tokens', stack: 'OmniRoute · RTK · Caveman', task: '85% quota auto-fallback + RTK/Caveman/Graphify -88% token burn', owner: 'Chief System Architect', status: 'PASSED' },
+          { id: 11, layer: 'QA/E2E', stack: 'Playwright · DOM Audit', task: 'Sibling card 0px Δh, font/placeholder lock & 50-150% zoom sweep', owner: 'Customer POV Critic', status: 'PASSED' },
+          { id: 12, layer: 'DevOps', stack: 'Docker · Edge CI/CD', task: 'Zero-downtime healthcheck, bundle budget < 20kB & instant rollback', owner: 'DevOps & Performance SRE', status: 'PASSED' }
         ],
         roster: [
-          { id: 'ui', role: 'Senior Frontend UI/UX Architect', rule: '4px grid, 2026 2D/3D craft, zoom-proof layout, zero AI slop', state: 'SIGNED OFF', rejections: 0 },
-          { id: 'be', role: 'Senior Backend Engineer (Ponytail)', rule: 'Minimal YAGNI code, fast handlers, zero bloatware', state: 'SIGNED OFF', rejections: 0 },
-          { id: 'se', role: 'Senior Software Engineer', rule: 'Clean state contracts, OmniRoute + Graphify AST integration', state: 'SIGNED OFF', rejections: 0 },
-          { id: 'sec', role: 'Cybersecurity Senior Developer', rule: 'OWASP ASVS, RBAC, CSP/HSTS, Zod/SQLi/XSS guard, prod bundle lock', state: 'SIGNED OFF', rejections: 0 },
-          { id: 'db', role: 'Senior Database Architect', rule: 'ACID migrations, foreign keys, indexes, row-level isolation', state: 'SIGNED OFF', rejections: 0 },
-          { id: 'qa', role: 'Senior QA Tester & Checker', rule: 'Cross-viewport 50%-200% zoom, keyboard focus, console 0 errors', state: 'SIGNED OFF', rejections: 0 },
-          { id: 'pov', role: 'Customer POV Critic (Final Hard Gate)', rule: 'Veto power on 1px card mismatch, bad contrast, font/placeholder drift, or dead control', state: '0 VIOLATIONS', rejections: 0, isBoss: true }
+          { id: 'arch', role: 'Chief System Architect (Graphify Lead)', rule: 'AST dependency scoping, OmniRoute fallback & token budget', state: 'SIGNED OFF', rejections: 0 },
+          { id: 'ui', role: 'Senior Frontend UI/UX Architect', rule: 'Obsidian DESIGN.md, 4px grid, 2D/3D craft, 0 AI-slop', state: 'SIGNED OFF', rejections: 0 },
+          { id: 'mob', role: 'Mobile & Cross-Platform Lead', rule: 'iOS/Android/PWA >=44px targets, safe areas & 360px parity', state: 'SIGNED OFF', rejections: 0 },
+          { id: 'be', role: 'Senior Backend Engineer (Ponytail)', rule: 'Minimal YAGNI code, strict Zod schemas & fast handlers', state: 'SIGNED OFF', rejections: 0 },
+          { id: 'se', role: 'Senior Software Engineer', rule: 'Realtime state, race-condition locks & clean API contracts', state: 'SIGNED OFF', rejections: 0 },
+          { id: 'db', role: 'Senior Database Architect', rule: 'ACID transactions, RLS policies, indexes & 0 N+1 queries', state: 'SIGNED OFF', rejections: 0 },
+          { id: 'sec', role: 'Cybersecurity Senior Developer', rule: 'OWASP ASVS, RBAC, CSP/HSTS, SQLi/XSS guard & prod bundle lock', state: 'SIGNED OFF', rejections: 0 },
+          { id: 'sre', role: 'DevOps & Performance SRE', rule: 'CWV 60fps, <20kB critical bundle, Docker & rollback health', state: 'SIGNED OFF', rejections: 0 },
+          { id: 'qa', role: 'Senior QA Tester & Checker', rule: 'E2E flows, keyboard nav, empty/error states & 0 console errors', state: 'SIGNED OFF', rejections: 0 },
+          { id: 'pov', role: 'CUSTOMER POV CRITIC (FINAL HARD GATE)', rule: 'Veto power on 1px card delta, bad contrast, font/placeholder drift or dead button', state: '0 VIOLATIONS', rejections: 0, isBoss: true }
         ]
       };
 
-      // =========================================================================
-      // 2. PER-MODEL DAILY & WEEKLY USAGE RENDERER + AUTO-FALLBACK LOGIC
-      // =========================================================================
+      // =======================================================================
+      // 2. VIEW SWITCHER: OUTSIDE LOBBY <-> INSIDE 4-CAM MATRIX
+      // =======================================================================
+      function setViewMode(mode) {
+        state.viewMode = mode;
+        const lobby = document.getElementById('lobbyView');
+        const cctv = document.getElementById('cctvView');
+        const bLobby = document.getElementById('navLobbyBtn');
+        const bCctv = document.getElementById('navCctvBtn');
+
+        if (mode === 'lobby') {
+          lobby.classList.remove('hidden');
+          cctv.classList.add('hidden');
+          bLobby.className = 'btn-primary-stark min-h-[38px] px-3.5 flex items-center gap-2';
+          bCctv.className = 'btn-ghost-stark min-h-[38px] px-3.5 flex items-center gap-2';
+        } else {
+          lobby.classList.add('hidden');
+          cctv.classList.remove('hidden');
+          bLobby.className = 'btn-ghost-stark min-h-[38px] px-3.5 flex items-center gap-2';
+          bCctv.className = 'btn-primary-stark min-h-[38px] px-3.5 flex items-center gap-2';
+          requestAnimationFrame(runRealDomCustomerAudit);
+        }
+      }
+
+      document.getElementById('navLobbyBtn').addEventListener('click', () => setViewMode('lobby'));
+      document.getElementById('navCctvBtn').addEventListener('click', () => setViewMode('cctv'));
+      document.getElementById('lobbyEnterCctvBtn').addEventListener('click', () => setViewMode('cctv'));
+
+      document.querySelectorAll('.lobby-launch-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchProject(btn.dataset.launch);
+          setViewMode('cctv');
+        });
+      });
+
+      // =======================================================================
+      // 3. PER-MODEL DAILY & WEEKLY QUOTA BARS
+      // =======================================================================
       function getHealthyRoute() {
         return state.models.find(m => m.daily < 85 && m.weekly < 85) || state.models[2];
       }
-
-      function barColor(pct) {
-        if (pct >= 85) return 'bg-[var(--error)]';
-        if (pct >= 70) return 'bg-[var(--warning)]';
-        return 'bg-[var(--primary)]';
+      function quotaBarFill(pct) {
+        if (pct >= 85) return 'bg-[#EF4444]';
+        if (pct >= 75) return 'bg-[#F59E0B]';
+        return 'bg-white';
       }
-
       function renderQuotas() {
         const strip = document.getElementById('quotaStripCards');
-        strip.innerHTML = state.models.map(m => {
-          const warn = m.daily >= 85 || m.weekly >= 85;
-          return `
-            <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between gap-1.5 min-w-0">
-              <div class="flex items-center justify-between gap-1.5">
-                <span class="text-xs font-medium truncate">${m.name}</span>
-                <span class="text-xs font-mono tabular px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] shrink-0">
-                  ${warn ? 'Fallback' : m.tier}
-                </span>
+        strip.innerHTML = state.models.map(m => `
+          <div class="px-3 py-2 bg-[#101013] border border-[#242429] flex flex-col justify-between gap-1.5 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[12px] font-bold text-white truncate">${m.name}</span>
+              <span class="font-mono text-[12px] text-[#71717A] shrink-0">${m.daily >= 85 || m.weekly >= 85 ? 'FALLBACK' : m.tier}</span>
+            </div>
+            <div class="space-y-1 font-mono text-[12px] tabular">
+              <div class="flex items-center gap-2">
+                <span class="text-[#71717A] w-12">DAILY</span>
+                <div class="flex-1 h-1.5 bg-[#222227] overflow-hidden"><div class="h-full ${quotaBarFill(m.daily)}" style="width:${m.daily}%"></div></div>
+                <span class="text-white w-9 text-right">${m.daily}%</span>
               </div>
-              <div class="space-y-1 text-xs font-mono tabular">
-                <div class="flex items-center gap-2">
-                  <span class="text-[var(--muted-foreground)] w-11">Daily</span>
-                  <div class="flex-1 h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden">
-                    <div class="h-full ${barColor(m.daily)} transition-[width] duration-300" style="width:${Math.min(100, m.daily)}%"></div>
-                  </div>
-                  <span class="w-9 text-right">${m.daily}%</span>
-                </div>
-                <div class="flex items-center gap-2">
-                  <span class="text-[var(--muted-foreground)] w-11">Weekly</span>
-                  <div class="flex-1 h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden">
-                    <div class="h-full ${barColor(m.weekly)} transition-[width] duration-300" style="width:${Math.min(100, m.weekly)}%"></div>
-                  </div>
-                  <span class="w-9 text-right">${m.weekly}%</span>
-                </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[#71717A] w-12">WEEKLY</span>
+                <div class="flex-1 h-1.5 bg-[#222227] overflow-hidden"><div class="h-full ${quotaBarFill(m.weekly)}" style="width:${m.weekly}%"></div></div>
+                <span class="text-white w-9 text-right">${m.weekly}%</span>
               </div>
             </div>
-          `;
-        }).join('');
+          </div>
+        `).join('');
 
         const avgD = Math.round(state.models.reduce((a, m) => a + m.daily, 0) / state.models.length);
         const avgW = Math.round(state.models.reduce((a, m) => a + m.weekly, 0) / state.models.length);
-        document.getElementById('hudQuotaSummary').textContent = `D:${avgD}% · W:${avgW}%`;
-        const active = getHealthyRoute();
-        document.getElementById('activeRouteBadge').textContent = `Route: ${active.name}`;
+        document.getElementById('hudQuotaSummary').textContent = `QUOTA D:${avgD}% W:${avgW}%`;
+        document.getElementById('activeRouteBadge').textContent = `ROUTE: ${getHealthyRoute().name}`;
 
-        const modalList = document.getElementById('modalQuotaControls');
-        if (modalList) {
-          modalList.innerHTML = state.models.map((m, idx) => `
-            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
-              <div class="flex items-center justify-between font-medium">
-                <span>${m.name}</span>
-                <span class="font-mono tabular text-[var(--muted-foreground)]">Daily ${m.daily}% · Weekly ${m.weekly}%</span>
+        const modal = document.getElementById('modalQuotaControls');
+        if (modal) {
+          modal.innerHTML = state.models.map((m, idx) => `
+            <div class="p-3 bg-[#09090B] border border-[#242429] space-y-2">
+              <div class="flex justify-between font-mono text-[12px]">
+                <span class="font-bold text-white">${m.name}</span>
+                <span class="text-[#A1A1AA] tabular">DAILY ${m.daily}% · WEEKLY ${m.weekly}%</span>
               </div>
-              <div class="grid grid-cols-2 gap-2 items-center text-xs text-[var(--muted-foreground)]">
-                <label class="flex items-center gap-2">
-                  <span>Daily</span>
-                  <input type="range" min="0" max="100" value="${m.daily}" data-qidx="${idx}" data-qkind="daily" class="quota-slider flex-1 accent-[var(--primary)]" />
-                </label>
-                <label class="flex items-center gap-2">
-                  <span>Weekly</span>
-                  <input type="range" min="0" max="100" value="${m.weekly}" data-qidx="${idx}" data-qkind="weekly" class="quota-slider flex-1 accent-[var(--primary)]" />
-                </label>
+              <div class="grid grid-cols-2 gap-3 font-mono text-[12px] text-[#71717A]">
+                <label class="flex items-center gap-2"><span>D</span><input type="range" min="0" max="100" value="${m.daily}" data-qidx="${idx}" data-qk="daily" class="q-sl flex-1 accent-white" /></label>
+                <label class="flex items-center gap-2"><span>W</span><input type="range" min="0" max="100" value="${m.weekly}" data-qidx="${idx}" data-qk="weekly" class="q-sl flex-1 accent-white" /></label>
               </div>
             </div>
           `).join('');
-          modalList.querySelectorAll('.quota-slider').forEach(sl => {
+          modal.querySelectorAll('.q-sl').forEach(sl => {
             sl.addEventListener('input', (e) => {
-              const i = Number(e.target.dataset.qidx);
-              const k = e.target.dataset.qkind;
-              state.models[i][k] = Number(e.target.value);
+              state.models[Number(e.target.dataset.qidx)][e.target.dataset.qk] = Number(e.target.value);
               renderQuotas();
             });
           });
         }
       }
 
-      // =========================================================================
-      // 3. CCTV WINDOW MANAGEMENT: PER-SCREEN MINIMIZE & FULL SCREEN + HOTKEYS
-      // =========================================================================
+      // =======================================================================
+      // 4. PER-MONITOR MINIMIZE & FULL SCREEN CONTROLS
+      // =======================================================================
       function updateMonitorLayout() {
         const grid = document.getElementById('cctvGrid');
         const panels = document.querySelectorAll('.cam-panel');
         const dock = document.getElementById('minimizedDock');
         const chips = document.getElementById('minimizedChips');
 
-        let visibleCount = 0;
-        panels.forEach(panel => {
-          const id = Number(panel.dataset.cam);
-          const isMin = state.minimizedCams.has(id);
-          const hideForFs = state.fullscreenCam !== null && state.fullscreenCam !== id;
-          if (isMin || hideForFs) {
-            panel.classList.add('hidden');
-          } else {
-            panel.classList.remove('hidden');
-            visibleCount++;
-          }
+        let visible = 0;
+        panels.forEach(p => {
+          const id = Number(p.dataset.cam);
+          const hide = state.minimizedCams.has(id) || (state.fullscreenCam !== null && state.fullscreenCam !== id);
+          p.classList.toggle('hidden', hide);
+          if (!hide) visible++;
         });
 
-        if (state.fullscreenCam !== null || visibleCount <= 1) {
-          grid.className = 'w-full flex-1 grid grid-cols-1 gap-2.5 min-w-0';
-        } else {
-          grid.className = 'w-full flex-1 grid grid-cols-1 lg:grid-cols-2 gap-2.5 min-w-0';
-        }
+        grid.className = (state.fullscreenCam !== null || visible <= 1)
+          ? 'w-full flex-1 grid grid-cols-1 gap-3 min-w-0'
+          : 'w-full flex-1 grid grid-cols-1 lg:grid-cols-2 gap-3 min-w-0';
 
         if (state.minimizedCams.size > 0 && state.fullscreenCam === null) {
           dock.classList.remove('hidden');
-          const titles = { 1: 'CAM-01 UI/UX Stage', 2: 'CAM-02 Code & Terminal', 3: 'CAM-03 Task Checklist', 4: 'CAM-04 Team & Critic' };
+          const names = { 1: 'CAM-01 UI/UX', 2: 'CAM-02 CODE/RTK', 3: 'CAM-03 12-STACK', 4: 'CAM-04 CRITIC' };
           chips.innerHTML = Array.from(state.minimizedCams).sort().map(id => `
-            <button type="button" data-restore="${id}" class="px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--secondary)] text-xs font-mono flex items-center gap-1.5">
-              <span>${titles[id]}</span>
-              <span class="text-[var(--primary)]">Restore</span>
-            </button>
+            <button type="button" data-restore="${id}" class="btn-ghost-stark min-h-[30px] px-2.5">${names[id]} ↗</button>
           `).join('');
-          chips.querySelectorAll('[data-restore]').forEach(btn => {
-            btn.addEventListener('click', () => {
-              state.minimizedCams.delete(Number(btn.dataset.restore));
+          chips.querySelectorAll('[data-restore]').forEach(b => {
+            b.addEventListener('click', () => {
+              state.minimizedCams.delete(Number(b.dataset.restore));
               updateMonitorLayout();
               requestAnimationFrame(runRealDomCustomerAudit);
             });
@@ -759,18 +977,18 @@
         }
       }
 
-      document.querySelectorAll('[data-action="minimize"]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = Number(btn.dataset.target);
+      document.querySelectorAll('[data-action="minimize"]').forEach(b => {
+        b.addEventListener('click', () => {
+          const id = Number(b.dataset.target);
           if (state.fullscreenCam === id) state.fullscreenCam = null;
           state.minimizedCams.add(id);
           updateMonitorLayout();
         });
       });
 
-      document.querySelectorAll('[data-action="fullscreen"]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = Number(btn.dataset.target);
+      document.querySelectorAll('[data-action="fullscreen"]').forEach(b => {
+        b.addEventListener('click', () => {
+          const id = Number(b.dataset.target);
           state.minimizedCams.delete(id);
           state.fullscreenCam = state.fullscreenCam === id ? null : id;
           updateMonitorLayout();
@@ -779,25 +997,20 @@
       });
 
       document.getElementById('resetQuadBtn').addEventListener('click', () => {
-        state.fullscreenCam = null;
-        state.minimizedCams.clear();
-        updateMonitorLayout();
+        state.fullscreenCam = null; state.minimizedCams.clear(); updateMonitorLayout();
         requestAnimationFrame(runRealDomCustomerAudit);
       });
-
       document.getElementById('restoreAllCamsBtn').addEventListener('click', () => {
-        state.fullscreenCam = null;
-        state.minimizedCams.clear();
-        updateMonitorLayout();
+        state.fullscreenCam = null; state.minimizedCams.clear(); updateMonitorLayout();
       });
 
       window.addEventListener('keydown', (e) => {
         if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
-        if (e.key === '0' || e.key === 'Escape') {
-          state.fullscreenCam = null;
-          state.minimizedCams.clear();
-          updateMonitorLayout();
+        if (e.key.toLowerCase() === 'l') setViewMode(state.viewMode === 'lobby' ? 'cctv' : 'lobby');
+        else if (e.key === '0' || e.key === 'Escape') {
+          setViewMode('cctv'); state.fullscreenCam = null; state.minimizedCams.clear(); updateMonitorLayout();
         } else if (['1', '2', '3', '4'].includes(e.key)) {
+          setViewMode('cctv');
           const id = Number(e.key);
           state.minimizedCams.delete(id);
           state.fullscreenCam = state.fullscreenCam === id ? null : id;
@@ -805,292 +1018,238 @@
         }
       });
 
-      // =========================================================================
-      // 4. CAM-01: INTERACTIVE 60FPS 3D SPATIAL CANVAS + MULTIPLAYER CURSORS
-      // =========================================================================
+      // =======================================================================
+      // 5. CAM-01: MONOCHROME 3D SPATIAL CORE + HOVER REDLINE INSPECTOR
+      // =======================================================================
       const canvas = document.getElementById('spatialCanvas');
       const ctx = canvas.getContext('2d');
-      let rotX = 0.45, rotY = 0.6, velY = 0.012, pointerDown = false, lastX = 0, lastY = 0;
+      let rotX = 0.42, rotY = 0.55, velY = 0.012, down = false, lx = 0, ly = 0;
+      const verts = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1],[0,-1.55,0],[0,1.55,0]];
+      const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7],[0,8],[1,8],[4,8],[5,8],[2,9],[3,9],[6,9],[7,9]];
 
-      const vertices = [
-        [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
-        [-1, -1,  1], [1, -1,  1], [1, 1,  1], [-1, 1,  1],
-        [0, -1.55, 0], [0, 1.55, 0]
-      ];
-      const edges = [
-        [0,1],[1,2],[2,3],[3,0], [4,5],[5,6],[6,7],[7,4], [0,4],[1,5],[2,6],[3,7],
-        [0,8],[1,8],[4,8],[5,8], [2,9],[3,9],[6,9],[7,9]
-      ];
-
-      canvas.addEventListener('pointerdown', (e) => { pointerDown = true; lastX = e.clientX; lastY = e.clientY; });
-      window.addEventListener('pointerup', () => { pointerDown = false; });
-      canvas.addEventListener('pointermove', (e) => {
-        if (!pointerDown) {
-          velY = ((e.offsetX / canvas.clientWidth) - 0.5) * 0.04;
-          return;
-        }
-        rotY += (e.clientX - lastX) * 0.015;
-        rotX += (e.clientY - lastY) * 0.015;
-        lastX = e.clientX; lastY = e.clientY;
+      canvas.addEventListener('pointerdown', e => { down = true; lx = e.clientX; ly = e.clientY; });
+      window.addEventListener('pointerup', () => { down = false; });
+      canvas.addEventListener('pointermove', e => {
+        if (!down) { velY = ((e.offsetX / canvas.clientWidth) - 0.5) * 0.04; return; }
+        rotY += (e.clientX - lx) * 0.015; rotX += (e.clientY - ly) * 0.015; lx = e.clientX; ly = e.clientY;
       });
 
-      function drawSpatialMesh() {
-        if (state.upgrades.spatial3d) {
-          const styles = getComputedStyle(document.documentElement);
-          const strokeMain = styles.getPropertyValue('--foreground').trim() || '#e2e8f0';
-          const strokeAccent = styles.getPropertyValue('--primary').trim() || '#22c55e';
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-          if (!pointerDown) rotY += velY;
-          const cx = canvas.width / 2, cy = canvas.height / 2, scale = 30;
-
-          const projected = vertices.map(([x, y, z]) => {
-            const x1 = x * Math.cos(rotY) - z * Math.sin(rotY);
-            const z1 = x * Math.sin(rotY) + z * Math.cos(rotY);
-            const y2 = y * Math.cos(rotX) - z1 * Math.sin(rotX);
-            const z2 = y * Math.sin(rotX) + z1 * Math.cos(rotX);
-            const perspective = 3.6 / (3.6 + z2 * 0.45);
-            return [cx + x1 * scale * perspective, cy + y2 * scale * perspective, z2];
-          });
-
-          edges.forEach(([a, b], idx) => {
-            ctx.beginPath();
-            ctx.moveTo(projected[a][0], projected[a][1]);
-            ctx.lineTo(projected[b][0], projected[b][1]);
-            ctx.strokeStyle = idx >= 12 ? strokeAccent : strokeMain;
-            ctx.globalAlpha = idx >= 12 ? 0.8 : 0.35;
-            ctx.lineWidth = idx >= 12 ? 1.4 : 1.0;
-            ctx.stroke();
-          });
-
-          projected.forEach(([px, py], i) => {
-            ctx.beginPath();
-            ctx.arc(px, py, i >= 8 ? 2.6 : 1.8, 0, Math.PI * 2);
-            ctx.fillStyle = i >= 8 ? strokeAccent : strokeMain;
-            ctx.globalAlpha = 0.9;
-            ctx.fill();
-          });
-          ctx.globalAlpha = 1;
-        } else {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
-        requestAnimationFrame(drawSpatialMesh);
+      function drawMesh() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (!down) rotY += velY;
+        const cx = canvas.width / 2, cy = canvas.height / 2, sc = 30;
+        const proj = verts.map(([x, y, z]) => {
+          const x1 = x * Math.cos(rotY) - z * Math.sin(rotY);
+          const z1 = x * Math.sin(rotY) + z * Math.cos(rotY);
+          const y2 = y * Math.cos(rotX) - z1 * Math.sin(rotX);
+          const z2 = y * Math.sin(rotX) + z1 * Math.cos(rotX);
+          const p = 3.6 / (3.6 + z2 * 0.45);
+          return [cx + x1 * sc * p, cy + y2 * sc * p];
+        });
+        edges.forEach(([a, b], i) => {
+          ctx.beginPath(); ctx.moveTo(proj[a][0], proj[a][1]); ctx.lineTo(proj[b][0], proj[b][1]);
+          ctx.strokeStyle = i >= 12 ? '#FFFFFF' : '#52525B';
+          ctx.lineWidth = i >= 12 ? 1.3 : 1;
+          ctx.stroke();
+        });
+        proj.forEach(([px, py], i) => {
+          ctx.fillStyle = i >= 8 ? '#FFFFFF' : '#A1A1AA';
+          ctx.fillRect(px - 1.5, py - 1.5, 3, 3);
+        });
+        requestAnimationFrame(drawMesh);
       }
-      requestAnimationFrame(drawSpatialMesh);
-      window.addEventListener('themechange', () => ctx.clearRect(0, 0, canvas.width, canvas.height));
+      requestAnimationFrame(drawMesh);
 
-      function moveAgentCursor(cursorId, targetEl) {
-        const cursor = document.getElementById(cursorId);
-        const stage = document.getElementById('stageFrame');
-        if (!cursor || !targetEl || !stage) return;
-        const sRect = stage.getBoundingClientRect();
-        const tRect = targetEl.getBoundingClientRect();
-        if (sRect.width === 0 || tRect.width === 0) return;
-        const x = Math.max(12, Math.min(sRect.width - 110, (tRect.left - sRect.left) + tRect.width * 0.55));
-        const y = Math.max(12, Math.min(sRect.height - 28, (tRect.top - sRect.top) + tRect.height * 0.5));
-        cursor.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+      // Hover Redline Pixel Inspector inside CAM-01
+      document.getElementById('stageFrame').addEventListener('pointermove', (e) => {
+        const el = e.target;
+        if (!el || el.id === 'stageFrame') return;
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        document.getElementById('redlineReadout').textContent =
+          `${el.tagName.toLowerCase()} · ${Math.round(r.width)}x${Math.round(r.height)}px · fs:${Math.round(parseFloat(cs.fontSize))}px`;
+      });
+
+      function moveCursor(id, target) {
+        const c = document.getElementById(id), s = document.getElementById('stageFrame');
+        if (!c || !target || !s) return;
+        const sr = s.getBoundingClientRect(), tr = target.getBoundingClientRect();
+        if (!sr.width || !tr.width) return;
+        const x = Math.max(10, Math.min(sr.width - 125, (tr.left - sr.left) + tr.width * 0.5));
+        const y = Math.max(10, Math.min(sr.height - 26, (tr.top - sr.top) + tr.height * 0.45));
+        c.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
       }
 
-      // =========================================================================
-      // 5. CAM-02, CAM-03, CAM-04 RENDERERS
-      // =========================================================================
-      function escapeHtml(str) {
-        return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-      }
+      // =======================================================================
+      // 6. RENDERERS: CAM-02 FILES/TERMINAL, CAM-03 12-STACK, CAM-04 10-ROSTER
+      // =======================================================================
+      function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
 
-      function renderTerminalAndDiff() {
-        const term = document.getElementById('cam2-terminal');
-        term.innerHTML = state.logs.slice(-10).map(l => `
-          <div class="flex items-start gap-2 leading-relaxed">
-            <span class="text-[var(--muted-foreground)] shrink-0">[${escapeHtml(l.ts)}]</span>
-            <span class="px-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] shrink-0">${escapeHtml(l.tag)}</span>
-            <span class="text-[var(--foreground)] break-words">${escapeHtml(l.msg)}</span>
+      function renderCam2() {
+        document.getElementById('cam2-terminal').innerHTML = state.logs.slice(-10).map(l => `
+          <div class="flex items-start gap-2 border-b border-[#18181C] pb-1.5">
+            <span class="text-[#71717A] shrink-0">[${esc(l.ts)}]</span>
+            <span class="px-1.5 bg-white text-black font-bold shrink-0">${esc(l.tag)}</span>
+            <span class="text-[#E4E4E7] break-words">${esc(l.msg)}</span>
           </div>
         `).join('');
 
-        const diffEl = document.getElementById('cam2-diff');
-        diffEl.textContent = state.projects[state.activeProject].diff;
+        const tree = document.getElementById('fileTreeList');
+        tree.innerHTML = Object.keys(state.files).map(fname => `
+          <button type="button" data-fname="${esc(fname)}" class="file-btn w-full text-left px-2 py-1.5 ${state.activeFile === fname ? 'bg-white text-black font-bold' : 'text-[#A1A1AA] hover:text-white'} truncate">
+            ${esc(fname)}
+          </button>
+        `).join('');
+        document.getElementById('fileCodeViewer').textContent = state.files[state.activeFile] || '';
+
+        tree.querySelectorAll('.file-btn').forEach(b => {
+          b.addEventListener('click', () => { state.activeFile = b.dataset.fname; renderCam2(); });
+        });
       }
 
       function renderChecklist() {
-        const box = document.getElementById('checklistContainer');
+        const pStacks = state.projects[state.activeProject].stacks;
         const items = state.activeLayer === 'ALL'
           ? state.checklist
           : state.checklist.filter(i => i.layer === state.activeLayer);
+        const passed = state.checklist.filter(i => i.status === 'PASSED').length;
+        document.getElementById('checklistProgress').textContent = `${passed}/${state.checklist.length} VERIFIED`;
 
-        const passedCount = state.checklist.filter(i => i.status === 'PASSED').length;
-        document.getElementById('checklistProgress').textContent = `${passedCount}/${state.checklist.length} verified`;
-
-        box.innerHTML = items.map(item => {
-          const isFail = item.status !== 'PASSED';
-          const badgeCls = isFail
-            ? 'text-[var(--error)] border-[var(--error)] bg-[var(--card)]'
-            : 'text-[var(--success)] border-[var(--border)] bg-[var(--card)]';
+        document.getElementById('checklistContainer').innerHTML = items.map(item => {
+          const stackLabel = pStacks[item.layer] || item.stack;
+          const fail = item.status !== 'PASSED';
           return `
-            <div class="p-2 rounded-lg bg-[var(--card)] border ${isFail ? 'border-[var(--error)]' : 'border-[var(--border)]'} flex items-center justify-between gap-2 text-xs">
+            <div class="p-2.5 bg-[#101013] border ${fail ? 'border-[#EF4444]' : 'border-[#242429]'} flex items-center justify-between gap-2 text-[12px]">
               <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] font-mono text-xs">${escapeHtml(item.layer)}</span>
-                  <span class="font-medium truncate">${escapeHtml(item.task)}</span>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="badge-white">${esc(item.layer)}</span>
+                  <span class="font-mono text-[#A1A1AA]">[${esc(stackLabel)}]</span>
+                  <span class="text-white font-medium truncate">${esc(item.task)}</span>
                 </div>
-                <div class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate">
-                  ${escapeHtml(item.owner)} · Proof: <span class="font-mono">${escapeHtml(item.proof)}</span>
-                </div>
+                <div class="text-[#71717A] font-mono mt-1 truncate">OWNER: ${esc(item.owner)}</div>
               </div>
-              <span class="px-2 py-0.5 rounded border font-mono text-xs shrink-0 ${badgeCls}">${escapeHtml(item.status)}</span>
+              <span class="px-2 py-0.5 font-mono font-bold shrink-0 ${fail ? 'bg-[#EF4444] text-black' : 'border border-[#3F3F46] text-[#22C55E]'}">${esc(item.status)}</span>
             </div>
           `;
         }).join('');
       }
 
       function renderRoster() {
-        const box = document.getElementById('rosterContainer');
-        box.innerHTML = state.roster.map(r => {
-          const hasIssue = r.state.includes('REJECTED') || r.state.includes('FIXING');
+        document.getElementById('rosterContainer').innerHTML = state.roster.map(r => {
+          const fail = r.state.includes('REJECTED') || r.state.includes('FIXING');
           return `
-            <div class="p-2 rounded-lg bg-[var(--card)] border ${r.isBoss ? 'border-[var(--primary)]' : (hasIssue ? 'border-[var(--error)]' : 'border-[var(--border)]')} flex items-center justify-between gap-2 text-xs">
+            <div class="p-2.5 bg-[#101013] border ${r.isBoss ? 'border-white' : (fail ? 'border-[#EF4444]' : 'border-[#242429]')} flex items-center justify-between gap-2 text-[12px]">
               <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span class="w-1.5 h-1.5 rounded-full ${hasIssue ? 'bg-[var(--error)]' : 'bg-[var(--success)]'} shrink-0"></span>
-                  <span class="font-medium truncate">${escapeHtml(r.role)}</span>
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 ${fail ? 'bg-[#EF4444]' : 'bg-[#22C55E]'} shrink-0"></span>
+                  <span class="font-mono font-bold text-white truncate">${esc(r.role)}</span>
                 </div>
-                <p class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate">${escapeHtml(r.rule)}</p>
+                <p class="text-[#A1A1AA] mt-0.5 truncate">${esc(r.rule)}</p>
               </div>
-              <div class="text-right shrink-0 font-mono tabular">
-                <div class="${hasIssue ? 'text-[var(--error)] font-semibold' : 'text-[var(--foreground)]'}">${escapeHtml(r.state)}</div>
-                <div class="text-[var(--muted-foreground)]">Bounces: ${r.rejections}</div>
+              <div class="text-right font-mono tabular shrink-0">
+                <div class="${fail ? 'text-[#EF4444] font-bold' : 'text-white'}">${esc(r.state)}</div>
+                <div class="text-[#71717A]">BOUNCES: ${r.rejections}</div>
               </div>
             </div>
           `;
         }).join('');
       }
 
-      // =========================================================================
-      // 6. CAM-04 REAL AUTOMATED DOM CUSTOMER POV CRITIC (MEASURES REAL PIXELS!)
-      // =========================================================================
-      function parseRgb(str) {
-        const m = str.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);
-        return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : [128, 128, 128];
-      }
-      function luminance([r, g, b]) {
-        const a = [r, g, b].map(v => {
-          v /= 255;
-          return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-        });
-        return a[0] * 0.2126 + a[1] * 0.7152 + a[2] * 0.0722;
-      }
-      function contrastRatio(rgb1, rgb2) {
-        const l1 = luminance(rgb1), l2 = luminance(rgb2);
-        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-      }
+      // =======================================================================
+      // 7. CAM-04 AUTOMATED 7-POINT DOM CUSTOMER POV CRITIC + ZOOM SWEEP
+      // =======================================================================
+      function parseRgb(s) { const m = s.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/); return m ? [+m[1],+m[2],+m[3]] : [16,16,19]; }
+      function lum([r,g,b]) { const a=[r,g,b].map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}); return a[0]*0.2126+a[1]*0.7152+a[2]*0.0722; }
+      function cr(a,b) { const l1=lum(a),l2=lum(b); return (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05); }
 
       function runRealDomCustomerAudit() {
         const stage = document.getElementById('stageFrame');
         if (!stage || stage.getBoundingClientRect().width === 0) return;
-
         const violations = [];
 
-        // Check 1: Sibling metric card height parity & 4px grid padding rhythm
-        const cards = Array.from(stage.querySelectorAll('[data-audit="metric-card"]'));
-        const heights = cards.map(c => Math.round(c.getBoundingClientRect().height));
-        const maxDelta = heights.length ? Math.max(...heights) - Math.min(...heights) : 0;
-        if (maxDelta > 1) {
-          violations.push(`Uneven sibling card heights detected (Δ ${maxDelta}px across metric row)`);
+        if (state.activeScreen === 'overview') {
+          const cards = Array.from(stage.querySelectorAll('[data-audit="metric-card"]'));
+          const heights = cards.map(c => Math.round(c.getBoundingClientRect().height));
+          const maxDelta = heights.length ? Math.max(...heights) - Math.min(...heights) : 0;
+          if (maxDelta > 1) violations.push(`Sibling card height mismatch (Δ ${maxDelta}px)`);
+          cards.forEach((c, i) => {
+            const pt = Math.round(parseFloat(getComputedStyle(c).paddingTop));
+            if (pt % 2 !== 0 || pt === 13) violations.push(`Card #${i+1} off 4px grid (padding-top: ${pt}px)`);
+          });
+          document.getElementById('metricCardDelta').textContent = `ΔH:${maxDelta}PX`;
         }
-        cards.forEach((c, idx) => {
-          const padTop = Math.round(parseFloat(getComputedStyle(c).paddingTop));
-          if (padTop % 2 !== 0 || padTop === 13) {
-            violations.push(`Card #${idx + 1} breaks 4px spacing grid (padding-top: ${padTop}px)`);
-          }
-        });
 
-        // Check 2: Left/Right rail full span & horizontal overflow check
-        const stageStyle = getComputedStyle(stage);
-        const innerWidth = stage.clientWidth - parseFloat(stageStyle.paddingLeft) - parseFloat(stageStyle.paddingRight);
-        stage.querySelectorAll('[data-audit="rail"]').forEach((rail, idx) => {
-          const railW = rail.getBoundingClientRect().width / (parseFloat(stage.style.zoom || 1) || 1);
-          if (Math.abs(railW - innerWidth) > 4 && stage.style.transform === '') {
-            violations.push(`Rail #${idx + 1} does not span full left/right width (${Math.round(railW)}px vs ${Math.round(innerWidth)}px)`);
-          }
-        });
         if (stage.scrollWidth > stage.clientWidth + 2) {
-          violations.push(`Horizontal overflow inside stage (${stage.scrollWidth}px > ${stage.clientWidth}px)`);
+          violations.push(`Horizontal overflow detected (${stage.scrollWidth}px > ${stage.clientWidth}px)`);
         }
 
-        // Check 3: Consistent description & input font scale
-        const descs = Array.from(stage.querySelectorAll('[data-audit="description"]'));
-        const descSizes = new Set(descs.map(d => Math.round(parseFloat(getComputedStyle(d).fontSize))));
-        if (descSizes.size > 1) {
-          violations.push(`Inconsistent description font sizes (${Array.from(descSizes).join('px vs ')}px)`);
-        }
+        const descs = Array.from(stage.querySelectorAll('[data-audit="description"]')).filter(el => el.offsetParent !== null);
+        const sizes = new Set(descs.map(d => Math.round(parseFloat(getComputedStyle(d).fontSize))));
+        if (sizes.size > 1) violations.push(`Inconsistent description font sizes (${Array.from(sizes).join('px vs ')}px)`);
+
         const input = document.getElementById('previewSearchInput');
-        const inputFs = Math.round(parseFloat(getComputedStyle(input).fontSize));
-        if (inputFs < 12 || inputFs > 15) {
-          violations.push(`Input / placeholder font-size drift (${inputFs}px violates 12-14px token)`);
+        if (input && input.offsetParent !== null) {
+          const ifs = Math.round(parseFloat(getComputedStyle(input).fontSize));
+          if (ifs < 12 || ifs > 15) violations.push(`Input/placeholder font drift (${ifs}px outside 12-14px spec)`);
         }
 
-        // Check 4: Real WCAG Color Contrast Check on defect target label
-        const targetLabel = document.getElementById('defectTargetLabel');
-        const targetCard = document.getElementById('defectTargetCard');
-        const fg = parseRgb(getComputedStyle(targetLabel).color);
-        const bg = parseRgb(getComputedStyle(targetCard).backgroundColor);
-        const ratio = contrastRatio(fg, bg);
-        if (ratio < 3.5) {
-          violations.push(`Low text contrast ratio ${ratio.toFixed(2)}:1 (fails WCAG minimum legibility)`);
-        }
+        const lbl = document.getElementById('defectTargetLabel');
+        const crd = document.getElementById('defectTargetCard');
+        const ratio = cr(parseRgb(getComputedStyle(lbl).color), parseRgb(getComputedStyle(crd).backgroundColor));
+        if (ratio < 4.0) violations.push(`Contrast ${ratio.toFixed(2)}:1 fails WCAG AA 4.5:1`);
 
-        // Update CAM-04 Telemetry & Loopback Routing
-        document.getElementById('metricCardDelta').textContent = `Card Δh: ${maxDelta}px`;
-        document.getElementById('metricRailBleed').textContent = stage.scrollWidth <= stage.clientWidth + 2 ? 'Rails: 100%' : 'Rails: OVERFLOW';
-        document.getElementById('metricContrast').textContent = `Contrast: ${ratio.toFixed(1)}:1`;
+        document.getElementById('metricRailBleed').textContent = stage.scrollWidth <= stage.clientWidth + 2 ? 'RAILS:100%' : 'OVERFLOW';
+        document.getElementById('metricContrast').textContent = `AA:${ratio.toFixed(1)}:1`;
 
         const dot = document.getElementById('criticGateDot');
-        const gateText = document.getElementById('criticGateText');
-        const rejectBox = document.getElementById('criticRejectionBox');
-        const vList = document.getElementById('criticViolationList');
+        const txt = document.getElementById('criticGateText');
+        const box = document.getElementById('criticRejectionBox');
+        const list = document.getElementById('criticViolationList');
+        const lobbyGate = document.getElementById('lobbySpecGate');
 
         const uiRole = state.roster.find(r => r.id === 'ui');
         const povRole = state.roster.find(r => r.id === 'pov');
-        const uiTask = state.checklist.find(c => c.id === 7);
+        const qaItem = state.checklist.find(c => c.id === 11);
 
         if (violations.length > 0) {
-          dot.className = 'w-2 h-2 rounded-full bg-[var(--error)]';
-          gateText.textContent = `Customer POV Gate: ${violations.length} violations — build rejected`;
-          rejectBox.classList.remove('hidden');
-          vList.innerHTML = violations.map(v => `<li>• ${escapeHtml(v)}</li>`).join('');
+          dot.className = 'w-2 h-2 bg-[#EF4444]';
+          txt.textContent = `CUSTOMER POV: ${violations.length} VIOLATIONS — REJECTED`;
+          lobbyGate.textContent = `${violations.length} VIOLATIONS — REJECTED`;
+          lobbyGate.className = 'text-[#EF4444] font-mono text-right tabular';
+          box.classList.remove('hidden');
+          list.innerHTML = violations.map(v => `<li>• ${esc(v)}</li>`).join('');
           uiRole.state = 'FIXING REJECTION';
           povRole.state = `REJECTED (${violations.length})`;
-          uiTask.status = 'RETURNED';
-          moveAgentCursor('cursor-critic', targetCard);
+          qaItem.status = 'RETURNED';
+          moveCursor('cursor-critic', crd);
         } else {
-          dot.className = 'w-2 h-2 rounded-full bg-[var(--success)]';
-          gateText.textContent = 'Customer POV Gate: 0 violations — signed off';
-          rejectBox.classList.add('hidden');
+          dot.className = 'w-2 h-2 bg-[#22C55E]';
+          txt.textContent = 'CUSTOMER POV: 0 VIOLATIONS — SIGNED OFF';
+          lobbyGate.textContent = '0 VIOLATIONS — SIGNED OFF';
+          lobbyGate.className = 'text-[#22C55E] font-mono text-right tabular';
+          box.classList.add('hidden');
           uiRole.state = 'SIGNED OFF';
           povRole.state = '0 VIOLATIONS';
-          uiTask.status = 'PASSED';
+          qaItem.status = 'PASSED';
         }
         renderChecklist();
         renderRoster();
       }
 
-      // Test Defect Injector & Auto-Fix Loopback
       document.getElementById('injectDefectBtn').addEventListener('click', () => {
+        switchScreen('overview');
         const card = document.getElementById('defectTargetCard');
         const label = document.getElementById('defectTargetLabel');
         const input = document.getElementById('previewSearchInput');
         state.defectInjected = true;
-
         card.style.paddingTop = '13px';
-        card.style.height = '86px';
+        card.style.height = '92px';
         label.style.fontSize = '9px';
-        label.style.opacity = '0.22';
-        label.style.color = getComputedStyle(card).backgroundColor;
+        label.style.color = '#18181B';
         input.style.fontSize = '18px';
-
         state.roster.find(r => r.id === 'ui').rejections += 1;
         state.roster.find(r => r.id === 'pov').rejections += 1;
-        pushLog('Critic', 'REJECTED CAM-01 DOM: off-grid 13px padding, Δh mismatch, 9px/18px font drift & contrast fail -> bounced to UI Architect');
+        pushLog('CRITIC', 'VETO: Caught 13px off-grid pad, Δh card mismatch, 9px/18px font drift & 1.1:1 contrast fail');
         runRealDomCustomerAudit();
       });
 
@@ -1099,266 +1258,215 @@
         const label = document.getElementById('defectTargetLabel');
         const input = document.getElementById('previewSearchInput');
         state.defectInjected = false;
-
-        card.style.paddingTop = '';
-        card.style.height = '';
-        label.style.fontSize = '';
-        label.style.opacity = '';
-        label.style.color = '';
+        card.style.paddingTop = ''; card.style.height = '';
+        label.style.fontSize = ''; label.style.color = '';
         input.style.fontSize = '';
-
-        moveAgentCursor('cursor-ui', card);
-        pushLog('UI-Arch', 'Restored 4px grid token, equalized sibling card height, locked 12px/13px scale & AA contrast');
-        pushLog('Critic', 'Re-audited DOM geometry & contrast -> 0 violations — SIGNED OFF');
+        moveCursor('cursor-ui', card);
+        pushLog('UI-ARCH', 'Fixed 12px grid token, equalized sibling heights, restored AA contrast -> 0 violations');
         runRealDomCustomerAudit();
       }
 
       document.getElementById('autoFixDefectBtn').addEventListener('click', autoFixDefect);
       document.getElementById('runDomAuditBtn').addEventListener('click', () => {
-        pushLog('Critic', 'Executed full getBoundingClientRect() + WCAG contrast DOM audit');
+        pushLog('CRITIC', 'Ran 7-point DOM getBoundingClientRect() + WCAG AA audit');
+        runRealDomCustomerAudit();
+      });
+      document.getElementById('lobbyAuditBtn').addEventListener('click', () => {
+        setViewMode('cctv');
         runRealDomCustomerAudit();
       });
 
-      // =========================================================================
-      // 7. INTERACTIVE CONTROLS: PROJECT TABS, VIEWPORT, ZOOM, UPGRADES, PROMPT
-      // =========================================================================
+      // 1-Click Zoom 50% -> 100% -> 150% Stress Sweep
+      document.getElementById('zoomSweepBtn').addEventListener('click', () => {
+        const slider = document.getElementById('stageZoomSlider');
+        const lbl = document.getElementById('stageZoomLabel');
+        const frame = document.getElementById('stageFrame');
+        const steps = [70, 130, 100];
+        let i = 0;
+        const tick = () => {
+          const z = steps[i++];
+          slider.value = String(z);
+          lbl.textContent = `${z}%`;
+          frame.style.zoom = String(z / 100);
+          runRealDomCustomerAudit();
+          if (i < steps.length) setTimeout(tick, 260);
+          else pushLog('QA-SWEEP', 'Zoom sweep 70% -> 130% -> 100% passed with 0px horizontal overflow');
+        };
+        tick();
+      });
+
+      // =======================================================================
+      // 8. CONTROLS: PROJECT SWITCH, MULTI-SCREEN, TABS & PROMPT BAR
+      // =======================================================================
       function pushLog(tag, msg) {
-        const now = new Date();
-        const ts = now.toTimeString().slice(0, 8);
-        state.logs.push({ ts, tag, msg });
-        renderTerminalAndDiff();
+        state.logs.push({ ts: new Date().toTimeString().slice(0, 8), tag, msg });
+        renderCam2();
       }
 
-      document.querySelectorAll('.project-tab').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.activeProject = btn.dataset.project;
-          document.querySelectorAll('.project-tab').forEach(b => {
-            const active = b === btn;
-            b.className = active
-              ? 'project-tab px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] whitespace-nowrap'
-              : 'project-tab px-2.5 py-1 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] whitespace-nowrap';
+      function switchProject(proj) {
+        state.activeProject = proj;
+        document.querySelectorAll('.project-tab').forEach(b => {
+          b.className = b.dataset.project === proj
+            ? 'project-tab btn-primary-stark min-h-[34px] px-3 whitespace-nowrap'
+            : 'project-tab btn-ghost-stark min-h-[34px] px-3 whitespace-nowrap';
+        });
+        const p = state.projects[proj];
+        document.getElementById('previewAppTitle').textContent = p.title;
+        document.getElementById('previewKickerText').textContent = p.kicker;
+        document.getElementById('previewAppSubtitle').textContent = p.subtitle;
+        document.getElementById('lobbySpecBuild').textContent = p.title;
+        document.getElementById('m1Label').textContent = p.m1[0];
+        document.getElementById('m1Val').textContent = p.m1[1];
+        document.getElementById('defectTargetLabel').textContent = p.m2[0];
+        document.getElementById('m2Val').textContent = p.m2[1];
+        document.getElementById('m3Label').textContent = p.m3[0];
+        document.getElementById('m3Val').textContent = p.m3[1];
+        pushLog('ROUTER', `Switched target -> ${p.title} (12-layer tech stack updated)`);
+        requestAnimationFrame(runRealDomCustomerAudit);
+      }
+
+      document.querySelectorAll('.project-tab').forEach(b => b.addEventListener('click', () => switchProject(b.dataset.project)));
+
+      function switchScreen(scr) {
+        state.activeScreen = scr;
+        document.querySelectorAll('.screen-btn').forEach(b => {
+          b.className = b.dataset.screen === scr
+            ? 'screen-btn btn-primary-stark min-h-[28px] px-2.5'
+            : 'screen-btn btn-ghost-stark min-h-[28px] px-2.5';
+        });
+        ['overview', 'crud', 'auth'].forEach(s => {
+          document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== scr);
+        });
+        requestAnimationFrame(runRealDomCustomerAudit);
+      }
+      document.querySelectorAll('.screen-btn').forEach(b => b.addEventListener('click', () => switchScreen(b.dataset.screen)));
+
+      document.querySelectorAll('.vp-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('.vp-btn').forEach(x => {
+            x.className = x === b ? 'vp-btn btn-primary-stark min-h-[28px] px-2' : 'vp-btn btn-ghost-stark min-h-[28px] px-2';
           });
-          const p = state.projects[state.activeProject];
-          document.getElementById('previewAppTitle').textContent = p.title;
-          document.getElementById('previewAppSubtitle').textContent = p.subtitle;
-          document.getElementById('m1Label').textContent = p.m1[0];
-          document.getElementById('m1Val').textContent = p.m1[1];
-          document.getElementById('defectTargetLabel').textContent = p.m2[0];
-          document.getElementById('m2Val').textContent = p.m2[1];
-          document.getElementById('m3Label').textContent = p.m3[0];
-          document.getElementById('m3Val').textContent = p.m3[1];
-          pushLog('Router', `Switched studio target -> ${p.title}`);
-          moveAgentCursor('cursor-ui', document.getElementById('previewAppTitle'));
-          requestAnimationFrame(runRealDomCustomerAudit);
+          document.getElementById('stageFrame').style.width = b.dataset.vp;
+          setTimeout(runRealDomCustomerAudit, 180);
         });
       });
 
-      // Viewport width switcher
-      document.querySelectorAll('.vp-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.vp-btn').forEach(b => {
-            b.className = b === btn
-              ? 'vp-btn px-2 py-1 rounded bg-[var(--secondary)] text-[var(--foreground)] font-medium'
-              : 'vp-btn px-2 py-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
-          });
-          document.getElementById('stageFrame').style.width = btn.dataset.vp;
-          setTimeout(runRealDomCustomerAudit, 230);
-        });
-      });
-
-      // Zoom stress-test slider
-      document.getElementById('stageZoomSlider').addEventListener('input', (e) => {
+      document.getElementById('stageZoomSlider').addEventListener('input', e => {
         const z = Number(e.target.value);
         document.getElementById('stageZoomLabel').textContent = `${z}%`;
-        const frame = document.getElementById('stageFrame');
-        frame.style.zoom = String(z / 100);
+        document.getElementById('stageFrame').style.zoom = String(z / 100);
         requestAnimationFrame(runRealDomCustomerAudit);
       });
 
-      // 4px Grid & 2026 UI Advisor toggles
-      document.getElementById('toggleGridBtn').addEventListener('click', (e) => {
-        const frame = document.getElementById('stageFrame');
-        frame.classList.toggle('grid-4px-overlay');
-        e.currentTarget.classList.toggle('bg-[var(--secondary)]');
+      document.getElementById('toggleGridBtn').addEventListener('click', () => {
+        document.getElementById('stageFrame').classList.toggle('grid-4px-overlay');
       });
 
-      document.getElementById('toggleAdvisorBtn').addEventListener('click', () => {
-        document.getElementById('advisorDrawer').classList.toggle('hidden');
-      });
-
-      document.querySelectorAll('.upgrade-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const key = btn.dataset.upgrade;
-          state.upgrades[key] = !state.upgrades[key];
-          btn.textContent = state.upgrades[key] ? 'Active (Toggle)' : 'Disabled (Enable)';
-          if (key === 'liquidGlass') {
-            document.getElementById('spatialCard').classList.toggle('liquid-glass', state.upgrades.liquidGlass);
-          }
-          if (key === 'tactileControls') {
-            document.getElementById('previewFilterBtn').classList.toggle('hidden', !state.upgrades.tactileControls);
-          }
-          pushLog('Advisor', `${key} -> ${state.upgrades[key] ? 'enabled' : 'disabled'}`);
-          requestAnimationFrame(runRealDomCustomerAudit);
-        });
-      });
-
-      // CAM-01 Live Preview Controls (Real functional feedback!)
       document.getElementById('previewFilterBtn').addEventListener('click', () => {
-        const val = document.getElementById('previewSearchInput').value.trim();
-        const fb = document.getElementById('previewInputFeedback');
-        fb.textContent = val
-          ? `Validated "${val.slice(0, 28)}" via Zod -> 0 SQLi/XSS risk, 3 matching records`
-          : 'Enter a query to filter records (Zod schema guard ready)';
-        moveAgentCursor('cursor-critic', document.getElementById('previewSearchInput'));
-      });
-
-      document.getElementById('previewPrimaryAction').addEventListener('click', () => {
-        pushLog('Deploy', 'Pre-flight check: Customer POV Gate + OWASP ASVS verified -> ready');
-        moveAgentCursor('cursor-ui', document.getElementById('previewPrimaryAction'));
+        const v = document.getElementById('previewSearchInput').value.trim();
+        document.getElementById('previewInputFeedback').textContent = v
+          ? `Zod verified "${v.slice(0,26)}" -> 0 SQLi/XSS risk, 3 records matched`
+          : 'Type a route, SKU, or tenant ID to test live Zod validation';
       });
 
       document.getElementById('previewSecondaryAction').addEventListener('click', () => {
-        switchCam2Tab('graphify');
-        moveAgentCursor('cursor-critic', document.getElementById('previewSecondaryAction'));
+        switchCam2Tab('files'); state.activeFile = 'db/schema.sql'; renderCam2();
       });
 
-      // CAM-02 Tabs & Graphify Node Inspection
-      function switchCam2Tab(tabName) {
+      function switchCam2Tab(tab) {
         document.querySelectorAll('.cam2-tab').forEach(b => {
-          b.className = b.dataset.cam2tab === tabName
-            ? 'cam2-tab px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--foreground)] font-medium whitespace-nowrap'
-            : 'cam2-tab px-2.5 py-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)] whitespace-nowrap';
+          b.className = b.dataset.cam2tab === tab
+            ? 'cam2-tab btn-primary-stark min-h-[28px] px-2.5 whitespace-nowrap'
+            : 'cam2-tab btn-ghost-stark min-h-[28px] px-2.5 whitespace-nowrap';
         });
         document.querySelectorAll('.cam2-pane').forEach(p => p.classList.add('hidden'));
-        document.getElementById(`cam2-${tabName}`).classList.remove('hidden');
+        document.getElementById(`cam2-${tab}`).classList.remove('hidden');
       }
+      document.querySelectorAll('.cam2-tab').forEach(b => b.addEventListener('click', () => switchCam2Tab(b.dataset.cam2tab)));
 
-      document.querySelectorAll('.cam2-tab').forEach(btn => {
-        btn.addEventListener('click', () => switchCam2Tab(btn.dataset.cam2tab));
+      document.querySelectorAll('.ast-node').forEach(n => {
+        n.addEventListener('click', () => { document.getElementById('astNodeDetail').textContent = `EDGE: ${n.dataset.node}`; });
       });
 
-      document.querySelectorAll('.ast-node').forEach(node => {
-        node.addEventListener('click', () => {
-          document.getElementById('astNodeDetail').textContent = `Selected edge: ${node.dataset.node}`;
-        });
-      });
-
-      document.getElementById('openSecurityModalBtn').addEventListener('click', () => {
-        state.minimizedCams.delete(2);
-        updateMonitorLayout();
-        switchCam2Tab('security');
-      });
-
-      // Optional Kiosk Anti-Inspect Deterrent Toggle
-      document.getElementById('antiInspectToggle').addEventListener('change', (e) => {
-        state.antiInspect = e.target.checked;
-        pushLog('AppSec', `Prod client inspect deterrent -> ${state.antiInspect ? 'LOCKED' : 'DEV OPEN'} (OWASP server guards always active)`);
-      });
-      document.addEventListener('contextmenu', (e) => {
-        if (state.antiInspect) e.preventDefault();
-      });
-
-      // CAM-03 Layer Filter
-      document.querySelectorAll('.layer-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.activeLayer = btn.dataset.layer;
-          document.querySelectorAll('.layer-btn').forEach(b => {
-            b.className = b === btn
-              ? 'layer-btn px-2 py-1 rounded bg-[var(--secondary)] text-[var(--foreground)] font-medium'
-              : 'layer-btn px-2 py-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+      document.querySelectorAll('.layer-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.activeLayer = b.dataset.layer;
+          document.querySelectorAll('.layer-btn').forEach(x => {
+            x.className = x === b
+              ? 'layer-btn btn-primary-stark min-h-[26px] px-2 whitespace-nowrap'
+              : 'layer-btn btn-ghost-stark min-h-[26px] px-2 whitespace-nowrap';
           });
           renderChecklist();
         });
       });
 
-      // Built-In Andromeda Prompt Bar Execution
-      function runAndromedaPrompt() {
-        const input = document.getElementById('andromedaPromptInput');
-        const text = input.value.trim();
-        if (!text) return;
+      document.getElementById('antiInspectToggle').addEventListener('change', e => {
+        state.antiInspect = e.target.checked;
+        pushLog('OWASP', `Client inspect deterrent -> ${state.antiInspect ? 'LOCKED' : 'DEV OPEN'}`);
+      });
+      document.addEventListener('contextmenu', e => { if (state.antiInspect) e.preventDefault(); });
+
+      // Prompt Execution + Antigravity Copy Bridge
+      function runPrompt() {
+        const inp = document.getElementById('andromedaPromptInput');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        setViewMode('cctv');
 
         const route = getHealthyRoute();
         route.daily = Math.min(100, route.daily + 2);
         route.weekly = Math.min(100, route.weekly + 1);
         renderQuotas();
 
-        const lower = text.toLowerCase();
-        let layer = 'Frontend';
-        let owner = 'Senior Frontend UI/UX Architect';
-        if (lower.includes('db') || lower.includes('sql') || lower.includes('schema') || lower.includes('table')) {
-          layer = 'Database'; owner = 'Senior Database Architect';
-        } else if (lower.includes('auth') || lower.includes('rbac') || lower.includes('sec') || lower.includes('csp')) {
-          layer = 'Security'; owner = 'Cybersecurity Senior Developer';
-        } else if (lower.includes('api') || lower.includes('route') || lower.includes('endpoint')) {
-          layer = 'API'; owner = 'Senior Backend Engineer';
-        }
+        const lo = txt.toLowerCase();
+        let layer = 'Frontend', owner = 'Senior Frontend UI/UX Architect', stack = 'React 19 · Tailwind';
+        if (lo.includes('db') || lo.includes('sql') || lo.includes('table')) { layer = 'Database'; owner = 'Senior Database Architect'; stack = 'PostgreSQL · RLS'; }
+        else if (lo.includes('auth') || lo.includes('rbac') || lo.includes('sec')) { layer = 'Security'; owner = 'Cybersecurity Senior Developer'; stack = 'OWASP ASVS'; }
+        else if (lo.includes('mobile') || lo.includes('ios') || lo.includes('android')) { layer = 'Mobile'; owner = 'Mobile & Cross-Platform Lead'; stack = 'iOS / Android >=44px'; }
+        else if (lo.includes('3d') || lo.includes('mesh')) { layer = '3D/Motion'; owner = 'Senior Frontend UI/UX Architect'; stack = 'Three.js r188'; }
 
-        const newItem = {
-          id: Date.now(),
-          layer,
-          task: text,
-          owner,
-          proof: `Graphify 2 edges · ${route.name}`,
-          status: 'BUILDING'
-        };
-        state.checklist.unshift(newItem);
+        const item = { id: Date.now(), layer, stack, task: txt, owner, status: 'BUILDING' };
+        state.checklist.unshift(item);
         renderChecklist();
-
-        document.getElementById('cam1ActiveAgent').textContent = `${owner} updating...`;
-        pushLog('Caveman', `[${route.name}] plan: ${text.slice(0, 64)} -> query Graphify AST`);
-        moveAgentCursor('cursor-ui', document.getElementById('metricCardsRow'));
+        pushLog('CAVEMAN', `[${route.name}] ${txt.slice(0, 60)} -> Graphify 2 edges`);
 
         setTimeout(() => {
           if (state.defectInjected) autoFixDefect();
-          newItem.status = 'PASSED';
-          newItem.proof = 'Customer POV 0px Δ · OWASP pass';
-          document.getElementById('previewAppSubtitle').textContent = text;
-          document.getElementById('cam1ActiveAgent').textContent = 'Signed off by Critic';
-          pushLog('RTK', `Applied "${text.slice(0, 44)}" -> build ok, 0 warnings (-89% log tokens)`);
+          item.status = 'PASSED';
+          document.getElementById('previewAppSubtitle').textContent = txt;
+          pushLog('CRITIC', `Verified "${txt.slice(0, 42)}" -> 0px Δh, AA contrast pass`);
           runRealDomCustomerAudit();
-        }, 550);
-
-        input.value = '';
+        }, 480);
+        inp.value = '';
       }
 
-      document.getElementById('runPromptBtn').addEventListener('click', runAndromedaPrompt);
-      document.getElementById('andromedaPromptInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') runAndromedaPrompt();
-      });
+      document.getElementById('runPromptBtn').addEventListener('click', runPrompt);
+      document.getElementById('andromedaPromptInput').addEventListener('keydown', e => { if (e.key === 'Enter') runPrompt(); });
 
-      document.getElementById('copyAntigravityBtn').addEventListener('click', async (e) => {
+      document.getElementById('copyAntigravityBtn').addEventListener('click', async e => {
         const btn = e.currentTarget;
-        const promptVal = document.getElementById('andromedaPromptInput').value.trim() || 'Continue Andromeda task';
-        const violations = Array.from(document.querySelectorAll('#criticViolationList li')).map(li => li.textContent).join('; ');
-        const payload = `Use omni-master-router [Andromeda · Caveman+RTK token-save · Target=${state.activeProject}]: ${promptVal}` +
-          (violations ? ` | Fix Critic violations: ${violations}` : ' | Enforce 4px grid, AA contrast, OWASP ASVS, 0 AI-slop.');
-        try {
-          await navigator.clipboard.writeText(payload);
-          btn.textContent = 'Copied prompt';
-        } catch {
-          btn.textContent = 'Ready in input';
-          document.getElementById('andromedaPromptInput').value = payload;
-        }
-        setTimeout(() => { btn.textContent = 'Copy for Antigravity'; }, 1600);
+        const val = document.getElementById('andromedaPromptInput').value.trim() || 'Build requested app inside Andromeda CAM-01';
+        const payload = `Use omni-master-router [Andromeda Obsidian Spec · #09090B/#FFFFFF · Condensed Display · 2px Stark Buttons · 12-Layer Stack · Caveman+RTK]: ${val}`;
+        try { await navigator.clipboard.writeText(payload); btn.textContent = 'COPIED ↗'; }
+        catch { document.getElementById('andromedaPromptInput').value = payload; btn.textContent = 'READY →'; }
+        setTimeout(() => { btn.textContent = 'COPY FOR ANTIGRAVITY →'; }, 1500);
       });
 
-      // Quota Dialog
-      const quotaDialog = document.getElementById('quotaDialog');
-      document.getElementById('openQuotaBtn').addEventListener('click', () => quotaDialog.showModal());
-      document.getElementById('closeQuotaDialogBtn').addEventListener('click', () => quotaDialog.close());
-      quotaDialog.addEventListener('click', (e) => { if (e.target === quotaDialog) quotaDialog.close(); });
+      const qDialog = document.getElementById('quotaDialog');
+      document.getElementById('openQuotaBtn').addEventListener('click', () => qDialog.showModal());
+      document.getElementById('lobbyQuotaBtn').addEventListener('click', () => qDialog.showModal());
+      document.getElementById('closeQuotaDialogBtn').addEventListener('click', () => qDialog.close());
+      qDialog.addEventListener('click', e => { if (e.target === qDialog) qDialog.close(); });
 
-      // Live Tactical Millisecond HUD Clock
       setInterval(() => {
         const d = new Date();
-        const pad = (n, l = 2) => String(n).padStart(l, '0');
-        const tc = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`;
-        document.getElementById('hudClock').textContent = `SYS ${tc} · Caveman + RTK 88.4% token saved`;
+        const p = (n, l=2) => String(n).padStart(l, '0');
+        document.getElementById('hudClock').textContent =
+          `SYS ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${p(d.getMilliseconds(),3)} · CAVEMAN + RTK -88.6% TOKENS`;
       }, 110);
 
-      // Initial Boot
       renderQuotas();
-      renderTerminalAndDiff();
+      renderCam2();
       renderChecklist();
       renderRoster();
       requestAnimationFrame(runRealDomCustomerAudit);

@@ -1,32 +1,30 @@
-# DESIGN.md — Andromeda (4-Monitor CCTV Multi-Agent Engineering Studio)
+# DESIGN.md — Andromeda v2 (Obsidian Monochrome Industrial Command System)
 
-## 1. Direction (`unslop` + `impeccable` Operate Mode)
-- **Product**: Multi-agent 4-monitor CCTV command center for building, auditing, and previewing Websites, Enterprise System Applications, and Mobile Apps.
-- **Character**: Precise, tactical, tactile.
-- **World**: Broadcast mission-control instrument deck — calm graphite surfaces, 1px optical hairlines, high-contrast tabular readouts, zero decorative neon or emoji clutter.
-- **Moments**:
-  1. **CAM-01 Live Interactive Stage** featuring a real-time 60fps 3D spatial canvas, optical Liquid Glass surface card, tactile interactive controls, and live named agent cursors.
-  2. **OmniRoute Per-Model Daily & Weekly Quota Telemetry** + **CAM-04 Automated DOM Customer POV Critic** measuring real pixel geometry and WCAG contrast.
-- **Signature**: Tactical CCTV `CAM-01..04` corner reticles with live timecode, keycap shortcuts (`1`–`4`, `0`), and per-monitor Minimize-to-Dock / Full-Screen window controls.
+## 1. Pinned Visual DNA (Matched to User Reference: `bossrod.games` Editorial Industrial UI)
+- **Color Architecture (Pure High-Contrast Obsidian & Stark White)**:
+  - Ground / Canvas: `#09090B` (Pure Obsidian Black — zero blue/purple tint)
+  - Elevated Panel / Monitor Surface: `#101012` (Matte Carbon)
+  - Active Row / Subtle Surface: `#16161A`
+  - Hairline Dividers & Borders: `1px solid #242429` (Hover border: `#52525B`)
+  - Primary Display & Action Ink: `#FFFFFF` (Stark White)
+  - Body Copy Ink: `#A1A1AA` (Cool Silver — WCAG AA `7.9:1` on `#09090B`)
+  - Spec Key / Kicker Ink: `#71717A` (Muted Ash — WCAG AA `4.6:1` on `#09090B`)
+  - Status Dots Only (Minimalist): `#22C55E` (Pass), `#F59E0B` (Warn >=75%), `#EF4444` (Critic Reject / >=85%)
 
-## 2. Spacing & Grid Scale (Strict 4px Rhythm)
-- Base unit: `4px` (`4, 8, 12, 16, 20, 24, 32px`).
-- Outer viewport: Full-bleed fluid `100%` width (`minmax(0, 1fr)` grid tracks), zero dead left/right margin gaps, zero horizontal overflow across `360px–2560px` and `50%–200%` browser zoom.
-- Nested border-radius rule: Panel `12px` -> Inner card `8px` -> Control/Keycap `6px`.
+## 2. Typography System
+- **Display Headings (`ANDROMEDA`, Lobby Hero, Stage Titles)**:
+  - Heavy Condensed Industrial Display (`'Impact', 'Haettenschweiler', 'Arial Narrow Bold', system-ui, sans-serif`), `uppercase`, tight tracking (`0.02em`), line-height `0.95`, `#FFFFFF`.
+- **Kicker Badges & Spec Table Keys (`NEW`, `LIVE`, `GENRE`, `LAYER`, `CAM-01`)**:
+  - Technical Monospace / Grotesque (`ui-monospace, 'SFMono-Regular', 'JetBrains Mono', monospace`), `uppercase`, wide tracking (`0.16em`), `12px`.
+  - Solid Kicker Badge: `background: #FFFFFF; color: #09090B; padding: 2px 8px; border-radius: 2px; font-weight: 700;`.
+- **Body Copy & Spec Values**:
+  - Clean Geometric Sans (`'Inter', -apple-system, BlinkMacSystemFont, sans-serif`), `13px–14px`, line-height `1.55`, `font-variant-numeric: tabular-nums`.
 
-## 3. Typography & Hierarchy
-- Sentence case across all UI labels, tabs, buttons, and table headers (except technical acronyms: `CAM-01`, `AST`, `API`, `DB`, `RBAC`, `OWASP`, `WCAG`).
-- Minimum font size: `12px` (`0.75rem`), weights `400`, `500`, `600` only.
-- All metrics, percentages, pixel deltas, token counts, and timestamps use `font-variant-numeric: tabular-nums`.
-- Locked 6-role type scale enforced by Customer POV Critic:
-  1. `Stage Title`: `18px–20px` (`font-semibold`, `leading-tight`)
-  2. `Panel / Card Heading`: `14px` (`font-medium`)
-  3. `Body & Control Text`: `13px–14px` (`font-normal`)
-  4. `Description / Secondary`: `12px` (`text-[var(--muted-foreground)]`)
-  5. `Input Placeholder`: `13px` (`text-[var(--placeholder)]`)
-  6. `Telemetry / Code Mono`: `12px` (`font-mono tabular-nums`)
-
-## 4. Color & Optical Contrast
-- Uses semantic surface/ink tokens (`--background`, `--card`, `--sidebar`, `--border`, `--foreground`, `--muted-foreground`, `--primary`, `--success`, `--warning`, `--error`).
-- WCAG AA minimum contrast: `>= 4.5:1` for all text, `>= 3.0:1` for active borders and UI controls, including translucent Liquid Glass surfaces.
-- Zero purple/indigo AI gradients, zero gradient text, zero glowing shadows, zero pulsing decorative blobs.
+## 3. Button & Spec-Row Architecture
+- **Corner Radius**: Sharp architectural `2px` (`rounded-[2px]`) across all buttons, badges, inputs, and monitor frames.
+- **Primary CTA Button (`LAUNCH 4-CAM ↗`, `RUN BUILD ↗`)**:
+  - Solid `#FFFFFF` fill, `#09090B` text, `min-height: 44px`, `uppercase`, `letter-spacing: 0.16em`, `font-size: 12px`, `font-weight: 600`, paired with crisp directional glyph (`↗`, `→`, `▶`, `↓`).
+- **Secondary / Ghost Button (`STUDIO LOBBY ↓`, `DOM AUDIT ▶`, `DETAILS →`)**:
+  - `#09090B` or `#101012` fill, `1px solid #2A2A30` (`hover:border-[#FFFFFF]`), `#FFFFFF` text, `min-height: 44px`, `uppercase`, `letter-spacing: 0.16em`.
+- **Spec-List Rows**:
+  - Full-bleed horizontal `1px` top/bottom hairlines (`border-b border-[#222226]`), fixed left-column tracked key (`120px–140px`, `#71717A`) + right-column crisp `#FAFAFA` value.
