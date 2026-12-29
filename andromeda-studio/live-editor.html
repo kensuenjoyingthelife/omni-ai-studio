@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ANDROMEDA — 4-Screen Real Multi-Agent Command Center</title>
+  <title>Andromeda</title>
   <style>
     :root {
       --bg: #09090B;
@@ -432,24 +432,24 @@
 
       function loadRealPreview(url) {
         if (!url || url === 'live-editor.html') {
-          desktopBody.innerHTML = `<div class="empty-state"><h3>EMPTY STAGE</h3><p>Walang naka-assign na external project entry pa. Mag-load ng file (hal. <code>index.html</code>) o magpagawa ng bagong website/app.</p></div>`;
-          mobileBody.innerHTML = `<div class="empty-state"><h3>MOBILE VIEW</h3><p>Maglo-load dito ang real phone view kapag may active project entry.</p></div>`;
-          desktopLabel.textContent = 'REAL IFRAME • IDLE';
+          desktopBody.innerHTML = `<div class="empty-state"><h3>NO PREVIEW</h3></div>`;
+          mobileBody.innerHTML = `<div class="empty-state"><h3>MOBILE VIEW</h3></div>`;
+          desktopLabel.textContent = 'IDLE';
           return;
         }
-        desktopBody.innerHTML = `<iframe class="live-frame" src="${url}" title="Desktop Live Preview"></iframe>`;
-        mobileBody.innerHTML = `<div class="mobile-shell"><iframe class="live-frame" src="${url}" title="Mobile Live Preview"></iframe></div>`;
+        desktopBody.innerHTML = `<iframe class="live-frame" src="${url}" title="Desktop Preview"></iframe>`;
+        mobileBody.innerHTML = `<div class="mobile-shell"><iframe class="live-frame" src="${url}" title="Mobile Preview"></iframe></div>`;
         desktopLabel.textContent = `LIVE • ${url}`;
         openEntryBtn.href = url;
-        addLog(`Loaded real preview: ${url}`, 'done');
+        addLog(`Loaded: ${url}`, 'done');
       }
 
       function renderTasks(tasks) {
         taskList.innerHTML = '';
         const list = Array.isArray(tasks) && tasks.length ? tasks : [
-          { name: 'Screen 01 • Read latest-project.json', status: 'done' },
-          { name: 'Screen 02 • Mount Desktop iframe', status: 'active' },
-          { name: 'Screen 04 • Mount Mobile iframe', status: 'active' },
+          { name: 'Manifest Sync', status: 'done' },
+          { name: 'Desktop View', status: 'active' },
+          { name: 'Mobile View', status: 'active' },
         ];
         list.forEach(t => {
           const item = document.createElement('div');
