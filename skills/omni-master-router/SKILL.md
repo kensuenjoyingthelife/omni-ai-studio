@@ -8,7 +8,7 @@ description: >-
   Websites, Mobile Apps (iOS/Android), Dashboards & System Applications—and chains the exact
   specialist skills (impeccable, ui-ux-pro-max, design-taste-frontend, modern-web-guidance,
   unslop, threejs-3d-engine, higgsfield-studio, autonomous-viral-3d-studio,
-  cinematic-25d-story-studio) without the user needing to memorize individual skill names!
+  cinematic-25d-story-studio, pinoy-3d-comedy-short) without the user needing to memorize individual skill names!
   Activate on `/omni`, `auto-mode`, or any multi-disciplinary build request.
 ---
 
@@ -36,10 +36,12 @@ Automatically chain:
 1. **`threejs-3d-engine`**: Bootstrap official `mrdoob/three.js` + JSM addons (`GLTFLoader`, `DRACOLoader`, `RoomEnvironment`, `EffectComposer`, `GTAOPass`, `OrbitControls`).
 2. **`modern-web-guidance`** + **`design-taste-frontend`** + **`unslop`**: Frame the 3D canvas inside a high-taste, fast-loading, non-generic UI shell.
 
-### Track 4: Viral 9:16 / 16:9 Video Creation (3 Distinct Categories + Higgsfield Cinema)
+### Track 4: Viral 9:16 / 16:9 Video Creation (5 Distinct Engines — Zero CapCut Required)
 Automatically chain by requested visual style:
-1. **Category 1 — Roblox 3D Story Reels (`"In This Town..."` blocky R6 60fps)** -> **`autonomous-viral-3d-studio`** + **`threejs-3d-engine`**.
-2. **Category 2 — Stylized 3D Clay/Diorama & Blueprint Simulation Explainers (`"Sana Ganito"` / Vehicles / Systems)** -> **`autonomous-viral-3d-studio`** (pair with **`vehicle-3d-explainer-studio`** for motorcycles/cars/trucks) + **`threejs-3d-engine`**.
-3. **Category 3 — Cinematic Soft 2.5D Vector Story Videos (`"Aklatan Ni Jarvis"` style: 2.5px ink vector rig, thought/speech bubbles, deaf-readable literal acting, bottom 30% CapCut safe-zone, VO 0 dB / SFX -11 dB / BGM -17 dB)** -> **`cinematic-25d-story-studio`**.
-4. **Photorealistic AI Cinema / B-Roll / Soul Character Lock** -> **`higgsfield-studio`** (Seedance 2.5, Kling 3.0, Veo 3.1, Soul V2, Nano Banana Pro).
+1. **Category 1 — Pinoy 3D Toon Comedy Shorts (`"GUTOM NA KO!"` Remotion + Three.js painted-3D-toon world, flat bean-head character cards with ink outlines & DOF lens blur, exact `Anton 78px` white/12px-black-stroke word-synced lowercase captions at `y=70%`, numpy SFX)** -> **`pinoy-3d-comedy-short`**.
+2. **Category 2 — Cinematic Soft 2.5D Vector Story Videos (`"Aklatan Ni Jarvis"` style: 2.5px ink vector rig, thought/speech bubbles, deaf-readable literal acting, VO 0 dB / SFX -11 dB / BGM -17 dB)** -> **`cinematic-25d-story-studio`**.
+3. **Category 3 — Stylized 3D Clay/Diorama & Blueprint Simulation Explainers (`"Sana Ganito"` / Vehicles / Systems)** -> **`autonomous-viral-3d-studio`** (pair with **`vehicle-3d-explainer-studio`** for motorcycles/cars/trucks) + **`threejs-3d-engine`**.
+4. **Category 4 — Roblox 3D Story Reels (`"In This Town..."` blocky R6 60fps)** -> **`autonomous-viral-3d-studio`** + **`threejs-3d-engine`**.
+5. **Category 5 — Photorealistic AI Cinema / B-Roll / Soul Character Lock** -> **`higgsfield-studio`** (Seedance 2.5, Kling 3.0, Veo 3.1, Soul V2, Nano Banana Pro).
+
 
