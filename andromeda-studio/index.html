@@ -178,6 +178,10 @@
               <span class="text-white tabular">10 specialists + Customer POV Critic</span>
             </div>
             <div class="hairline-row">
+              <span class="text-[12px] font-mono tracking-[0.14em] uppercase text-[#71717A]">TOKENS (TODAY / ALL)</span>
+              <span id="lobbyTokensText" class="text-white font-mono tabular">48,400 today · 48,400 total</span>
+            </div>
+            <div class="hairline-row">
               <span class="text-[12px] font-mono tracking-[0.14em] uppercase text-[#71717A]">SECURITY</span>
               <span class="text-white">OWASP ASVS + Production bundle lock</span>
             </div>
@@ -524,19 +528,65 @@
 
   </div>
 
-  <!-- MODAL: DAILY & WEEKLY PER-MODEL QUOTAS + LIVE OMNIROUTE -->
-  <dialog id="quotaDialog" class="w-full max-w-lg bg-[#0E0E11] text-white border border-[#27272A] p-5">
+  <!-- MODAL: DAILY & ALL-TIME TOKENS + PER-MODEL QUOTAS -->
+  <dialog id="quotaDialog" class="w-full max-w-xl bg-[#0E0E11] text-white border border-[#27272A] p-5">
     <div class="flex items-center justify-between pb-3 border-b border-[#1F1F23]">
-      <h3 class="font-display text-[24px]">MODEL QUOTAS</h3>
+      <h3 class="font-display text-[24px]">TOKENS &amp; MODEL QUOTAS</h3>
       <button type="button" id="closeQuotaDialogBtn" class="btn-line min-h-[32px] px-3">Close</button>
     </div>
-    <div class="py-4 space-y-4 text-[13px]">
-      <div id="modalQuotaControls" class="space-y-3"></div>
+
+    <div class="py-4 space-y-5 text-[13px] max-h-[78vh] overflow-y-auto">
+      <!-- 1. Today / All-Time / Saved Figures -->
+      <div class="grid grid-cols-3 gap-3 pb-4 border-b border-[#1F1F23]">
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-[#71717A]">Today</div>
+          <div id="tokTodayStat" class="text-[20px] font-semibold font-mono tabular text-white mt-0.5">48,400</div>
+        </div>
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-[#71717A]">All-Time Total</div>
+          <div id="tokTotalStat" class="text-[20px] font-semibold font-mono tabular text-white mt-0.5">48,400</div>
+        </div>
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-[#71717A]">Saved (RTK)</div>
+          <div id="tokSavedStat" class="text-[20px] font-semibold font-mono tabular text-[#22C55E] mt-0.5">341,200</div>
+        </div>
+      </div>
+
+      <!-- 2. Daily Token Breakdown + Day-1 Prior Baseline Sync -->
+      <div class="space-y-2.5 pb-4 border-b border-[#1F1F23]">
+        <div class="flex items-center justify-between">
+          <span class="text-[12px] font-mono uppercase tracking-wider text-[#71717A]">Daily Token History</span>
+          <span class="text-[11px] font-mono text-[#71717A]">Auto-logged per day</span>
+        </div>
+        <div id="dailyTokenRows" class="space-y-1.5 font-mono text-[12px] tabular"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+          <label class="space-y-1">
+            <span class="block text-[11px] font-mono text-[#71717A]">Day-1 prior Antigravity baseline</span>
+            <input id="baselineTokensInput" type="number" min="0" step="1000" value="0" placeholder="Prior tokens before today" class="w-full min-h-[36px] px-3 bg-[#09090B] border border-[#27272A] text-[12px] font-mono tabular text-white" />
+          </label>
+          <div class="space-y-1">
+            <span class="block text-[11px] font-mono text-[#71717A]">Log external chat session tokens</span>
+            <div class="flex items-center gap-1.5">
+              <input id="manualAddTokensInput" type="number" min="100" step="500" placeholder="e.g. 15000" class="w-full min-h-[36px] px-3 bg-[#09090B] border border-[#27272A] text-[12px] font-mono tabular text-white" />
+              <button type="button" id="addManualTokensBtn" class="btn-white min-h-[36px] px-3 shrink-0">Add</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Per-Model Daily & Weekly % Quotas -->
+      <div class="space-y-2.5">
+        <div class="text-[12px] font-mono uppercase tracking-wider text-[#71717A]">Model Quota Limits (%)</div>
+        <div id="modalQuotaControls" class="space-y-3"></div>
+      </div>
+
+      <!-- 4. Optional Live OmniRoute Endpoint -->
       <div class="pt-3 border-t border-[#1F1F23] space-y-2">
         <div class="text-[12px] font-mono uppercase tracking-wider text-[#71717A]">Live OmniRoute / OpenAI Endpoint (Optional)</div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input id="omniEndpointInput" type="url" value="http://localhost:20128/v1" placeholder="https://.../v1" class="min-h-[38px] px-3 bg-[#09090B] border border-[#27272A] text-[12px] font-mono text-white" />
-          <input id="omniModelInput" type="text" value="gemini-3.1-pro" placeholder="Model ID" class="min-h-[38px] px-3 bg-[#09090B] border border-[#27272A] text-[12px] font-mono text-white" />
+          <input id="omniEndpointInput" type="url" value="http://localhost:20128/v1" placeholder="https://.../v1" class="min-h-[36px] px-3 bg-[#09090B] border border-[#27272A] text-[12px] font-mono text-white" />
+          <input id="omniModelInput" type="text" value="gemini-3.1-pro" placeholder="Model ID" class="min-h-[36px] px-3 bg-[#09090B] border border-[#27272A] text-[12px] font-mono text-white" />
         </div>
       </div>
     </div>
@@ -564,6 +614,7 @@
 
   <script>
     (() => {
+      const todayKey = () => new Date().toISOString().slice(0, 10);
       const state = {
         viewMode: 'cctv',
         phoneSimMode: false,
@@ -577,6 +628,11 @@
         expandedTask: null,
         defectInjected: false,
         antiInspect: false,
+        tokenLedger: {
+          priorBaseline: 0,
+          savedTotal: 341200,
+          daily: { [todayKey()]: 48400 }
+        },
         models: [
           { id: 'gemini', name: 'Gemini 3.1 Pro', daily: 34, weekly: 49 },
           { id: 'claude', name: 'Claude Opus', daily: 62, weekly: 71 },
@@ -651,19 +707,99 @@
       const isPocket = () => state.phoneSimMode || window.innerWidth < 768;
       const getHealthyRoute = () => state.models.find(m => m.daily < 85 && m.weekly < 85) || state.models[2];
 
+      function fmtNum(n) {
+        return Math.round(Number(n) || 0).toLocaleString('en-US');
+      }
+      function fmtCompact(n) {
+        const v = Number(n) || 0;
+        if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(2)}M`;
+        if (v >= 1_000) return `${(v / 1_000).toFixed(1)}k`;
+        return String(v);
+      }
+
+      function recordTokens(used, saved = Math.round(used * 6.8)) {
+        const k = todayKey();
+        state.tokenLedger.daily[k] = (state.tokenLedger.daily[k] || 0) + Math.max(0, Math.round(used));
+        state.tokenLedger.savedTotal = (state.tokenLedger.savedTotal || 0) + Math.max(0, Math.round(saved));
+        renderQuotas();
+        saveState();
+      }
+
       // Persist / Hydrate state with live backend API (fallback to localStorage)
       async function saveState() {
-        const snapshot = { activeProject: state.activeProject, models: state.models, logs: state.logs.slice(-12) };
+        const snapshot = {
+          activeProject: state.activeProject,
+          models: state.models,
+          tokenLedger: state.tokenLedger,
+          logs: state.logs.slice(-12)
+        };
         try { localStorage.setItem('andromeda_v3', JSON.stringify(snapshot)); } catch {}
         if (location.protocol.startsWith('http')) {
           fetch('/api/state', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(snapshot) }).catch(() => {});
         }
       }
 
-      // Quotas Modal & Compact Header Pill
+      async function hydrateState() {
+        let loaded = null;
+        if (location.protocol.startsWith('http')) {
+          try {
+            const res = await fetch('/api/state');
+            if (res.ok) loaded = await res.json();
+          } catch {}
+        }
+        if (!loaded || !loaded.tokenLedger) {
+          try { loaded = JSON.parse(localStorage.getItem('andromeda_v3') || 'null'); } catch {}
+        }
+        if (loaded) {
+          if (Array.isArray(loaded.models) && loaded.models.length === state.models.length) state.models = loaded.models;
+          if (loaded.tokenLedger && typeof loaded.tokenLedger === 'object') {
+            state.tokenLedger.priorBaseline = Number(loaded.tokenLedger.priorBaseline) || 0;
+            state.tokenLedger.savedTotal = Number(loaded.tokenLedger.savedTotal) || 341200;
+            state.tokenLedger.daily = { ...state.tokenLedger.daily, ...(loaded.tokenLedger.daily || {}) };
+          }
+        }
+        const baseInp = document.getElementById('baselineTokensInput');
+        if (baseInp) baseInp.value = String(state.tokenLedger.priorBaseline || 0);
+        renderQuotas();
+      }
+
+      // Quotas + Daily & All-Time Token Ledger Renderer
       function renderQuotas() {
+        const k = todayKey();
+        const todayTok = state.tokenLedger.daily[k] || 0;
+        const sumDays = Object.values(state.tokenLedger.daily).reduce((a, b) => a + (Number(b) || 0), 0);
+        const allTimeTok = (Number(state.tokenLedger.priorBaseline) || 0) + sumDays;
+
         const avgD = Math.round(state.models.reduce((a, m) => a + m.daily, 0) / state.models.length);
-        document.getElementById('hudQuotaSummary').textContent = `Quotas · ${avgD}%`;
+        document.getElementById('hudQuotaSummary').textContent = `${avgD}% · ${fmtCompact(allTimeTok)} tok`;
+
+        const lobbyTok = document.getElementById('lobbyTokensText');
+        if (lobbyTok) lobbyTok.textContent = `${fmtNum(todayTok)} today · ${fmtNum(allTimeTok)} total`;
+
+        const elToday = document.getElementById('tokTodayStat');
+        const elTotal = document.getElementById('tokTotalStat');
+        const elSaved = document.getElementById('tokSavedStat');
+        if (elToday) elToday.textContent = fmtNum(todayTok);
+        if (elTotal) elTotal.textContent = fmtNum(allTimeTok);
+        if (elSaved) elSaved.textContent = fmtNum(state.tokenLedger.savedTotal || 0);
+
+        const dailyBox = document.getElementById('dailyTokenRows');
+        if (dailyBox) {
+          const entries = Object.entries(state.tokenLedger.daily).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 7);
+          const maxDay = Math.max(1, ...entries.map(e => Number(e[1]) || 0));
+          dailyBox.innerHTML = entries.map(([day, val]) => {
+            const pct = Math.max(4, Math.round(((Number(val) || 0) / maxDay) * 100));
+            return `
+              <div class="flex items-center gap-3 py-1 border-b border-[#1F1F23] last:border-b-0">
+                <span class="text-[#A1A1AA] w-24 shrink-0">${esc(day === k ? `${day} (Today)` : day)}</span>
+                <div class="flex-1 h-1.5 bg-[#1F1F23] overflow-hidden">
+                  <div class="h-full bg-white" style="width:${pct}%"></div>
+                </div>
+                <span class="text-white w-24 text-right shrink-0">${fmtNum(val)}</span>
+              </div>
+            `;
+          }).join('');
+        }
 
         const box = document.getElementById('modalQuotaControls');
         if (!box) return;
@@ -1073,6 +1209,7 @@
         document.getElementById('previewAppSubtitle').textContent = txt;
         if (state.defectInjected) autoFix();
 
+        const estTokens = Math.max(480, txt.length * 22);
         if (location.protocol.startsWith('http')) {
           try {
             const res = await fetch('/api/omniroute', {
@@ -1085,11 +1222,14 @@
               })
             });
             const data = await res.json();
+            recordTokens(Number(data.tokensUsed) || estTokens);
             pushLog(data.reply || `Built: ${txt}`);
           } catch {
+            recordTokens(estTokens);
             pushLog(`Built & verified: ${txt}`);
           }
         } else {
+          recordTokens(estTokens);
           pushLog(`Built & verified via ${route.name}: ${txt}`);
         }
         runDomAudit();
@@ -1097,6 +1237,21 @@
 
       document.getElementById('runPromptBtn').addEventListener('click', executePrompt);
       document.getElementById('andromedaPromptInput').addEventListener('keydown', e => { if (e.key === 'Enter') executePrompt(); });
+
+      document.getElementById('baselineTokensInput').addEventListener('input', e => {
+        state.tokenLedger.priorBaseline = Math.max(0, Number(e.target.value) || 0);
+        renderQuotas();
+        saveState();
+      });
+
+      document.getElementById('addManualTokensBtn').addEventListener('click', () => {
+        const inp = document.getElementById('manualAddTokensInput');
+        const val = Math.max(0, Number(inp.value) || 0);
+        if (!val) return;
+        recordTokens(val, Math.round(val * 4.5));
+        inp.value = '';
+        pushLog(`Logged +${fmtNum(val)} chat session tokens to ${todayKey()}`);
+      });
 
       document.getElementById('copyAntigravityBtn').addEventListener('click', async e => {
         const btn = e.currentTarget;
@@ -1203,6 +1358,7 @@
       }
 
       renderQuotas();
+      hydrateState();
       renderCam2();
       renderChecklist();
       renderRoster();
