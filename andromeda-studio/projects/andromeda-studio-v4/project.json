@@ -1,0 +1,44 @@
+{
+  "title": "Andromeda Studio v4",
+  "type": "app",
+  "entry": "../../index.html?embed=1",
+  "updatedAt": "2026-12-29T14:33:15Z",
+  "logs": [
+    { "time": "14:27", "msg": "Rebuilt index.html as data-driven 4-cam workflow monitor" },
+    { "time": "14:27", "msg": "Removed /api/state, /api/omniroute, and fake localStorage state" },
+    { "time": "14:28", "msg": "Generated favicon.ico and updated sw.js to v4.0 (no-store for JSON)" },
+    { "time": "14:28", "msg": "Removed obsolete live-editor.html, latest-project.json, and root index.html" },
+    { "time": "14:28", "msg": "Updated AGENTS.md Rule 4 to projects/index.json workflow" },
+    { "time": "14:31", "msg": "QA caught active button hover contrast bug and [hidden] override on .cam-link" },
+    { "time": "14:31", "msg": "Patched [hidden] and button[aria-pressed='true']:hover:not(:disabled) CSS" },
+    { "time": "14:32", "msg": "Re-verified fixes on local QA server (all 200/304, zero JS errors)" }
+  ],
+  "files": [
+    { "path": "andromeda-studio/index.html" },
+    { "path": "andromeda-studio/sw.js" },
+    { "path": "andromeda-studio/manifest.webmanifest" },
+    { "path": "andromeda-studio/favicon.ico" },
+    { "path": "andromeda-studio/server.mjs" },
+    { "path": "andromeda-studio/UPDATE_ANDROMEDA.bat" },
+    { "path": "andromeda-studio/projects/index.json" },
+    { "path": "andromeda-studio/projects/andromeda-studio-v4/project.json" },
+    { "path": "AGENTS.md" }
+  ],
+  "stack": [
+    { "layer": "Runtime", "value": "Vanilla HTML5 / CSS3 / ES2022", "status": "ready" },
+    { "layer": "Data", "value": "projects/index.json + project.json (no-store)", "status": "ready" },
+    { "layer": "Layout", "value": "CSS Grid 2x2 desktop, 1-col mobile (dvh)", "status": "ready" },
+    { "layer": "Typography", "value": "Anton (self-hosted woff2) + System Mono/Sans", "status": "ready" },
+    { "layer": "Security", "value": "DOM textContent only, URL protocol validation", "status": "ready" },
+    { "layer": "PWA", "value": "sw.js v4.0 + manifest.webmanifest + favicon.ico", "status": "ready" },
+    { "layer": "Hosting", "value": "Vercel static (root: andromeda-studio/)", "status": "ready" }
+  ],
+  "checks": [
+    { "name": "Zero server 404s & no /api/state calls", "status": "pass", "note": "Verified in server log: 200/304 on all assets & JSON, no /api/state" },
+    { "name": "Tab title is Andromeda & zero fake UI text", "status": "pass", "note": "0 hits for SPATIAL CLOUD, 48.4k, DISPATCH AI, Test bug, KapeCut" },
+    { "name": "Desktop 1440x900 4-cam grid & toggle", "status": "pass", "note": "2x2 above fold, SELF-PREVIEW recursion guard, Mobile 375px toggle, Open hidden" },
+    { "name": "Videos filter empty state & gray gates", "status": "pass", "note": "Shows WALANG ACTIVE PROJECT/LOGS/STACK/QA CHECKS, all 4 dots gray" },
+    { "name": "Active button hover contrast", "status": "pass", "note": "Patched specificity; #E4E4E7 bg with #09090B ink verified hovered" },
+    { "name": "Mobile 390x844 layout (no overflow)", "status": "pass", "note": "380px content inside 390px viewport, 1-col stack, 2x2 gate bar, no fixed footer" }
+  ]
+}

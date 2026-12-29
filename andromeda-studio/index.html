@@ -1,2417 +1,1000 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="tl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#09090B" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Andromeda" />
-  <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <title>Andromeda</title>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
-  <style>
-    @font-face { font-family: 'Anton'; font-style: normal; font-weight: 400; font-display: block; src: url('data:font/woff2;base64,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') format('woff2'); }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Andromeda</title>
+<meta name="theme-color" content="#09090B">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="icons/app-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face {
+  font-family: "Anton";
+  src: url("anton-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
-    *, *::before, *::after { box-sizing: border-box; }
-    [hidden] { display: none !important; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      min-height: 100%;
-      overflow-x: hidden;
-      background-color: #09090B;
-      color: #FAFAFA;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      caret-color: #FFFFFF;
-      scrollbar-width: thin;
-      scrollbar-color: #27272A #09090B;
-    }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #09090B; }
-    ::-webkit-scrollbar-thumb { background: #27272A; }
-    :focus-visible { outline: 1px solid #FFFFFF; outline-offset: 2px; }
+:root {
+  color-scheme: dark;
+  --bg: #09090B;
+  --panel: #101012;
+  --surface: #16161A;
+  --line: #242429;
+  --line-hover: #52525B;
+  --ink: #FFFFFF;
+  --silver: #A1A1AA;
+  --dim: #71717A;
+  --ok: #22C55E;
+  --warn: #F59E0B;
+  --bad: #EF4444;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display: "Anton", "Arial Narrow", sans-serif;
+  --radius: 2px;
+}
 
-    .font-display {
-      font-family: 'Anton', sans-serif;
-      font-weight: 400;
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
-      line-height: 1;
-    }
-    .tabular { font-variant-numeric: tabular-nums; }
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+}
 
-    .btn-white {
-      background-color: #FFFFFF;
-      color: #09090B;
-      border: 1px solid #FFFFFF;
-      border-radius: 2px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .btn-white:hover { background-color: #E4E4E7; }
+::selection {
+  background: var(--ink);
+  color: var(--bg);
+}
 
-    .btn-line {
-      background-color: transparent;
-      color: #FAFAFA;
-      border: 1px solid #27272A;
-      border-radius: 2px;
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      transition: border-color 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease;
-    }
-    .btn-line:hover { border-color: #71717A; background-color: #141417; }
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
 
-    .tag-white {
-      background-color: #FFFFFF;
-      color: #09090B;
-      border-radius: 2px;
-      padding: 2px 6px;
-      font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      line-height: 1.2;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
+* {
+  scrollbar-color: #2E2E36 var(--panel);
+  scrollbar-width: thin;
+}
 
-    .tag-line {
-      background-color: #121216;
-      color: #D4D4D8;
-      border: 1px solid #27272A;
-      border-radius: 2px;
-      padding: 2px 6px;
-      font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      line-height: 1.2;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--panel);
+}
+::-webkit-scrollbar-thumb {
+  background: #2E2E36;
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3F3F46;
+}
 
-    .hairline-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 0;
-      border-bottom: 1px solid #1F1F23;
-    }
-    .hairline-row:last-child { border-bottom: none; }
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 14px/1.45 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
 
-    .pocket-sim {
-      max-width: 394px !important;
-      margin: 0 auto;
-      border-left: 1px solid #27272A;
-      border-right: 1px solid #27272A;
-      box-shadow: 0 0 0 9999px #030304;
-    }
-    .safe-bottom { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
-    dialog::backdrop { background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(3px); }
-  </style>
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 8px 16px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+
+.brand {
+  font: 400 22px/1 var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+  flex: none;
+}
+
+.ctl {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.picker-wrap {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+button, select, .cam-link {
+  font: 400 12px/1.2 var(--mono);
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 6px 10px;
+  min-height: 32px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+button:hover:not(:disabled),
+select:hover:not(:disabled),
+.cam-link:hover {
+  border-color: var(--line-hover);
+  background: var(--surface);
+}
+
+button:disabled,
+select:disabled {
+  color: var(--dim);
+  cursor: not-allowed;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button[aria-pressed="true"],
+button[aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+  font-weight: 600;
+}
+
+button[aria-pressed="true"]:hover:not(:disabled) {
+  background: #E4E4E7;
+  border-color: #E4E4E7;
+}
+
+select {
+  max-width: min(280px, 60vw);
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.badge {
+  font: 600 11px/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--silver);
+  padding: 5px 8px;
+  border-radius: var(--radius);
+  font-variant-numeric: tabular-nums;
+}
+
+.meta {
+  font: 400 12px/1.2 var(--mono);
+  color: var(--dim);
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.refresh-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+nav.gate {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+
+nav.gate a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--bg);
+  color: var(--silver);
+  text-decoration: none;
+  font: 400 11px/1.2 var(--mono);
+  letter-spacing: 0.06em;
+  min-width: 0;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+nav.gate a:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.gate-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gate-stat {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+  flex: none;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dim);
+  flex: none;
+}
+
+.dot.ok { background: var(--ok); }
+.dot.warn { background: var(--warn); }
+.dot.bad { background: var(--bad); }
+
+main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1px;
+  background: var(--line);
+}
+
+section {
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  scroll-margin-top: 8px;
+}
+
+.cam-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  min-height: 40px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  flex: none;
+}
+
+.cam-head h2 {
+  font: 400 12px/1.2 var(--mono);
+  color: var(--silver);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cam-meta {
+  font: 400 11px/1.2 var(--mono);
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cam-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.cam-tools button,
+.cam-tools .cam-link {
+  min-height: 24px;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+
+.empty {
+  height: 100%;
+  min-height: 120px;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  color: var(--dim);
+  font: 400 16px/1.2 var(--display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+#cam1 .body {
+  padding: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+#cam1 iframe {
+  border: 0;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: var(--bg);
+}
+
+#cam1.mobile iframe {
+  flex: 0 1 375px;
+  width: 375px;
+  max-width: 100%;
+  border-inline: 1px solid var(--line);
+}
+
+#cam1 video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+.sub {
+  font: 600 11px/1.2 var(--mono);
+  color: var(--dim);
+  letter-spacing: 0.08em;
+  margin: 16px 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sub:first-child {
+  margin-top: 0;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #18181B;
+  font: 400 12px/1.45 var(--mono);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+li:last-child {
+  border-bottom: 0;
+}
+
+.log-time {
+  color: var(--dim);
+  flex: none;
+  min-width: 44px;
+}
+
+.layer-key {
+  color: var(--dim);
+  flex: 0 0 112px;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  padding-top: 1px;
+}
+
+.row-val {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+}
+
+.row-val.stack-val {
+  color: var(--silver);
+}
+
+.check-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.check-name {
+  color: var(--ink);
+}
+
+.check-note {
+  color: var(--dim);
+  font-size: 11px;
+}
+
+.pill {
+  font: 600 11px/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 4px 6px;
+  border-radius: var(--radius);
+  border: 1px solid currentColor;
+  flex: none;
+  height: fit-content;
+}
+
+.s-ready, .s-pass { color: var(--ok); }
+.s-pending { color: var(--warn); }
+.s-fail { color: var(--bad); }
+
+.verdict-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.verdict {
+  font: 400 20px/1 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.verdict-count {
+  font: 400 12px/1 var(--mono);
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media (min-width: 861px) {
+  body {
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 860px) {
+  body {
+    min-height: 100dvh;
+    height: auto;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 12px;
+  }
+
+  .picker-wrap {
+    flex: 1 1 100%;
+    order: 3;
+  }
+
+  select {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .meta {
+    margin-inline-start: 0;
+    width: 100%;
+    order: 4;
+  }
+
+  nav.gate {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-auto-rows: auto;
+  }
+
+  #cam1 {
+    height: 65dvh;
+    min-height: 360px;
+  }
+
+  section:not(#cam1) {
+    min-height: 200px;
+    max-height: 440px;
+  }
+
+  .layer-key {
+    flex: 0 0 96px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+</style>
 </head>
-<body class="bg-[#09090B] text-[#FAFAFA] antialiased selection:bg-white selection:text-black">
-  <div id="studioShell" class="w-full min-h-screen flex flex-col max-w-full pb-[60px] md:pb-0">
-
-    <!-- =======================================================================
-         CLEAN TOP HEADER (ADAPTS AUTOMATICALLY TO LOBBY, VIDEO, OR APP STUDIO)
-         ======================================================================= -->
-    <header class="w-full bg-[#09090B] border-b border-[#1F1F23] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <span class="w-2 h-2 rounded-full bg-[#22C55E]" title="Autonomous AI agents online"></span>
-        <button type="button" id="brandHomeBtn" class="font-display text-[24px] text-white tracking-wide hover:opacity-85" title="Return to Studio Lobby">ANDROMEDA</button>
-        <span id="headerStudioBadge" class="tag-line">LOBBY</span>
-      </div>
-
-      <!-- Video Studio 5 Autonomous Engines (Shown ONLY inside VIDEO EDITOR STUDIO) -->
-      <div id="videoTargetBar" class="hidden flex items-center gap-1 flex-wrap" role="tablist" aria-label="Autonomous video engine">
-        <button type="button" data-vmode="pinoy3dtoon" class="vmode-tab btn-white min-h-[34px] px-2.5">Pinoy 3D Toon</button>
-        <button type="button" data-vmode="story25d" class="vmode-tab btn-line min-h-[34px] px-2.5">2.5D Story</button>
-        <button type="button" data-vmode="diorama3d" class="vmode-tab btn-line min-h-[34px] px-2.5">3D Diorama</button>
-        <button type="button" data-vmode="roblox3d" class="vmode-tab btn-line min-h-[34px] px-2.5">Roblox 3D</button>
-        <button type="button" data-vmode="higgsfield" class="vmode-tab btn-line min-h-[34px] px-2.5">Higgsfield</button>
-      </div>
-
-      <!-- Application Studio Targets (Shown ONLY inside APPLICATION STUDIO) -->
-      <div id="appTargetBar" class="hidden flex items-center gap-1 flex-wrap" role="tablist" aria-label="Application target">
-        <button type="button" data-project="website" class="project-tab btn-white min-h-[34px] px-3">Website</button>
-        <button type="button" data-project="system" class="project-tab btn-line min-h-[34px] px-3">System App</button>
-        <button type="button" data-project="mobile" class="project-tab btn-line min-h-[34px] px-3">Mobile App</button>
-      </div>
-
-      <!-- Utility Actions -->
-      <div class="flex items-center gap-1.5">
-        <button type="button" id="switchOtherStudioBtn" class="hidden btn-line min-h-[34px] px-3 items-center gap-1.5">
-          <span id="switchOtherStudioLabel">App Studio</span>
-        </button>
-        <button type="button" id="goLobbyBtn" class="hidden btn-line min-h-[34px] px-3 items-center gap-1.5">
-          <span>Lobby</span>
-        </button>
-        <button type="button" id="openQuotaBtn" class="btn-line min-h-[34px] px-3 inline-flex items-center gap-1.5 tabular">
-          <span id="hudQuotaSummary">38% · 48.4k tok</span>
-        </button>
-        <button type="button" id="togglePhoneSimBtn" class="hidden md:inline-flex btn-line min-h-[34px] px-3 items-center gap-1.5" title="Preview 390px mobile layout">
-          <span>Phone</span>
-        </button>
-        <button type="button" id="installAppBtn" hidden class="btn-line min-h-[34px] px-3 items-center gap-1.5">
-          <span>Install</span>
-        </button>
-        <button type="button" id="openPwaModalBtn" class="btn-line min-h-[34px] px-2.5 inline-flex items-center" aria-label="Download mobile app or PWA" title="Mobile app &amp; offline download">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        </button>
-      </div>
-    </header>
-
-    <!-- =======================================================================
-         VIEW 1: DUAL-STUDIO LOBBY (CHOOSE VIDEO EDITOR STUDIO OR APPLICATION STUDIO)
-         ======================================================================= -->
-    <section id="lobbyView" class="w-full flex-1 px-4 sm:px-8 py-8 max-w-[1380px] mx-auto flex flex-col justify-between gap-8">
-
-      <div class="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-[#1F1F23]">
-        <div class="space-y-3">
-          <div class="flex items-center gap-3">
-            <span class="tag-white">SELECT WORKSPACE</span>
-            <span class="text-[12px] font-mono tracking-[0.16em] uppercase text-[#A1A1AA]">100% AUTONOMOUS MULTI-AGENT CCTV STUDIOS</span>
-          </div>
-          <h1 class="font-display text-[48px] sm:text-[64px] text-white">CHOOSE STUDIO</h1>
-        </div>
-        <div class="flex flex-wrap items-center gap-4 text-[13px] font-mono tabular">
-          <div>
-            <span class="text-[#71717A] block text-[11px] uppercase tracking-wider">Tokens (Today / All-Time)</span>
-            <span id="lobbyTokensText" class="text-white">48,400 today · 48,400 total</span>
-          </div>
-          <button type="button" id="lobbyOpenQuotasBtn" class="btn-line min-h-[40px] px-4 inline-flex items-center gap-2">
-            <span>TOKENS &amp; QUOTAS</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-
-        <!-- STUDIO 01: VIDEO EDITOR STUDIO (HANDS-FREE AUTONOMOUS AI EDITORS) -->
-        <article class="bg-[#0E0E11] border border-[#1F1F23] p-6 sm:p-7 flex flex-col justify-between gap-6">
-          <div class="space-y-5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5">
-                <span class="tag-white">01</span>
-                <span class="text-[12px] font-mono tracking-[0.16em] uppercase text-[#A1A1AA]">HANDS-FREE AI AGENT NLE</span>
-              </div>
-              <span id="lobbyVidCriticBadge" class="text-[12px] font-mono text-[#22C55E]">10 AI Editors Live</span>
-            </div>
-
-            <div class="space-y-2">
-              <h2 class="font-display text-[38px] sm:text-[46px] text-white">VIDEO EDITOR STUDIO</h2>
-              <p class="text-[14px] text-[#A1A1AA] leading-relaxed">
-                Zero manual editing. Watch 10 named AI agents autonomously rig characters, cut cameras, place word-synced Anton captions, and mix SFX on a live moving timeline.
-              </p>
-            </div>
-
-            <div class="border-t border-[#1F1F23] text-[13px]">
-              <div class="hairline-row">
-                <span class="font-mono text-[12px] tracking-[0.12em] uppercase text-[#71717A]">5 ENGINES</span>
-                <span class="text-white">Pinoy 3D Toon · 2.5D · Diorama · Roblox · Higgsfield</span>
-              </div>
-              <div class="hairline-row">
-                <span class="font-mono text-[12px] tracking-[0.12em] uppercase text-[#71717A]">LIVE CCTV</span>
-                <span class="text-white">Moving Agent Cursors on Stage &amp; 5-Track NLE</span>
-              </div>
-              <div class="hairline-row">
-                <span class="font-mono text-[12px] tracking-[0.12em] uppercase text-[#71717A]">AUTO SUBS &amp; VO</span>
-                <span class="text-white">Anton 78px Stroke @ y=70% + Voice + Numpy SFX</span>
-              </div>
-              <div class="hairline-row">
-                <span class="font-mono text-[12px] tracking-[0.12em] uppercase text-[#71717A]">CAPCUT NEEDED?</span>
-                <span class="text-[#22C55E] font-medium">No — Direct H.264 MP4 Master Export</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="space-y-3 pt-2">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" data-quickvid="pinoy3dtoon" class="quick-vid btn-line min-h-[30px] px-2.5">Pinoy 3D Toon</button>
-              <button type="button" data-quickvid="story25d" class="quick-vid btn-line min-h-[30px] px-2.5">2.5D Story</button>
-              <button type="button" data-quickvid="diorama3d" class="quick-vid btn-line min-h-[30px] px-2.5">3D Diorama</button>
-              <button type="button" data-quickvid="roblox3d" class="quick-vid btn-line min-h-[30px] px-2.5">Roblox 3D</button>
-              <button type="button" data-quickvid="higgsfield" class="quick-vid btn-line min-h-[30px] px-2.5">Higgsfield</button>
-            </div>
-            <button type="button" id="openVideoStudioBtn" class="w-full btn-white min-h-[48px] px-5 inline-flex items-center justify-center gap-2.5">
-              <span>OPEN VIDEO EDITOR STUDIO</span>
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-            </button>
-          </div>
-        </article>
-
-        <!-- STUDIO 02: APPLICATION STUDIO -->
-        <article class="bg-[#0E0E11] border border-[#1F1F23] p-6 sm:p-7 flex flex-col justify-between gap-6">
-          <div class="space-y-5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5">
-                <span class="tag-white">02</span>
-                <span class="text-[12px] font-mono tracking-[0.16em] uppercase text-[#A1A1AA]">SOFTWARE WORKSHOP</span>
-              </div>
-              <span id="lobbyCriticText" class="text-[12px] font-mono text-[#22C55E]">Signed off (0 issues)</span>
-            </div>
-
-            <div class="space-y-2">
-              <h2 class="font-display text-[38px] sm:text-[46px] text-white">APPLICATION STUDIO</h2>
-              <p class="text-[14px] text-[#A1A1AA] leading-relaxed">
-                Dedicated 4-monitor software workshop for Websites, Enterprise System Apps, and Mobile Apps with live DOM pixel and security gates.
-              </p>
-            </div>
-
-            <div class="border-t border-[#1F1F23] text-[13px]">
-              <div class="hairline-row">
-                <span class="font-mono text-[12px] tracking-[0.12em] uppercase text-[#71717A]">TARGETS</span>
-                <span class="text-white">Website · Enterprise System App · Mobile App</span>
-              </div>
-              <div class="hairline-row">
-                <span class="font-mono text-[12px] tracking-[0.12em] uppercase text-[#71717A]">4 DEV CAMS</span>
-                <span class="text-white">UI Preview · Code &amp; Logs · 12-Layer Stack · Critic</span>
-              </div>
-              <div class="hairline-row">
-                <span class="font-mono text-[12px] tracking-[0.12em] uppercase text-[#71717A]">SECURITY</span>
-                <span class="text-white">OWASP ASVS · Zod · Parameterized SQL · RLS</span>
-              </div>
-              <div class="hairline-row">
-                <span class="font-mono text-[12px] tracking-[0.12em] uppercase text-[#71717A]">HARD GATE</span>
-                <span class="text-white">Customer POV Critic (4px Grid + WCAG 4.5:1)</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="space-y-3 pt-2">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" data-quickapp="website" class="quick-app btn-line min-h-[30px] px-2.5">Website</button>
-              <button type="button" data-quickapp="system" class="quick-app btn-line min-h-[30px] px-2.5">System App</button>
-              <button type="button" data-quickapp="mobile" class="quick-app btn-line min-h-[30px] px-2.5">Mobile App</button>
-            </div>
-            <button type="button" id="openAppStudioBtn" class="w-full btn-white min-h-[48px] px-5 inline-flex items-center justify-center gap-2.5">
-              <span>OPEN APPLICATION STUDIO</span>
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-            </button>
-          </div>
-        </article>
-
-      </div>
-    </section>
-
-    <!-- =======================================================================
-         VIEW 2: AUTONOMOUS MULTI-AGENT VIDEO EDITOR STUDIO
-                 (USER DOES NOT MANUALLY EDIT — WATCHES AI AGENTS WORK LIVE!)
-         ======================================================================= -->
-    <div id="videoStudioView" class="hidden w-full flex-1 flex flex-col gap-3 p-3 sm:p-4 min-w-0">
-
-      <div id="vidMinimizedDock" class="hidden w-full bg-[#0E0E11] border border-[#1F1F23] px-3 py-2 flex flex-wrap items-center gap-2">
-        <span class="text-[12px] font-mono text-[#71717A] uppercase tracking-wider">Minimized:</span>
-        <div id="vidMinimizedChips" class="flex flex-wrap items-center gap-1.5"></div>
-        <button type="button" id="restoreAllVidCamsBtn" class="ml-auto btn-white min-h-[30px] px-3">Restore all</button>
-      </div>
-
-      <main id="vidGrid" class="w-full flex-1 grid grid-cols-1 lg:grid-cols-2 gap-3 min-w-0">
-
-        <!-- ===================================================================
-             VIDEO CAM 01: LIVE AUTONOMOUS STAGE & MULTI-AGENT MOVING TIMELINE
-             =================================================================== -->
-        <section id="vcam-1" data-vcam="1" class="vid-cam-panel bg-[#0E0E11] border border-[#1F1F23] flex flex-col min-w-0">
-          <div class="px-4 py-2.5 border-b border-[#1F1F23] flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <span class="tag-white">01</span>
-              <h2 class="font-display text-[20px] text-white">AUTO-NLE &amp; PREVIEW</h2>
-            </div>
-
-            <div class="flex items-center gap-1.5">
-              <button type="button" id="toggleAutopilotBtn" class="btn-white min-h-[28px] px-2.5 font-mono" title="Toggle autonomous AI agent editing">AUTO: ON</button>
-              <button type="button" data-vaspect="9:16" class="vaspect-btn btn-white min-h-[28px] px-2">9:16</button>
-              <button type="button" data-vaspect="16:9" class="vaspect-btn btn-line min-h-[28px] px-2">16:9</button>
-              <button type="button" data-vaction="minimize" data-target="1" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Minimize Auto-NLE" title="Minimize">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              </button>
-              <button type="button" data-vaction="fullscreen" data-target="1" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Full screen Auto-NLE" title="Full screen (Key: 1)">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="flex-1 p-3.5 bg-[#09090B] flex flex-col justify-between gap-2.5">
-            <!-- Live Active Action Telemetry -->
-            <div class="flex items-center justify-between gap-2 text-[12px] font-mono">
-              <span id="vidStageTitle" class="text-white truncate">GUTOM NA KO! — PINOY 3D TOON</span>
-              <span id="vidLiveOperation" class="text-[#22C55E] shrink-0">Agent(caption) syncing words.json</span>
-            </div>
-
-            <!-- Live Viewport + Autonomous Agent Cursors Canvas (Agents move automatically on screen!) -->
-            <div class="w-full bg-[#050507] border border-[#1F1F23] p-2 flex flex-col gap-2">
-              <canvas id="videoStageCanvas" width="520" height="206" class="w-full h-[206px] bg-[#0B0B0E] border border-[#1F1F23]" aria-label="Autonomous multi-agent video preview and live moving timeline"></canvas>
-            </div>
-
-            <!-- Autonomous Status Footer (Read-Only Telemetry + Timecode) -->
-            <div class="flex items-center justify-between gap-2 pt-1 text-[12px] font-mono text-[#A1A1AA] tabular">
-              <span id="vidShotPoseTelemetry">Cast: Kid · Pose: belly · Shot: MCU 38°</span>
-              <span id="vidTimecode" class="text-white">00:02.4 / 00:15.0 · 30 fps</span>
-            </div>
-          </div>
-        </section>
-
-        <!-- ===================================================================
-             VIDEO CAM 02: AUTONOMOUS AGENT STREAM, SCRIPT/SUBS & CODE
-             =================================================================== -->
-        <section id="vcam-2" data-vcam="2" class="vid-cam-panel bg-[#0E0E11] border border-[#1F1F23] flex flex-col min-w-0">
-          <div class="px-4 py-2.5 border-b border-[#1F1F23] flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <span class="tag-white">02</span>
-              <h2 class="font-display text-[20px] text-white">AI EDIT STREAM</h2>
-            </div>
-
-            <div class="flex items-center gap-1.5">
-              <button type="button" data-vcam2tab="stream" class="vcam2-tab btn-white min-h-[28px] px-2.5">Live Stream</button>
-              <button type="button" data-vcam2tab="subs" class="vcam2-tab btn-line min-h-[28px] px-2.5">Auto-Subs &amp; VO</button>
-              <button type="button" data-vcam2tab="scene" class="vcam2-tab btn-line min-h-[28px] px-2.5">Remotion / Code</button>
-              <button type="button" data-vaction="minimize" data-target="2" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Minimize AI Edit Stream" title="Minimize">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              </button>
-              <button type="button" data-vaction="fullscreen" data-target="2" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Full screen AI Edit Stream" title="Full screen (Key: 2)">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="flex-1 p-4 bg-[#09090B] overflow-auto text-[13px] max-h-[320px]">
-            <!-- TAB 1: REAL-TIME AUTONOMOUS AGENT ACTION FEED -->
-            <div id="vcam2-stream" class="vcam2-pane font-mono text-[12px]"></div>
-
-            <!-- TAB 2: AUTO-GENERATED WORD-SYNCED CAPTIONS & VOICE-OVER -->
-            <div id="vcam2-subs" class="vcam2-pane hidden space-y-2">
-              <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#1F1F23] text-[12px] font-mono">
-                <span id="vidVoiceLabel" class="text-[#A1A1AA]">ElevenLabs Taglish VO -&gt; words.json</span>
-                <span class="text-[#22C55E]">Anton 78px @ y=70%</span>
-              </div>
-              <div id="vidBeatsList"></div>
-            </div>
-
-            <!-- TAB 3: GENERATED REMOTION / THREE.JS / CLI CODE -->
-            <div id="vcam2-scene" class="vcam2-pane hidden">
-              <pre id="vidSceneCode" class="p-3.5 bg-[#0E0E11] border border-[#1F1F23] font-mono text-[12px] text-[#E4E4E7] overflow-x-auto leading-relaxed"></pre>
-            </div>
-          </div>
-        </section>
-
-        <!-- ===================================================================
-             VIDEO CAM 03: AUTONOMOUS PRODUCTION CHECKLIST (CAST, SUBS, SFX, MP4)
-             =================================================================== -->
-        <section id="vcam-3" data-vcam="3" class="vid-cam-panel bg-[#0E0E11] border border-[#1F1F23] flex flex-col min-w-0">
-          <div class="px-4 py-2.5 border-b border-[#1F1F23] flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <span class="tag-white">03</span>
-              <h2 class="font-display text-[20px] text-white">AUTO-EDIT PIPELINE</h2>
-              <span id="vidPipelineProgress" class="text-[12px] font-mono text-[#A1A1AA] tabular ml-1">10 / 10</span>
-            </div>
-
-            <div class="flex items-center gap-1.5">
-              <button type="button" data-vaction="minimize" data-target="3" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Minimize Auto-Edit Pipeline" title="Minimize">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              </button>
-              <button type="button" data-vaction="fullscreen" data-target="3" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Full screen Auto-Edit Pipeline" title="Full screen (Key: 3)">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <div id="vidPipelineContainer" class="flex-1 px-4 py-2 bg-[#09090B] overflow-auto max-h-[340px]"></div>
-        </section>
-
-        <!-- ===================================================================
-             VIDEO CAM 04: 10 AI VIDEO EDITORS & SELF-HEALING QC CRITIC
-             =================================================================== -->
-        <section id="vcam-4" data-vcam="4" class="vid-cam-panel bg-[#0E0E11] border border-[#1F1F23] flex flex-col min-w-0">
-          <div class="px-4 py-2.5 border-b border-[#1F1F23] flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <span class="tag-white">04</span>
-              <h2 class="font-display text-[20px] text-white">AI EDITORS &amp; QC</h2>
-            </div>
-
-            <div class="flex items-center gap-1.5">
-              <button type="button" id="injectVidGlitchBtn" class="btn-line min-h-[28px] px-2.5 text-[#F59E0B]" title="Simulate a bad frame/audio glitch and watch AI Critic reject &amp; auto-fix">Test glitch</button>
-              <button type="button" id="runVidAuditBtn" class="btn-white min-h-[28px] px-2.5">Verify MP4</button>
-              <button type="button" data-vaction="minimize" data-target="4" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Minimize AI Editors" title="Minimize">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              </button>
-              <button type="button" data-vaction="fullscreen" data-target="4" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Full screen AI Editors" title="Full screen (Key: 4)">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <!-- Clean 1-Line Video QC Gate Strip -->
-          <div class="px-4 py-2.5 border-b border-[#1F1F23] bg-[#09090B] flex items-center justify-between gap-2 text-[13px]">
-            <div class="flex items-center gap-2">
-              <span id="vidQcDot" class="w-2 h-2 rounded-full bg-[#22C55E]"></span>
-              <span id="vidQcText" class="font-medium text-white">AI Editors Active — 0 glitches (No CapCut needed)</span>
-            </div>
-            <span id="vidQcMetrics" class="font-mono text-[12px] text-[#71717A] tabular">1080x1920 · H.264</span>
-          </div>
-
-          <div id="vidRejectionBox" class="hidden px-4 py-3 bg-[#160B0D] border-b border-[#EF4444] space-y-2 text-[12px]">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-semibold text-[#EF4444]">AI QC Critic dispatched Agent(caption) &amp; Agent(sfx)</span>
-              <button type="button" id="fixVidGlitchBtn" class="btn-white min-h-[28px] px-3">Auto-fix now</button>
-            </div>
-            <ul id="vidViolationList" class="space-y-1 font-mono text-[#FAFAFA]"></ul>
-          </div>
-
-          <div id="vidRosterContainer" class="flex-1 px-4 py-2 bg-[#09090B] overflow-auto max-h-[300px]"></div>
-        </section>
-
-      </main>
-    </div>
-
-    <!-- =======================================================================
-         VIEW 3: APPLICATION STUDIO (DEDICATED 4-CAM SOFTWARE WORKSHOP)
-         ======================================================================= -->
-    <div id="cctvView" class="hidden w-full flex-1 flex flex-col gap-3 p-3 sm:p-4 min-w-0">
-
-      <div id="minimizedDock" class="hidden w-full bg-[#0E0E11] border border-[#1F1F23] px-3 py-2 flex flex-wrap items-center gap-2">
-        <span class="text-[12px] font-mono text-[#71717A] uppercase tracking-wider">Minimized:</span>
-        <div id="minimizedChips" class="flex flex-wrap items-center gap-1.5"></div>
-        <button type="button" id="restoreAllCamsBtn" class="ml-auto btn-white min-h-[30px] px-3">Restore all</button>
-      </div>
-
-      <nav id="appGateBar" aria-label="4-Camera Quality Gates" class="w-full grid grid-cols-2 lg:grid-cols-4 gap-2">
-        <button type="button" onclick="document.getElementById('cam-1').scrollIntoView({behavior:'smooth',block:'nearest'})" class="flex items-center justify-between px-3 py-2 bg-[#0E0E11] border border-[#242429] hover:border-white text-left">
-          <span class="font-mono text-[10px] tracking-[0.12em] uppercase text-[#A1A1AA]">01 · PREVIEW</span>
-        </button>
-        <button type="button" onclick="document.getElementById('cam-2').scrollIntoView({behavior:'smooth',block:'nearest'})" class="flex items-center justify-between px-3 py-2 bg-[#0E0E11] border border-[#242429] hover:border-white text-left">
-          <span class="font-mono text-[10px] tracking-[0.12em] uppercase text-[#A1A1AA]">02 · CODE &amp; LOGS</span>
-        </button>
-        <button type="button" onclick="document.getElementById('cam-3').scrollIntoView({behavior:'smooth',block:'nearest'})" class="flex items-center justify-between px-3 py-2 bg-[#0E0E11] border border-[#242429] hover:border-white text-left">
-          <span class="font-mono text-[10px] tracking-[0.12em] uppercase text-[#A1A1AA]">03 · TECH STACK</span>
-        </button>
-        <button type="button" onclick="document.getElementById('cam-4').scrollIntoView({behavior:'smooth',block:'nearest'})" class="flex items-center justify-between px-3 py-2 bg-[#0E0E11] border border-[#242429] hover:border-white text-left">
-          <span class="font-mono text-[10px] tracking-[0.12em] uppercase text-[#A1A1AA]">04 · QA GATE</span>
-        </button>
-      </nav>
-
-      <main id="cctvGrid" class="w-full flex-1 grid grid-cols-1 lg:grid-cols-2 gap-3 min-w-0">
-
-        <!-- APP CAM 01: PREVIEW -->
-        <section id="cam-1" data-cam="1" class="cam-panel bg-[#0E0E11] border border-[#1F1F23] flex flex-col min-w-0">
-          <div class="px-4 py-2.5 border-b border-[#1F1F23] flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <span class="tag-white">01</span>
-              <h2 class="font-display text-[20px] text-white">PREVIEW</h2>
-            </div>
-
-            <div class="flex items-center gap-1.5">
-              <button type="button" data-vp="100%" class="vp-btn btn-white min-h-[28px] px-2.5">Desktop</button>
-              <button type="button" data-vp="375px" class="vp-btn btn-line min-h-[28px] px-2.5">Mobile</button>
-              <button type="button" data-action="minimize" data-target="1" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Minimize Preview" title="Minimize">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              </button>
-              <button type="button" data-action="fullscreen" data-target="1" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Full screen Preview" title="Full screen (Key: 1)">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="flex-1 p-4 bg-[#09090B] overflow-auto flex justify-center items-start">
-            <div id="stageFrame" class="w-full max-w-full bg-[#0E0E11] border border-[#242429] p-5 space-y-5">
-
-              <div data-audit="rail" class="hidden w-full flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#1F1F23]">
-                <div class="flex items-center gap-2">
-                  <span class="tag-white">NEW</span>
-                  <span id="previewKicker" class="text-[12px] font-mono tracking-[0.14em] uppercase text-[#A1A1AA]">ZERO-TRUST · 60FPS</span>
-                </div>
-                <div class="flex items-center gap-1">
-                  <button type="button" data-screen="overview" class="screen-btn btn-white min-h-[28px] px-2.5">Overview</button>
-                  <button type="button" data-screen="records" class="screen-btn btn-line min-h-[28px] px-2.5">Records</button>
-                  <button type="button" data-screen="auth" class="screen-btn btn-line min-h-[28px] px-2.5">Sign in</button>
-                </div>
-              </div>
-
-              <!-- Hidden stubs: the existing studio script still reads these IDs; removing them crashed every camera -->
-              <div class="hidden" aria-hidden="true">
-                <canvas id="spatialCanvas" width="220" height="112"></canvas>
-                <span id="previewAppTitle"></span><span id="previewAppSubtitle"></span>
-                <span id="m1Label"></span><span id="m1Val"></span>
-                <div id="defectTargetCard" class="bg-[#09090B]"><span id="defectTargetLabel" class="text-[#A1A1AA]"></span></div>
-                <span id="m2Val"></span><span id="m3Label"></span><span id="m3Val"></span>
-              </div>
-
-              <div id="screen-overview" class="space-y-3">
-                <div class="flex items-center gap-2">
-                  <input
-                    id="previewSearchInput"
-                    data-audit="input"
-                    type="text"
-                    value=""
-                    placeholder="https://... or ./file.html"
-                    class="w-full min-h-[38px] px-3 bg-[#09090B] border border-[#27272A] rounded-[2px] text-[12px] font-mono text-white placeholder:text-[#71717A]"
-                  />
-                  <button type="button" id="previewPrimaryAction" data-audit="button" onclick="const u=document.getElementById('previewSearchInput').value.trim(); if(u){document.getElementById('realLiveIframe').removeAttribute('srcdoc'); document.getElementById('realLiveIframe').src=u;}" class="btn-white min-h-[38px] px-4 shrink-0 inline-flex items-center gap-1.5">
-                    <span>LOAD</span>
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-                  </button>
-                </div>
-                <iframe id="realLiveIframe" class="w-full h-[420px] border border-[#242429] bg-[#09090B]" title="Live Project Preview"
-                  srcdoc="<body style='margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#09090B;color:#71717A;font:12px ui-monospace,monospace;letter-spacing:.14em'>WALANG ACTIVE PROJECT</body>"></iframe>
-                <script>
-                  fetch('latest-project.json?t=' + Date.now(), { cache: 'no-store' })
-                    .then(r => r.ok ? r.json() : null)
-                    .then(p => {
-                      if (!p || !p.entry || p.entry === 'live-editor.html') return;
-                      const f = document.getElementById('realLiveIframe');
-                      f.removeAttribute('srcdoc');
-                      f.src = p.entry;
-                      document.getElementById('previewSearchInput').value = p.entry;
-                    })
-                    .catch(() => {});
-                </script>
-              </div>
-
-              <div id="screen-records" class="hidden border-t border-[#1F1F23] text-[13px]">
-                <div class="hairline-row"><span class="font-mono text-[#71717A]">NODE-01</span><span class="text-white">Manila Primary Cluster</span><span class="text-[#22C55E] font-mono">99.99%</span></div>
-                <div class="hairline-row"><span class="font-mono text-[#71717A]">NODE-02</span><span class="text-white">Tokyo Edge Gateway</span><span class="text-[#22C55E] font-mono">12.1 ms</span></div>
-                <div class="hairline-row"><span class="font-mono text-[#71717A]">NODE-03</span><span class="text-white">Encrypted Daily Snapshot</span><span class="text-white font-mono">Verified</span></div>
-              </div>
-
-              <div id="screen-auth" class="hidden space-y-3 pt-1">
-                <p class="text-[13px] text-[#A1A1AA]">Hardware Passkey (FIDO2) and HttpOnly session protection enabled.</p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <button type="button" class="btn-white min-h-[44px] px-4">SIGN IN WITH PASSKEY</button>
-                  <button type="button" class="btn-line min-h-[44px] px-4">VERIFY SESSION</button>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </section>
-
-        <!-- APP CAM 02: CODE & LOGS -->
-        <section id="cam-2" data-cam="2" class="cam-panel bg-[#0E0E11] border border-[#1F1F23] flex flex-col min-w-0">
-          <div class="px-4 py-2.5 border-b border-[#1F1F23] flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <span class="tag-white">02</span>
-              <h2 class="font-display text-[20px] text-white">CODE &amp; LOGS</h2>
-            </div>
-
-            <div class="flex items-center gap-1.5">
-              <button type="button" data-cam2tab="logs" class="cam2-tab btn-white min-h-[28px] px-2.5">Logs</button>
-              <button type="button" data-cam2tab="files" class="cam2-tab btn-line min-h-[28px] px-2.5">Files</button>
-              <button type="button" data-cam2tab="security" class="cam2-tab btn-line min-h-[28px] px-2.5">Security</button>
-              <button type="button" data-action="minimize" data-target="2" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Minimize Code" title="Minimize">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              </button>
-              <button type="button" data-action="fullscreen" data-target="2" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Full screen Code" title="Full screen (Key: 2)">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="flex-1 p-4 bg-[#09090B] overflow-auto text-[13px]">
-            <div id="cam2-logs" class="cam2-pane font-mono text-[12px]"></div>
-
-            <div id="cam2-files" class="cam2-pane hidden space-y-3">
-              <div id="fileTabsBar" class="flex items-center gap-1.5 flex-wrap"></div>
-              <pre id="fileCodeViewer" class="p-3.5 bg-[#0E0E11] border border-[#1F1F23] font-mono text-[12px] text-[#E4E4E7] overflow-x-auto leading-relaxed"></pre>
-            </div>
-
-            <div id="cam2-security" class="cam2-pane hidden">
-              <div class="hairline-row"><span class="text-[#A1A1AA]">CSP, HSTS &amp; X-Frame-Options</span><span class="text-[#22C55E] font-mono text-[12px]">Active</span></div>
-              <div class="hairline-row"><span class="text-[#A1A1AA]">Server RBAC &amp; HttpOnly cookies</span><span class="text-[#22C55E] font-mono text-[12px]">Active</span></div>
-              <div class="hairline-row"><span class="text-[#A1A1AA]">Parameterized SQL + Zod validation</span><span class="text-[#22C55E] font-mono text-[12px]">Active</span></div>
-              <div class="hairline-row"><span class="text-[#A1A1AA]">Production source maps disabled</span><span class="text-[#22C55E] font-mono text-[12px]">Locked</span></div>
-              <div class="hairline-row">
-                <span class="text-white">Block right-click inspect deterrent</span>
-                <label class="inline-flex items-center gap-2 cursor-pointer font-mono text-[12px]">
-                  <input type="checkbox" id="antiInspectToggle" class="accent-white w-4 h-4" />
-                  <span id="antiInspectStatus" class="text-[#A1A1AA]">Off</span>
-                </label>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- APP CAM 03: 12-LAYER TECH STACK -->
-        <section id="cam-3" data-cam="3" class="cam-panel bg-[#0E0E11] border border-[#1F1F23] flex flex-col min-w-0">
-          <div class="px-4 py-2.5 border-b border-[#1F1F23] flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <span class="tag-white">03</span>
-              <h2 class="font-display text-[20px] text-white">TECH STACK</h2>
-              <span id="checklistProgress" class="text-[12px] font-mono text-[#A1A1AA] tabular ml-1">12 / 12</span>
-            </div>
-
-            <div class="flex items-center gap-1.5">
-              <label for="stackGroupFilter" class="sr-only">Filter stack layers</label>
-              <select id="stackGroupFilter" class="min-h-[28px] px-2 bg-[#09090B] border border-[#27272A] rounded-[2px] text-[12px] text-white">
-                <option value="ALL">All 12 layers</option>
-                <option value="UI">UI, Frontend &amp; 3D</option>
-                <option value="MOBILE">Mobile &amp; Realtime</option>
-                <option value="BACKEND">API, Backend &amp; DB</option>
-                <option value="OPS">Security, AI, QA &amp; Deploy</option>
-              </select>
-              <button type="button" data-action="minimize" data-target="3" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Minimize Stack" title="Minimize">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              </button>
-              <button type="button" data-action="fullscreen" data-target="3" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Full screen Stack" title="Full screen (Key: 3)">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <div id="checklistContainer" class="flex-1 px-4 py-2 bg-[#09090B] overflow-auto max-h-[340px]"></div>
-        </section>
-
-        <!-- APP CAM 04: TEAM & CUSTOMER POV CRITIC -->
-        <section id="cam-4" data-cam="4" class="cam-panel bg-[#0E0E11] border border-[#1F1F23] flex flex-col min-w-0">
-          <div class="px-4 py-2.5 border-b border-[#1F1F23] flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <span class="tag-white">04</span>
-              <h2 class="font-display text-[20px] text-white">TEAM &amp; CRITIC</h2>
-            </div>
-
-            <div class="flex items-center gap-1.5">
-              <button type="button" id="injectDefectBtn" class="btn-line min-h-[28px] px-2.5 text-[#F59E0B]" title="Simulate an uneven card &amp; bad contrast bug">Test bug</button>
-              <button type="button" id="runDomAuditBtn" class="btn-white min-h-[28px] px-2.5">Audit</button>
-              <button type="button" data-action="minimize" data-target="4" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Minimize Team" title="Minimize">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              </button>
-              <button type="button" data-action="fullscreen" data-target="4" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Full screen Team" title="Full screen (Key: 4)">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="px-4 py-2.5 border-b border-[#1F1F23] bg-[#09090B] flex items-center justify-between gap-2 text-[13px]">
-            <div class="flex items-center gap-2">
-              <span id="criticGateDot" class="w-2 h-2 rounded-full bg-[#22C55E]"></span>
-              <span id="criticGateText" class="font-medium text-white">Signed off — 0 issues</span>
-            </div>
-            <span id="criticMetricsText" class="font-mono text-[12px] text-[#71717A] tabular">0px delta · 8.4:1 AA</span>
-          </div>
-
-          <div id="criticRejectionBox" class="hidden px-4 py-3 bg-[#160B0D] border-b border-[#EF4444] space-y-2 text-[12px]">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-semibold text-[#EF4444]">Returned to UI &amp; UX Architect</span>
-              <button type="button" id="autoFixDefectBtn" class="btn-white min-h-[28px] px-3">Fix now</button>
-            </div>
-            <ul id="criticViolationList" class="space-y-1 font-mono text-[#FAFAFA]"></ul>
-          </div>
-
-          <div id="rosterContainer" class="flex-1 px-4 py-2 bg-[#09090B] overflow-auto max-h-[300px]"></div>
-        </section>
-
-      </main>
-    </div>
-
-    <!-- =======================================================================
-         CLEAN BOTTOM COMMAND BAR (ONE PROMPT -> AI AGENTS DO EVERYTHING)
-         ======================================================================= -->
-    <footer class="w-full bg-[#09090B] border-t border-[#1F1F23] px-3 sm:px-4 py-2.5 flex items-center gap-2">
-      <label for="andromedaPromptInput" class="sr-only">Command the AI agents</label>
-      <input
-        id="andromedaPromptInput"
-        type="text"
-        placeholder="Give one topic or command — AI agents do all the editing &amp; coding..."
-        class="flex-1 min-w-0 min-h-[42px] px-3.5 bg-[#0E0E11] border border-[#27272A] rounded-[2px] text-[13px] text-white placeholder:text-[#71717A]"
-      />
-      <button type="button" id="runPromptBtn" class="btn-white min-h-[42px] px-5 shrink-0 inline-flex items-center gap-2">
-        <span id="runPromptLabel">DISPATCH AI</span>
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-      </button>
-      <button type="button" id="copyAntigravityBtn" class="btn-line min-h-[42px] px-3.5 shrink-0" title="Copy formatted command for Antigravity chat">
-        Copy
-      </button>
-    </footer>
-
-    <!-- =======================================================================
-         MOBILE THUMB-ZONE BOTTOM NAVIGATION (>=46PX HIT TARGETS)
-         ======================================================================= -->
-    <nav id="mobilePocketNav" aria-label="Mobile screen switcher" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#09090B] border-t border-[#27272A] safe-bottom px-1.5 pt-1.5 grid grid-cols-6 gap-1">
-      <button type="button" data-mnav="lobby" class="mnav-btn btn-white min-h-[46px] text-[11px]">LOBBY</button>
-      <button type="button" data-mnav="1" class="mnav-btn btn-line min-h-[46px] text-[11px]">CAM 1</button>
-      <button type="button" data-mnav="2" class="mnav-btn btn-line min-h-[46px] text-[11px]">CAM 2</button>
-      <button type="button" data-mnav="3" class="mnav-btn btn-line min-h-[46px] text-[11px]">CAM 3</button>
-      <button type="button" data-mnav="4" class="mnav-btn btn-line min-h-[46px] text-[11px]">CAM 4</button>
-      <button type="button" data-mnav="all" class="mnav-btn btn-line min-h-[46px] text-[11px]">ALL 4</button>
-    </nav>
-
+<body>
+<header>
+  <h1 class="brand">ANDROMEDA</h1>
+  <div class="ctl" role="group" aria-label="Filter">
+    <button type="button" data-f="all" aria-pressed="true">All</button>
+    <button type="button" data-f="app" aria-pressed="false">Apps</button>
+    <button type="button" data-f="video" aria-pressed="false">Videos</button>
   </div>
+  <div class="picker-wrap">
+    <select id="picker" aria-label="Project"></select>
+  </div>
+  <span class="badge" id="type">—</span>
+  <button type="button" id="refreshBtn" aria-label="Refresh">
+    <svg class="refresh-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+      <path d="M13.5 8A5.5 5.5 0 1 1 12 4.2"/>
+      <path d="M12.5 1.8v2.7H9.8"/>
+    </svg>
+    <span>Refresh</span>
+  </button>
+  <time class="meta" id="updated"></time>
+</header>
 
-  <!-- MODAL: DAILY & ALL-TIME TOKENS + PER-MODEL QUOTAS -->
-  <dialog id="quotaDialog" class="w-full max-w-xl bg-[#0E0E11] text-white border border-[#27272A] p-5">
-    <div class="flex items-center justify-between pb-3 border-b border-[#1F1F23]">
-      <h3 class="font-display text-[24px]">TOKENS &amp; MODEL QUOTAS</h3>
-      <button type="button" id="closeQuotaDialogBtn" class="btn-line min-h-[32px] px-3">Close</button>
-    </div>
+<nav class="gate" aria-label="Workflow gates">
+  <a href="#cam1"><span class="dot" id="g1"></span><span class="gate-label">01 PREVIEW</span><span class="gate-stat" id="gs1">—</span></a>
+  <a href="#cam2"><span class="dot" id="g2"></span><span class="gate-label">02 CODE &amp; LOGS</span><span class="gate-stat" id="gs2">—</span></a>
+  <a href="#cam3"><span class="dot" id="g3"></span><span class="gate-label">03 TECH STACK</span><span class="gate-stat" id="gs3">—</span></a>
+  <a href="#cam4"><span class="dot" id="g4"></span><span class="gate-label">04 QA GATE</span><span class="gate-stat" id="gs4">—</span></a>
+</nav>
 
-    <div class="py-4 space-y-5 text-[13px] max-h-[78vh] overflow-y-auto">
-      <div class="grid grid-cols-3 gap-3 pb-4 border-b border-[#1F1F23]">
-        <div>
-          <div class="text-[11px] font-mono uppercase tracking-wider text-[#71717A]">Today</div>
-          <div id="tokTodayStat" class="text-[20px] font-semibold font-mono tabular text-white mt-0.5">48,400</div>
-        </div>
-        <div>
-          <div class="text-[11px] font-mono uppercase tracking-wider text-[#71717A]">All-Time Total</div>
-          <div id="tokTotalStat" class="text-[20px] font-semibold font-mono tabular text-white mt-0.5">48,400</div>
-        </div>
-        <div>
-          <div class="text-[11px] font-mono uppercase tracking-wider text-[#71717A]">Saved (RTK)</div>
-          <div id="tokSavedStat" class="text-[20px] font-semibold font-mono tabular text-[#22C55E] mt-0.5">341,200</div>
-        </div>
-      </div>
-
-      <div class="space-y-2.5 pb-4 border-b border-[#1F1F23]">
-        <div class="flex items-center justify-between">
-          <span class="text-[12px] font-mono uppercase tracking-wider text-[#71717A]">Daily Token History</span>
-          <span class="text-[11px] font-mono text-[#71717A]">Auto-logged per day</span>
-        </div>
-        <div id="dailyTokenRows" class="space-y-1.5 font-mono text-[12px] tabular"></div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
-          <label class="space-y-1">
-            <span class="block text-[11px] font-mono text-[#71717A]">Day-1 prior Antigravity baseline</span>
-            <input id="baselineTokensInput" type="number" min="0" step="1000" value="0" placeholder="Prior tokens before today" class="w-full min-h-[36px] px-3 bg-[#09090B] border border-[#27272A] text-[12px] font-mono tabular text-white" />
-          </label>
-          <div class="space-y-1">
-            <span class="block text-[11px] font-mono text-[#71717A]">Log external chat session tokens</span>
-            <div class="flex items-center gap-1.5">
-              <input id="manualAddTokensInput" type="number" min="100" step="500" placeholder="e.g. 15000" class="w-full min-h-[36px] px-3 bg-[#09090B] border border-[#27272A] text-[12px] font-mono tabular text-white" />
-              <button type="button" id="addManualTokensBtn" class="btn-white min-h-[36px] px-3 shrink-0">Add</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="space-y-2.5">
-        <div class="text-[12px] font-mono uppercase tracking-wider text-[#71717A]">Model Quota Limits (%)</div>
-        <div id="modalQuotaControls" class="space-y-3"></div>
-      </div>
-
-      <div class="pt-3 border-t border-[#1F1F23] space-y-2">
-        <div class="text-[12px] font-mono uppercase tracking-wider text-[#71717A]">Live OmniRoute / OpenAI Endpoint (Optional)</div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input id="omniEndpointInput" type="url" value="http://localhost:20128/v1" placeholder="https://.../v1" class="min-h-[36px] px-3 bg-[#09090B] border border-[#27272A] text-[12px] font-mono text-white" />
-          <input id="omniModelInput" type="text" value="gemini-3.1-pro" placeholder="Model ID" class="min-h-[36px] px-3 bg-[#09090B] border border-[#27272A] text-[12px] font-mono text-white" />
-        </div>
+<main>
+  <section id="cam1" aria-labelledby="cam1Title">
+    <div class="cam-head">
+      <h2 id="cam1Title">CAM 01 · PREVIEW</h2>
+      <div class="cam-tools">
+        <span class="ctl" id="viewCtl">
+          <button type="button" data-v="desktop" aria-pressed="true">Desktop</button>
+          <button type="button" data-v="mobile" aria-pressed="false">Mobile</button>
+        </span>
+        <a id="openEntry" class="cam-link" target="_blank" rel="noopener noreferrer" hidden>Open ↗</a>
       </div>
     </div>
-  </dialog>
+    <div class="body" id="b1"></div>
+  </section>
 
-  <!-- MODAL: MOBILE PWA & OFFLINE DOWNLOAD -->
-  <dialog id="pwaDialog" class="w-full max-w-md bg-[#0E0E11] text-white border border-[#27272A] p-5">
-    <div class="flex items-center justify-between pb-3 border-b border-[#1F1F23]">
-      <h3 class="font-display text-[24px]">MOBILE &amp; PWA</h3>
-      <button type="button" id="closePwaDialogBtn" class="btn-line min-h-[32px] px-3">Close</button>
+  <section id="cam2" aria-labelledby="cam2Title">
+    <div class="cam-head">
+      <h2 id="cam2Title">CAM 02 · CODE &amp; LOGS</h2>
+      <span class="cam-meta" id="m2">—</span>
     </div>
-    <div class="py-4 space-y-4 text-[13px]">
-      <p id="installStatus" role="status" tabindex="-1" class="text-[#22C55E] font-mono hidden"></p>
-      <p class="text-[#A1A1AA] leading-relaxed">Download the standalone offline app file or install Andromeda to your phone Home Screen.</p>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <button type="button" id="downloadOfflineAppBtn" class="btn-white min-h-[44px] px-4">Download HTML App</button>
-        <button type="button" id="modalTogglePhoneBtn" class="btn-line min-h-[44px] px-4">Preview Phone UI</button>
-      </div>
-      <div class="border-t border-[#1F1F23] pt-2 text-[12px]">
-        <div class="hairline-row"><span class="text-[#71717A]">Android Chrome</span><span class="text-white">Menu -&gt; Install app</span></div>
-        <div class="hairline-row"><span class="text-[#71717A]">iPhone Safari</span><span class="text-white">Share -&gt; Add to Home Screen</span></div>
-      </div>
+    <div class="body" id="b2"></div>
+  </section>
+
+  <section id="cam3" aria-labelledby="cam3Title">
+    <div class="cam-head">
+      <h2 id="cam3Title">CAM 03 · TECH STACK</h2>
+      <span class="cam-meta" id="m3">—</span>
     </div>
-  </dialog>
+    <div class="body" id="b3"></div>
+  </section>
 
-  <script>
-    (() => {
-      const todayKey = () => new Date().toISOString().slice(0, 10);
-      const state = {
-        viewMode: 'lobby',
-        lastSuite: 'video',
-        phoneSimMode: false,
-        mobileFocusCam: 1,
+  <section id="cam4" aria-labelledby="cam4Title">
+    <div class="cam-head">
+      <h2 id="cam4Title">CAM 04 · QA GATE</h2>
+      <span class="cam-meta" id="m4">—</span>
+    </div>
+    <div class="body" id="b4"></div>
+  </section>
+</main>
 
-        // Autonomous Multi-Agent Video Studio State (Hands-Free Choreography!)
-        activeVideoMode: 'pinoy3dtoon',
-        vidAspect: '9:16',
-        vidAutopilot: true,
-        vidTime: 2.4,
-        vidDuration: 15.0,
-        vidFullscreenCam: null,
-        vidMinimizedCams: new Set(),
-        vidGlitchInjected: false,
-        vidStepIdx: -1,
+<script>
+(() => {
+  try { localStorage.removeItem('andromeda_v3'); } catch {}
 
-        // Live Autonomous Agent Stream Log
-        vidStream: [
-          { ts: '00:00.0', agent: 'Agent(director)', msg: 'Locked 9:16 Taglish hook & 3-act shot table' },
-          { ts: '00:00.8', agent: 'Agent(cast)', msg: 'Spawned Bean-Toon Kid + Lola + Noche table props' },
-          { ts: '00:01.6', agent: 'Agent(voice)', msg: 'Aligned ElevenLabs VO -> public/words.json' },
-          { ts: '00:02.4', agent: 'Agent(caption)', msg: 'Placed Anton 78px white/12px-stroke @ y=70%' }
-        ],
+  const EMBED = window.self !== window.top || new URLSearchParams(location.search).has('embed');
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = String(text);
+    return node;
+  };
+  const empty = msg => el('div', 'empty', msg);
+  const arr = v => (Array.isArray(v) ? v : []);
+  const normStatus = (v, allowed, fallback) => (allowed.includes(v) ? v : fallback);
 
-        // 4 Live Moving AI Agents drawn inside CAM 01 (Stage + Multi-Track Timeline)
-        liveCursors: [
-          { id: 'vcam', label: 'Agent(camera)', color: '#FFFFFF', x: 0.22, y: 0.28, tx: 0.30, ty: 0.25 },
-          { id: 'vcast', label: 'Agent(cast)', color: '#22C55E', x: 0.36, y: 0.52, tx: 0.38, ty: 0.48 },
-          { id: 'vsub', label: 'Agent(caption)', color: '#FACC15', x: 0.62, y: 0.24, tx: 0.72, ty: 0.24 },
-          { id: 'vsfx', label: 'Agent(sfx)', color: '#38BDF8', x: 0.75, y: 0.78, tx: 0.84, ty: 0.78 }
-        ],
+  const getJSON = async url => {
+    const sep = url.includes('?') ? '&' : '?';
+    const res = await fetch(url + sep + 't=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status + ' ' + url);
+    return res.json();
+  };
 
-        // Application Studio dedicated state
-        activeProject: 'website',
-        activeScreen: 'overview',
-        activeFile: 'DESIGN.md',
-        fullscreenCam: null,
-        minimizedCams: new Set(),
-        stackGroup: 'ALL',
-        expandedTask: null,
-        defectInjected: false,
-        antiInspect: false,
+  function safeUrl(entry, base) {
+    try {
+      const rootDir = location.origin + location.pathname.replace(/[^/]*$/, '');
+      const resolved = new URL(String(entry), rootDir + base);
+      if (resolved.protocol !== 'http:' && resolved.protocol !== 'https:') return null;
+      return resolved.href;
+    } catch {
+      return null;
+    }
+  }
 
-        tokenLedger: {
-          priorBaseline: 0,
-          savedTotal: 341200,
-          daily: { [todayKey()]: 48400 }
-        },
-        models: [
-          { id: 'gemini', name: 'Gemini 3.1 Pro', daily: 34, weekly: 49 },
-          { id: 'claude', name: 'Claude Opus', daily: 62, weekly: 71 },
-          { id: 'deepseek', name: 'DeepSeek V3 (Free)', daily: 16, weekly: 23 },
-          { id: 'antigravity', name: 'Antigravity Workspace', daily: 41, weekly: 54 }
-        ],
+  function isSelfUrl(href) {
+    try {
+      const a = new URL(href);
+      const b = new URL(location.href);
+      const normPath = p => p.replace(/index\.html$/i, '').replace(/\/+$/, '/');
+      return a.origin === b.origin && normPath(a.pathname) === normPath(b.pathname);
+    } catch {
+      return false;
+    }
+  }
 
-        // 5 AUTONOMOUS VIDEO ENGINES (WITH AUTOMATIC CHOREOGRAPHED ACTS)
-        videoModes: {
-          pinoy3dtoon: {
-            title: 'GUTOM NA KO! — PINOY 3D TOON',
-            skill: 'pinoy-3d-comedy-short',
-            fps: 30,
-            voice: 'ElevenLabs Taglish VO -> words.json (No Music / SFX Only)',
-            engineSpec: 'Remotion + Three.js · Bean Toon + Ink/DOF',
-            acts: [
-              { a: 0, b: 3.8, shot: 'hook 38°', char: 'kid', pose: 'belly', prop: 'table', cap: 'gutom na ko!', punch: '', activeId: 'vcast', op: 'Agent(cast) animating belly-growl pose + lumpia prop' },
-              { a: 3.8, b: 7.5, shot: 'reach MCU 36°', char: 'kid', pose: 'reach', prop: 'table', cap: 'isang lumpia lang', punch: '', activeId: 'vcam', op: 'Agent(camera) gliding Hermite spline + LensBlur DOF' },
-              { a: 7.5, b: 11.2, shot: 'lola 34°', char: 'lola', pose: 'scold', prop: 'table', cap: 'bawal pa daw!', punch: 'BAWAL!', activeId: 'vsub', op: 'Agent(caption) snapping Anton 78px + BAWAL! pop' },
-              { a: 11.2, b: 15.0, shot: 'cheer wide 44°', char: 'kid', pose: 'cheer', prop: 'table', cap: 'unahan sa lumpia!', punch: '12:00!', activeId: 'vsfx', op: 'Agent(sfx) firing midnight bell + chomp foley (-11 dB)' }
-            ],
-            beats: [
-              { t: '00:00', cap: 'gutom na ko!', line: 'Alas-siyete pa lang pero kumukulo na ang tiyan ko sa amoy ng spaghetti!' },
-              { t: '00:04', cap: 'isang lumpia lang', line: 'Pasimple kong aabutin yung mainit na lumpia sa dulo ng mesa...' },
-              { t: '00:08', cap: 'bawal pa daw!', line: 'Biglang lumitaw si Lola—BAWAL! Mamayang alas-dose pa!' },
-              { t: '00:11', cap: 'unahan sa lumpia!', line: 'Pagpatak ng twelve o-clock, wala nang dasal-dasal, lusob!' }
-            ],
-            code: '// pinoy-3d-comedy-short (Autonomous Remotion + Three.js)\n// Captions: Anton 78px, #FFF, 12px black stroke @ y=1344 (70%)\n<ThreeCanvas width={1080} height={1920} camera={{ fov: 38 }}>\n  <NocheWorld cast={autoCast} pose={autoPose} />\n  <EffectComposer><InkPass /><LensBlur /><GradeEffect /></EffectComposer>\n</ThreeCanvas>\n<Captions src="public/words.json" maxWords={3} />'
-          },
-          story25d: {
-            title: 'HONDA CLICK 125 V4 — 2.5D VECTOR STORY',
-            skill: 'cinematic-25d-story-studio',
-            fps: 24,
-            voice: 'fil-PH-AngeloNeural (+2%) · VO 0dB / SFX -11dB / BGM -20dB',
-            engineSpec: '2.5px Ink · Soft Shading · Forward-Knee IK',
-            acts: [
-              { a: 0, b: 4.0, shot: 'wide 0.94x', char: 'rider', pose: 'reach', prop: 'scooter', cap: 'check engine off', punch: '', activeId: 'vcast', op: 'Agent(cast) mounting Honda Click 125 v4 @ groundY' },
-              { a: 4.0, b: 9.0, shot: 'MCU 1.28x', char: 'rider', pose: 'ride', prop: 'scooter', cap: 'piga kaliwang preno', punch: 'START', activeId: 'vcam', op: 'Agent(camera) cutting instant MCU + forward-knee IK' },
-              { a: 9.0, b: 15.0, shot: 'track 1.12x', char: 'rider', pose: 'ride', prop: 'scooter', cap: 'swabe sa long ride', punch: '', activeId: 'vsfx', op: 'Agent(sfx) ducking BGM to -20 dB under Taglish VO' }
-            ],
-            beats: [
-              { t: '00:00', cap: 'check engine off', line: 'Hintayin muna mamatay ang check-engine light bago mag-start.' },
-              { t: '00:04', cap: 'piga kaliwang preno', line: 'Pisilin nang madiin ang rear brake sabay pindot sa starter.' },
-              { t: '00:09', cap: 'swabe sa long ride', line: 'Tipid sa gasolina at matatag kahit ahon o malayuang biyahe.' }
-            ],
-            code: '{\n  "engine": "cinematic-25d-story-studio",\n  "fps": 24,\n  "resolution": [1080, 1920],\n  "audio_bus": { "vo_db": 0, "sfx_db": -11, "bgm_duck_db": -20 },\n  "auto_agents": ["director", "cast_ik", "spline_cam", "caption_sync", "qc_gate"]\n}'
-          },
-          diorama3d: {
-            title: 'SANA GANITO — 3D CLAY DIORAMA',
-            skill: 'autonomous-viral-3d-studio',
-            fps: 30,
-            voice: 'fil-PH-AngeloNeural · -14 LUFS 4-Bus Mix',
-            engineSpec: 'Three.js Clay Tilt-Shift · Blueprint X-Ray',
-            acts: [
-              { a: 0, b: 5.0, shot: 'tilt-shift 42°', char: 'rider', pose: 'reach', prop: 'drain', cap: 'BAKIT HINDI BAHA?', punch: '', activeId: 'vwld', op: 'Agent(world) slicing 3D clay road cutaway + rain particles' },
-              { a: 5.0, b: 10.0, shot: 'x-ray low 32°', char: 'rider', pose: 'reach', prop: 'drain', cap: 'CATCH BASIN AGAD', punch: 'X-RAY', activeId: 'vcam', op: 'Agent(camera) diving into underground blueprint conduit' },
-              { a: 10.0, b: 15.0, shot: 'hero wide 40°', char: 'rider', pose: 'cheer', prop: 'drain', cap: 'DIRETSO PUMPING', punch: '', activeId: 'vsub', op: 'Agent(caption) rendering bold yellow/white hook title' }
-            ],
-            beats: [
-              { t: '00:00', cap: 'BAKIT HINDI BAHA?', line: 'Bakit hindi bumabaha sa ganitong kalsada kahit malakas ang ulan?' },
-              { t: '00:05', cap: 'CATCH BASIN AGAD', line: 'Sa ilalim ng bangketa, may malaking catch basin na sumasalo agad.' },
-              { t: '00:10', cap: 'DIRETSO PUMPING', line: 'Diretso ang agos papunta sa floodway bago pa umapaw.' }
-            ],
-            code: '{\n  "engine": "autonomous-viral-3d-studio",\n  "category": "stylized_3d_diorama",\n  "renderer": "Three.js r188 + GTAOPass + RoomEnvironment"\n}'
-          },
-          roblox3d: {
-            title: 'IN THIS TOWN — ROBLOX R6 60FPS',
-            skill: 'autonomous-viral-3d-studio',
-            fps: 60,
-            voice: 'Dynamic Story Narrator · 60fps R6 Rig',
-            engineSpec: 'Blocky R6 Rig · Stud Materials · 60fps',
-            acts: [
-              { a: 0, b: 5.0, shot: 'dolly 40°', char: 'r6', pose: 'ride', prop: 'scooter', cap: 'bawal huminto!', punch: 'SIREN!', activeId: 'vcast', op: 'Agent(cast) animating Blocky R6 limbs at 60fps' },
-              { a: 5.0, b: 10.0, shot: 'MCU 34°', char: 'r6', pose: 'scold', prop: 'scooter', cap: 'ubos ang gas!', punch: '', activeId: 'vcam', op: 'Agent(camera) adding handheld urgency shake' },
-              { a: 10.0, b: 15.0, shot: 'wide 44°', char: 'r6', pose: 'cheer', prop: 'scooter', cap: 'ligtas sa checkpoint!', punch: '', activeId: 'vsfx', op: 'Agent(sfx) layering siren doppler + engine rev' }
-            ],
-            beats: [
-              { t: '00:00', cap: 'bawal huminto!', line: 'Sa bayang ito, bawal huminto ang motor kapag tumunog ang sirena.' },
-              { t: '00:05', cap: 'ubos ang gas!', line: 'Naubusan ng gasolina ang bida eksaktong tapat ng checkpoint.' },
-              { t: '00:10', cap: 'ligtas sa checkpoint!', line: 'Nabuksan niya ang reserve tank sa huling dalawang segundo!' }
-            ],
-            code: '{\n  "engine": "autonomous-viral-3d-studio",\n  "category": "roblox_r6_story",\n  "fps": 60,\n  "rig": "Blocky_R6_Studs"\n}'
-          },
-          higgsfield: {
-            title: 'HIGGSFIELD CINEMA — AI B-ROLL',
-            skill: 'higgsfield-studio',
-            fps: 24,
-            voice: 'Cinema Trailer VO · Soul ID Character Lock',
-            engineSpec: 'Kling v3.0 / Veo 3.1 · 35mm Anamorphic',
-            acts: [
-              { a: 0, b: 5.0, shot: 'anamorphic 35mm', char: 'rider', pose: 'ride', prop: 'scooter', cap: 'wet neon asphalt', punch: '', activeId: 'vcam', op: 'Agent(camera) tracking low-angle 35mm anamorphic dolly' },
-              { a: 5.0, b: 10.0, shot: 'ECU 85mm', char: 'rider', pose: 'reach', prop: 'scooter', cap: 'soul id locked', punch: '', activeId: 'vshd', op: 'Agent(grade) locking Soul V2 face consistency + rain bloom' },
-              { a: 10.0, b: 15.0, shot: 'crane 24mm', char: 'rider', pose: 'ride', prop: 'scooter', cap: 'ready to publish', punch: '', activeId: 'vffm', op: 'Agent(master) encoding H.264 CRF 18 master MP4' }
-            ],
-            beats: [
-              { t: '00:00', cap: 'wet neon asphalt', line: 'Low-angle tracking shot of matte-black scooter on wet neon asphalt.' },
-              { t: '00:05', cap: 'soul id locked', line: 'Rider lifts visor under sodium rain light — zero character drift.' },
-              { t: '00:10', cap: 'ready to publish', line: 'Rack focus from speedometer cluster to Manila skyline.' }
-            ],
-            code: 'npx @higgsfield/cli generate \\\n  --model kling-v3-motion \\\n  --soul-id rider_v4_locked \\\n  --lens "35mm Anamorphic f/1.8" \\\n  --aspect 9:16 --duration 15'
-          }
-        },
+  function setGate(n, state, stat) {
+    $('g' + n).className = 'dot' + (state ? ' ' + state : '');
+    $('gs' + n).textContent = stat || '—';
+  }
 
-        vidPipeline: [
-          { id: 1, stage: 'STORY & HOOK', spec: 'AI invents 2s hook & 3-act Taglish script', agentId: 'vdir', status: 'Auto-Done' },
-          { id: 2, stage: 'CAST & POSES', spec: 'Remotion + Three.js · Bean Toon + Ink/DOF', agentId: 'vcast', status: 'Auto-Editing' },
-          { id: 3, stage: 'WORLD & PROPS', spec: 'Procedural 3D dining / scooter / cutaway world', agentId: 'vwld', status: 'Auto-Done' },
-          { id: 4, stage: 'VOICE & ALIGN', spec: 'ElevenLabs / Neural VO -> words.json timings', agentId: 'vvo', status: 'Auto-Done' },
-          { id: 5, stage: 'AUTO CAPTIONS', spec: 'Anton 78px white + 12px black stroke @ y=70%', agentId: 'vsub', status: 'Auto-Editing' },
-          { id: 6, stage: 'CAMERA SPLINE', spec: 'Hermite dolly cuts + LensBlur DOF focus', agentId: 'vcam', status: 'Auto-Editing' },
-          { id: 7, stage: 'SFX & DUCKING', spec: 'make_sfx.py foley + voice-keyed ducking', agentId: 'vsfx', status: 'Auto-Editing' },
-          { id: 8, stage: 'INK & GRADE', spec: 'Thick-thin ink pass + bloom + color grade', agentId: 'vshd', status: 'Auto-Done' },
-          { id: 9, stage: 'FRAME QC GATE', spec: 'AI Critic checks overlap, clipping & LUFS', agentId: 'vqc', status: 'Verified' },
-          { id: 10, stage: 'DIRECT MP4', spec: 'FFmpeg H.264 + AAC (Zero CapCut Required)', agentId: 'vffm', status: 'Ready' }
-        ],
+  function formatTime(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return String(iso);
+    return d.toLocaleString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
 
-        vidRoster: [
-          { id: 'vqc', role: 'Agent(qc) · Frame, Caption & Audio Critic', state: 'Monitoring' },
-          { id: 'vdir', role: 'Agent(director) · Hook & Script Architect', state: 'Signed off' },
-          { id: 'vcast', role: 'Agent(cast) · Character Rig & Pose Animator', state: 'Editing' },
-          { id: 'vcam', role: 'Agent(camera) · Hermite Spline & DOF Cutter', state: 'Signed off' },
-          { id: 'vsub', role: 'Agent(caption) · Word-Synced Anton Subtitler', state: 'Signed off' },
-          { id: 'vvo', role: 'Agent(voice) · Voice-Over & Forced Aligner', state: 'Signed off' },
-          { id: 'vsfx', role: 'Agent(sfx) · Numpy Foley & Ducking Mixer', state: 'Signed off' },
-          { id: 'vwld', role: 'Agent(world) · 3D Toon Set & Prop Builder', state: 'Signed off' },
-          { id: 'vshd', role: 'Agent(grade) · Ink Outline & Bloom Shader', state: 'Signed off' },
-          { id: 'vffm', role: 'Agent(master) · Remotion & FFmpeg Exporter', state: 'Ready' }
-        ],
+  function buildSectionList(title, rows, renderRow) {
+    const frag = document.createDocumentFragment();
+    frag.append(el('div', 'sub', title + ' (' + rows.length + ')'));
+    const ul = el('ul');
+    rows.forEach(r => ul.append(renderRow(r)));
+    frag.append(ul);
+    return frag;
+  }
 
-        // APPLICATION STUDIO CATALOG
-        projects: {
-          website: {
-            title: 'SPATIAL CLOUD',
-            kicker: 'ZERO-TRUST · 60FPS',
-            subtitle: 'Real-time edge nodes, strict role permissions, and instant rollback.',
-            m1: ['Latency', '18.4 ms'], m2: ['Permissions', '100% pass'], m3: ['Bundle', '14.2 kB'],
-            stacks: { 'FRONTEND': 'Next.js 15 · Tailwind', '3D & MOTION': 'Three.js r188 · 60fps', 'MOBILE': 'Responsive PWA', 'BACKEND': 'Node 22 · Ponytail', 'DATABASE': 'PostgreSQL · RLS' }
-          },
-          system: {
-            title: 'ENTERPRISE LEDGER',
-            kicker: 'ACID · BARCODE · RBAC',
-            subtitle: 'Multi-branch stock reconciliation, cashier shifts, and audit trail.',
-            m1: ['Throughput', '1,420 /s'], m2: ['Ledger drift', '0.00'], m3: ['SQL guard', '100% prep'],
-            stacks: { 'FRONTEND': 'React 19 · Data Grid', '3D & MOTION': 'GPU Telemetry', 'MOBILE': 'Tablet POS Kiosk', 'BACKEND': 'Go + Node · Ponytail', 'DATABASE': 'PostgreSQL · ACID' }
-          },
-          mobile: {
-            title: 'PASSKEY WALLET',
-            kicker: 'IOS · ANDROID · FIDO2',
-            subtitle: 'Thumb-zone navigation, hardware biometric auth, and offline sync.',
-            m1: ['Touch size', '>= 44 px'], m2: ['Passkey', 'Verified'], m3: ['Layout shift', '0.00'],
-            stacks: { 'FRONTEND': 'React Native · Expo', '3D & MOTION': 'Reanimated 60fps', 'MOBILE': 'iOS & Android Native', 'BACKEND': 'Edge RPC · Ponytail', 'DATABASE': 'SQLite + Postgres' }
-          }
-        },
-        files: {
-          'DESIGN.md': '# DESIGN.md\nFont: Anton (self-hosted WOFF2) + Inter\nCanvas: #09090B | Panel: #0E0E11 | Line: #1F1F23\nButtons: 2px sharp corners, #FFFFFF primary\nContrast: >= 8.4:1 body, >= 4.6:1 labels',
-          'App.tsx': 'export function AppStage() {\n  return (\n    <main className="grid grid-cols-12 gap-5 p-5 bg-[#0E0E11]">\n      <SpatialCore fps={60} />\n      <MetricsRow equalHeight tabularNums />\n    </main>\n  );\n}',
-          'api.ts': 'import { z } from "zod";\nconst Input = z.object({ tenantId: z.string().uuid() });\n\nexport async function POST(req: Request, user: Session) {\n  requireRole(user, "admin");\n  const data = Input.parse(await req.json());\n  return db.query("SELECT * FROM nodes WHERE tenant_id = $1", [data.tenantId]);\n}',
-          'schema.sql': 'CREATE TABLE nodes (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  tenant_id UUID NOT NULL,\n  status TEXT NOT NULL\n);\nALTER TABLE nodes ENABLE ROW LEVEL SECURITY;',
-          'security.ts': 'export const HEADERS = {\n  "Content-Security-Policy": "default-src \'self\'",\n  "Strict-Transport-Security": "max-age=63072000; includeSubDomains",\n  "X-Content-Type-Options": "nosniff"\n};'
-        },
-        logs: [
-          { ts: '17:08', msg: 'Installed pinoy-3d-comedy-short (Remotion + Three.js + Anton captions)' },
-          { ts: '17:09', msg: 'Activated Hands-Free Multi-Agent Video NLE (10 autonomous AI editors)' },
-          { ts: '17:10', msg: 'OWASP headers, Zod schemas & parameterized SQL active in App Studio' },
-          { ts: '17:11', msg: 'Customer POV DOM check passed (0px delta, 8.4:1 contrast)' }
-        ],
-        checklist: [
-          { id: 1, group: 'UI', layer: 'UI & UX', stack: 'DESIGN.md · 4px Grid', owner: 'UI & UX Architect', status: 'Ready' },
-          { id: 2, group: 'UI', layer: 'FRONTEND', stack: 'Next.js 15 · Tailwind', owner: 'UI & UX Architect', status: 'Ready' },
-          { id: 3, group: 'UI', layer: '3D & MOTION', stack: 'Three.js r188 · 60fps', owner: 'UI & UX Architect', status: 'Ready' },
-          { id: 4, group: 'MOBILE', layer: 'MOBILE', stack: 'iOS, Android & PWA', owner: 'Mobile Lead', status: 'Ready' },
-          { id: 5, group: 'MOBILE', layer: 'REALTIME', stack: 'WebSockets · Offline Sync', owner: 'Software Engineer', status: 'Ready' },
-          { id: 6, group: 'BACKEND', layer: 'API', stack: 'REST/RPC · Zod Schema', owner: 'Backend Engineer', status: 'Ready' },
-          { id: 7, group: 'BACKEND', layer: 'BACKEND', stack: 'Node 22 · Ponytail YAGNI', owner: 'Backend Engineer', status: 'Ready' },
-          { id: 8, group: 'BACKEND', layer: 'DATABASE', stack: 'PostgreSQL · ACID & RLS', owner: 'Database Architect', status: 'Ready' },
-          { id: 9, group: 'OPS', layer: 'SECURITY', stack: 'OWASP ASVS · CSP/HSTS', owner: 'Cybersecurity Lead', status: 'Ready' },
-          { id: 10, group: 'OPS', layer: 'AI ROUTING', stack: 'OmniRoute · RTK (-88%)', owner: 'System Architect', status: 'Ready' },
-          { id: 11, group: 'OPS', layer: 'TESTING', stack: 'Playwright · DOM Critic', owner: 'Customer POV Critic', status: 'Ready' },
-          { id: 12, group: 'OPS', layer: 'DEPLOY', stack: 'Docker · Zero-Downtime', owner: 'DevOps SRE', status: 'Ready' }
-        ],
-        roster: [
-          { id: 'pov', role: 'Customer POV Critic (Final Gate)', state: 'Signed off' },
-          { id: 'ui', role: 'Senior UI & UX Architect', state: 'Signed off' },
-          { id: 'mob', role: 'Mobile & PWA Lead', state: 'Signed off' },
-          { id: 'be', role: 'Senior Backend Engineer', state: 'Signed off' },
-          { id: 'db', role: 'Senior Database Architect', state: 'Signed off' },
-          { id: 'sec', role: 'Cybersecurity Senior Lead', state: 'Signed off' },
-          { id: 'arch', role: 'Chief System Architect', state: 'Signed off' },
-          { id: 'se', role: 'Senior Software Engineer', state: 'Signed off' },
-          { id: 'qa', role: 'Senior QA Automation Tester', state: 'Signed off' },
-          { id: 'sre', role: 'DevOps & Reliability SRE', state: 'Signed off' }
-        ]
-      };
+  let list = [];
+  let filter = 'all';
+  let view = 'desktop';
+  let loadToken = 0;
+  let activeSlug = null;
 
-      const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-      const isPocket = () => state.phoneSimMode || window.innerWidth < 768;
-      const getHealthyRoute = () => state.models.find(m => m.daily < 85 && m.weekly < 85) || state.models[2];
+  function renderPreview(p, base) {
+    const b1 = $('b1');
+    const cam1 = $('cam1');
+    const viewCtl = $('viewCtl');
+    const openEntry = $('openEntry');
+    b1.replaceChildren();
+    openEntry.hidden = true;
+    openEntry.removeAttribute('href');
 
-      function fmtNum(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
-      function fmtCompact(n) {
-        const v = Number(n) || 0;
-        if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(2)}M`;
-        if (v >= 1_000) return `${(v / 1_000).toFixed(1)}k`;
-        return String(v);
+    if (!p || !p.entry) {
+      cam1.classList.remove('mobile');
+      viewCtl.classList.add('hidden');
+      b1.append(empty('WALANG ACTIVE PROJECT'));
+      setGate(1, '', '—');
+      return;
+    }
+
+    const src = safeUrl(p.entry, base);
+    if (!src) {
+      cam1.classList.remove('mobile');
+      viewCtl.classList.add('hidden');
+      b1.append(empty('INVALID ENTRY URL'));
+      setGate(1, 'bad', 'ERROR');
+      return;
+    }
+
+    if (EMBED && isSelfUrl(src)) {
+      cam1.classList.remove('mobile');
+      viewCtl.classList.add('hidden');
+      b1.append(empty('SELF-PREVIEW'));
+      setGate(1, 'ok', 'EMBED');
+      return;
+    }
+
+    const isVideo = p.type === 'video' || /\.(mp4|webm|mov)(\?|$)/i.test(p.entry);
+    openEntry.href = src;
+    openEntry.hidden = false;
+
+    if (isVideo) {
+      cam1.classList.remove('mobile');
+      viewCtl.classList.add('hidden');
+      const video = el('video');
+      video.controls = true;
+      video.preload = 'metadata';
+      video.playsInline = true;
+      video.src = src;
+      video.addEventListener('error', () => {
+        b1.replaceChildren(empty('HINDI MA-LOAD ANG VIDEO'));
+        setGate(1, 'bad', 'ERROR');
+      });
+      b1.append(video);
+      setGate(1, 'ok', 'VIDEO');
+      return;
+    }
+
+    viewCtl.classList.remove('hidden');
+    cam1.classList.toggle('mobile', view === 'mobile');
+    const frame = el('iframe');
+    frame.title = p.title ? String(p.title) : 'Preview';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.src = src;
+    b1.append(frame);
+    setGate(1, 'ok', 'LIVE');
+  }
+
+  function renderProject(p, base) {
+    $('type').textContent = p && p.type ? String(p.type) : '—';
+    const updated = $('updated');
+    if (p && p.updatedAt) {
+      updated.textContent = formatTime(p.updatedAt);
+      updated.dateTime = String(p.updatedAt);
+    } else {
+      updated.textContent = '';
+      updated.removeAttribute('datetime');
+    }
+
+    renderPreview(p, base);
+
+    const logs = arr(p && p.logs);
+    const files = arr(p && p.files);
+    const stack = arr(p && p.stack);
+    const checks = arr(p && p.checks);
+
+    // CAM 02: CODE & LOGS
+    const b2 = $('b2');
+    b2.replaceChildren();
+    if (!logs.length && !files.length) {
+      b2.append(empty('WALANG LOGS'));
+      $('m2').textContent = '—';
+      setGate(2, '', '—');
+    } else {
+      if (logs.length) {
+        b2.append(buildSectionList('LOGS', logs, item => {
+          const li = el('li');
+          li.append(
+            el('span', 'log-time', item && item.time ? item.time : ''),
+            el('span', 'row-val', item && item.msg ? item.msg : '')
+          );
+          return li;
+        }));
       }
-
-      function recordTokens(used, saved = Math.round(used * 6.8)) {
-        const k = todayKey();
-        state.tokenLedger.daily[k] = (state.tokenLedger.daily[k] || 0) + Math.max(0, Math.round(used));
-        state.tokenLedger.savedTotal = (state.tokenLedger.savedTotal || 0) + Math.max(0, Math.round(saved));
-        renderQuotas();
-        saveState();
+      if (files.length) {
+        b2.append(buildSectionList('FILES', files, item => {
+          const li = el('li');
+          li.append(el('span', 'row-val', item && item.path ? item.path : ''));
+          return li;
+        }));
       }
+      const stat2 = logs.length + 'L · ' + files.length + 'F';
+      $('m2').textContent = stat2;
+      setGate(2, 'ok', stat2);
+    }
 
-      async function saveState() {
-        const snapshot = {
-          activeProject: state.activeProject,
-          activeVideoMode: state.activeVideoMode,
-          models: state.models,
-          tokenLedger: state.tokenLedger,
-          logs: state.logs.slice(-12)
-        };
-        try { localStorage.setItem('andromeda_v3', JSON.stringify(snapshot)); } catch {}
-        if (location.protocol.startsWith('http')) {
-          fetch('/api/state', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(snapshot) }).catch(() => {});
-        }
-      }
+    // CAM 03: TECH STACK
+    const b3 = $('b3');
+    b3.replaceChildren();
+    if (!stack.length) {
+      b3.append(empty('WALANG STACK'));
+      $('m3').textContent = '—';
+      setGate(3, '', '—');
+    } else {
+      const ul = el('ul');
+      let readyCount = 0;
+      let failCount = 0;
+      stack.forEach(item => {
+        const status = normStatus(item && item.status, ['ready', 'pending', 'fail'], 'pending');
+        if (status === 'ready') readyCount += 1;
+        if (status === 'fail') failCount += 1;
+        const li = el('li');
+        li.append(
+          el('span', 'layer-key', item && item.layer ? item.layer : ''),
+          el('span', 'row-val stack-val', item && item.value ? item.value : ''),
+          el('span', 'pill s-' + status, status)
+        );
+        ul.append(li);
+      });
+      b3.append(ul);
+      const countText = readyCount + '/' + stack.length;
+      $('m3').textContent = countText;
+      if (failCount > 0) setGate(3, 'bad', failCount + ' FAIL');
+      else if (readyCount === stack.length) setGate(3, 'ok', countText);
+      else setGate(3, 'warn', countText);
+    }
 
-      async function hydrateState() {
-        let loaded = null;
-        if (location.protocol.startsWith('http')) {
-          try {
-            const res = await fetch('/api/state');
-            if (res.ok) loaded = await res.json();
-          } catch {}
-        }
-        if (!loaded || !loaded.tokenLedger) {
-          try { loaded = JSON.parse(localStorage.getItem('andromeda_v3') || 'null'); } catch {}
-        }
-        if (loaded) {
-          if (Array.isArray(loaded.models) && loaded.models.length === state.models.length) state.models = loaded.models;
-          if (loaded.tokenLedger && typeof loaded.tokenLedger === 'object') {
-            state.tokenLedger.priorBaseline = Number(loaded.tokenLedger.priorBaseline) || 0;
-            state.tokenLedger.savedTotal = Number(loaded.tokenLedger.savedTotal) || 341200;
-            state.tokenLedger.daily = { ...state.tokenLedger.daily, ...(loaded.tokenLedger.daily || {}) };
-          }
-        }
-        const baseInp = document.getElementById('baselineTokensInput');
-        if (baseInp) baseInp.value = String(state.tokenLedger.priorBaseline || 0);
-        renderQuotas();
-      }
+    // CAM 04: QA GATE
+    const b4 = $('b4');
+    b4.replaceChildren();
+    if (!checks.length) {
+      b4.append(empty('WALANG QA CHECKS'));
+      $('m4').textContent = '—';
+      setGate(4, '', '—');
+    } else {
+      const normalized = checks.map(c => ({
+        name: c && c.name ? String(c.name) : '',
+        status: c && c.status === 'pass' ? 'pass' : 'fail',
+        note: c && c.note ? String(c.note) : ''
+      }));
+      const fails = normalized.filter(c => c.status !== 'pass');
+      const passes = normalized.filter(c => c.status === 'pass');
+      const ordered = fails.length ? fails.concat(passes) : passes;
 
-      function renderQuotas() {
-        const k = todayKey();
-        const todayTok = state.tokenLedger.daily[k] || 0;
-        const sumDays = Object.values(state.tokenLedger.daily).reduce((a, b) => a + (Number(b) || 0), 0);
-        const allTimeTok = (Number(state.tokenLedger.priorBaseline) || 0) + sumDays;
+      const verdictBar = el('div', 'verdict-bar');
+      verdictBar.append(
+        el('div', 'verdict ' + (fails.length ? 's-fail' : 's-pass'), fails.length ? fails.length + ' FAIL' : 'SIGNED OFF'),
+        el('span', 'verdict-count', passes.length + '/' + normalized.length + ' PASS')
+      );
 
-        const avgD = Math.round(state.models.reduce((a, m) => a + m.daily, 0) / state.models.length);
-        document.getElementById('hudQuotaSummary').textContent = `${avgD}% · ${fmtCompact(allTimeTok)} tok`;
-
-        const lobbyTok = document.getElementById('lobbyTokensText');
-        if (lobbyTok) lobbyTok.textContent = `${fmtNum(todayTok)} today · ${fmtNum(allTimeTok)} total`;
-
-        const elToday = document.getElementById('tokTodayStat');
-        const elTotal = document.getElementById('tokTotalStat');
-        const elSaved = document.getElementById('tokSavedStat');
-        if (elToday) elToday.textContent = fmtNum(todayTok);
-        if (elTotal) elTotal.textContent = fmtNum(allTimeTok);
-        if (elSaved) elSaved.textContent = fmtNum(state.tokenLedger.savedTotal || 0);
-
-        const dailyBox = document.getElementById('dailyTokenRows');
-        if (dailyBox) {
-          const entries = Object.entries(state.tokenLedger.daily).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 7);
-          const maxDay = Math.max(1, ...entries.map(e => Number(e[1]) || 0));
-          dailyBox.innerHTML = entries.map(([day, val]) => {
-            const pct = Math.max(4, Math.round(((Number(val) || 0) / maxDay) * 100));
-            return `
-              <div class="flex items-center gap-3 py-1 border-b border-[#1F1F23] last:border-b-0">
-                <span class="text-[#A1A1AA] w-24 shrink-0">${esc(day === k ? `${day} (Today)` : day)}</span>
-                <div class="flex-1 h-1.5 bg-[#1F1F23] overflow-hidden">
-                  <div class="h-full bg-white" style="width:${pct}%"></div>
-                </div>
-                <span class="text-white w-24 text-right shrink-0">${fmtNum(val)}</span>
-              </div>
-            `;
-          }).join('');
-        }
-
-        const box = document.getElementById('modalQuotaControls');
-        if (!box) return;
-        box.innerHTML = state.models.map((m, idx) => `
-          <div class="pb-3 border-b border-[#1F1F23] last:border-b-0 space-y-2">
-            <div class="flex justify-between items-center">
-              <span class="font-medium text-white">${esc(m.name)}</span>
-              <span class="font-mono text-[12px] text-[#A1A1AA] tabular">Daily ${m.daily}% · Weekly ${m.weekly}%</span>
-            </div>
-            <div class="grid grid-cols-2 gap-3 text-[12px] font-mono text-[#71717A]">
-              <label class="flex items-center gap-2"><span>D</span><input type="range" min="0" max="100" value="${m.daily}" data-qi="${idx}" data-qk="daily" class="q-sl flex-1 accent-white" /></label>
-              <label class="flex items-center gap-2"><span>W</span><input type="range" min="0" max="100" value="${m.weekly}" data-qi="${idx}" data-qk="weekly" class="q-sl flex-1 accent-white" /></label>
-            </div>
-          </div>
-        `).join('');
-        box.querySelectorAll('.q-sl').forEach(sl => {
-          sl.addEventListener('input', e => {
-            state.models[+e.target.dataset.qi][e.target.dataset.qk] = +e.target.value;
-            renderQuotas();
-            saveState();
-          });
-        });
-      }
-
-      // =========================================================================
-      // TOP-LEVEL NAVIGATION: LOBBY <-> VIDEO EDITOR STUDIO <-> APPLICATION STUDIO
-      // =========================================================================
-      function syncMobileNav() {
-        const tok = state.viewMode === 'lobby' ? 'lobby' : String(state.mobileFocusCam);
-        document.querySelectorAll('.mnav-btn').forEach(b => {
-          b.className = `mnav-btn ${b.dataset.mnav === tok ? 'btn-white' : 'btn-line'} min-h-[46px] text-[11px]`;
-        });
-      }
-
-      function setViewMode(mode) {
-        state.viewMode = mode;
-        if (mode === 'video' || mode === 'app') state.lastSuite = mode;
-
-        document.getElementById('lobbyView').classList.toggle('hidden', mode !== 'lobby');
-        document.getElementById('videoStudioView').classList.toggle('hidden', mode !== 'video');
-        document.getElementById('cctvView').classList.toggle('hidden', mode !== 'app');
-
-        document.getElementById('videoTargetBar').classList.toggle('hidden', mode !== 'video');
-        document.getElementById('appTargetBar').classList.toggle('hidden', mode !== 'app');
-
-        const badge = document.getElementById('headerStudioBadge');
-        const goLobby = document.getElementById('goLobbyBtn');
-        const switchBtn = document.getElementById('switchOtherStudioBtn');
-        const switchLbl = document.getElementById('switchOtherStudioLabel');
-        const inp = document.getElementById('andromedaPromptInput');
-        const runLbl = document.getElementById('runPromptLabel');
-
-        if (mode === 'lobby') {
-          badge.textContent = 'LOBBY';
-          goLobby.classList.add('hidden');
-          goLobby.classList.remove('inline-flex');
-          switchBtn.classList.add('hidden');
-          switchBtn.classList.remove('md:inline-flex');
-          inp.placeholder = 'Give one topic or command — AI agents do all the editing & coding...';
-          runLbl.textContent = 'DISPATCH AI';
-        } else if (mode === 'video') {
-          badge.textContent = 'VIDEO STUDIO';
-          goLobby.classList.remove('hidden');
-          goLobby.classList.add('inline-flex');
-          switchBtn.classList.remove('hidden');
-          switchBtn.classList.add('md:inline-flex');
-          switchLbl.textContent = 'App Studio';
-          inp.placeholder = 'Type a video topic only — 10 AI editors will write, voice, animate, subtitle & mix automatically...';
-          runLbl.textContent = 'AUTO-PRODUCE';
-          updateVidMonitorLayout();
-        } else {
-          badge.textContent = 'APP STUDIO';
-          goLobby.classList.remove('hidden');
-          goLobby.classList.add('inline-flex');
-          switchBtn.classList.remove('hidden');
-          switchBtn.classList.add('md:inline-flex');
-          switchLbl.textContent = 'Video Studio';
-          inp.placeholder = 'Describe website, system app, or mobile feature — AI engineers build & audit...';
-          runLbl.textContent = 'BUILD';
-          updateMonitorLayout();
-          requestAnimationFrame(runDomAudit);
-        }
-        syncMobileNav();
-      }
-
-      document.getElementById('brandHomeBtn').addEventListener('click', () => setViewMode('lobby'));
-      document.getElementById('goLobbyBtn').addEventListener('click', () => setViewMode('lobby'));
-      document.getElementById('switchOtherStudioBtn').addEventListener('click', () => {
-        setViewMode(state.viewMode === 'video' ? 'app' : 'video');
+      const ul = el('ul');
+      ordered.forEach(c => {
+        const li = el('li');
+        const copy = el('div', 'check-copy');
+        copy.append(el('span', 'check-name', c.name));
+        if (c.note) copy.append(el('span', 'check-note', c.note));
+        li.append(el('span', 'pill s-' + c.status, c.status), copy);
+        ul.append(li);
       });
 
-      document.getElementById('openVideoStudioBtn').addEventListener('click', () => {
-        state.mobileFocusCam = 1;
-        setViewMode('video');
+      b4.append(verdictBar, ul);
+      $('m4').textContent = passes.length + '/' + normalized.length;
+      if (fails.length) setGate(4, 'bad', fails.length + ' FAIL');
+      else setGate(4, 'ok', 'PASS');
+    }
+  }
+
+  function resetScroll() {
+    window.scrollTo(0, 0);
+    document.querySelectorAll('.body').forEach(node => { node.scrollTop = 0; });
+  }
+
+  function syncUrl(slug) {
+    if (EMBED) return;
+    try {
+      const url = new URL(location.href);
+      if (slug) url.searchParams.set('project', slug);
+      else url.searchParams.delete('project');
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
+    } catch {}
+  }
+
+  async function openProject(slug) {
+    const token = ++loadToken;
+    activeSlug = slug || null;
+    syncUrl(activeSlug);
+
+    if (!slug) {
+      renderProject(null, '');
+      resetScroll();
+      return;
+    }
+
+    const base = 'projects/' + encodeURIComponent(slug) + '/';
+    try {
+      const data = await getJSON(base + 'project.json');
+      if (token !== loadToken) return;
+      renderProject(data, base);
+      resetScroll();
+    } catch {
+      if (token !== loadToken) return;
+      renderProject(null, '');
+      $('b2').replaceChildren(empty('HINDI MABASA ANG PROJECT.JSON'));
+      setGate(2, 'bad', 'ERROR');
+      resetScroll();
+    }
+  }
+
+  function fillPicker(preferred) {
+    const picker = $('picker');
+    picker.replaceChildren();
+    const shown = list.filter(p => {
+      if (filter === 'all') return true;
+      return filter === 'video' ? p.type === 'video' : p.type !== 'video';
+    });
+
+    if (!shown.length) {
+      const opt = el('option', '', 'Walang project');
+      opt.value = '';
+      picker.append(opt);
+      picker.disabled = true;
+      openProject(null);
+      return;
+    }
+
+    picker.disabled = false;
+    shown.forEach(p => {
+      const opt = el('option', '', p.title || p.slug);
+      opt.value = p.slug;
+      picker.append(opt);
+    });
+
+    const target = shown.some(p => p.slug === preferred) ? preferred : shown[0].slug;
+    picker.value = target;
+    openProject(target);
+  }
+
+  async function loadIndex(preferredSlug) {
+    const refreshBtn = $('refreshBtn');
+    refreshBtn.disabled = true;
+    try {
+      const raw = await getJSON('projects/index.json');
+      list = arr(raw)
+        .filter(item => item && typeof item.slug === 'string' && item.slug.trim())
+        .slice()
+        .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+    } catch {
+      list = [];
+    } finally {
+      refreshBtn.disabled = false;
+    }
+    fillPicker(preferredSlug);
+  }
+
+  document.querySelectorAll('[data-f]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      filter = btn.dataset.f;
+      document.querySelectorAll('[data-f]').forEach(other => {
+        other.setAttribute('aria-pressed', String(other === btn));
       });
-      document.getElementById('openAppStudioBtn').addEventListener('click', () => {
-        state.mobileFocusCam = 1;
-        setViewMode('app');
+      fillPicker(activeSlug);
+    });
+  });
+
+  document.querySelectorAll('[data-v]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      view = btn.dataset.v;
+      document.querySelectorAll('[data-v]').forEach(other => {
+        other.setAttribute('aria-pressed', String(other === btn));
       });
-
-      document.querySelectorAll('.quick-vid').forEach(b => {
-        b.addEventListener('click', () => {
-          switchVideoMode(b.dataset.quickvid);
-          state.mobileFocusCam = 1;
-          setViewMode('video');
-        });
-      });
-
-      document.querySelectorAll('.quick-app').forEach(b => {
-        b.addEventListener('click', () => {
-          switchProject(b.dataset.quickapp);
-          state.mobileFocusCam = 1;
-          setViewMode('app');
-        });
-      });
-
-      // =========================================================================
-      // HANDS-FREE AUTONOMOUS MULTI-AGENT VIDEO STUDIO
-      // =========================================================================
-      function pushVidStream(agent, msg) {
-        const ts = `00:${state.vidTime.toFixed(1).padStart(4, '0')}`;
-        state.vidStream.unshift({ ts, agent, msg });
-        state.vidStream = state.vidStream.slice(0, 9);
-        renderVideoStream();
-      }
-
-      function renderVideoStream() {
-        const box = document.getElementById('vcam2-stream');
-        if (!box) return;
-        box.innerHTML = state.vidStream.map((s, i) => `
-          <div class="hairline-row py-2 items-start">
-            <span class="text-[#71717A] w-12 shrink-0 tabular">${esc(s.ts)}</span>
-            <span class="${i === 0 ? 'tag-white' : 'tag-line'} mr-1.5">${esc(s.agent)}</span>
-            <span class="${i === 0 ? 'text-white font-medium' : 'text-[#A1A1AA]'} flex-1 text-left leading-snug">${esc(s.msg)}</span>
-          </div>
-        `).join('');
-      }
-
-      function renderVideoCam2() {
-        const vm = state.videoModes[state.activeVideoMode];
-        document.getElementById('vidVoiceLabel').textContent = vm.voice;
-        document.getElementById('vidBeatsList').innerHTML = vm.beats.map(b => `
-          <div class="hairline-row py-2 items-start">
-            <span class="font-mono text-[11px] text-[#71717A] w-11 shrink-0">${esc(b.t)}</span>
-            <span class="tag-line mr-1.5">${esc(b.cap)}</span>
-            <span class="text-[#E4E4E7] flex-1 text-left text-[12px] leading-snug">${esc(b.line)}</span>
-          </div>
-        `).join('');
-        document.getElementById('vidSceneCode').textContent = vm.code;
-        renderVideoStream();
-      }
-
-      function renderVideoPipeline(activeAgentId = null) {
-        const doneCount = state.vidPipeline.filter(i => i.status !== 'Needs fix').length;
-        document.getElementById('vidPipelineProgress').textContent = `${doneCount} / ${state.vidPipeline.length}`;
-        document.getElementById('vidPipelineContainer').innerHTML = state.vidPipeline.map(item => {
-          const fail = item.status === 'Needs fix';
-          const working = !fail && item.agentId === activeAgentId;
-          const label = fail ? 'Needs fix' : (working ? 'AI Editing...' : 'Verified');
-          const cls = fail ? 'text-[#EF4444] font-semibold' : (working ? 'text-white font-semibold' : 'text-[#22C55E]');
-          return `
-            <div class="hairline-row py-2.5 text-[13px]">
-              <span class="font-mono text-[12px] tracking-[0.08em] text-[#71717A] w-32 shrink-0">${esc(item.stage)}</span>
-              <span class="text-white flex-1 truncate">${esc(item.spec)}</span>
-              <span class="font-mono text-[12px] shrink-0 ${cls}">${esc(label)}</span>
-            </div>
-          `;
-        }).join('');
-      }
-
-      function renderVideoRoster(activeAgentId = null) {
-        document.getElementById('vidRosterContainer').innerHTML = state.vidRoster.map(r => {
-          const fail = r.state === 'Rejected' || r.state === 'Fixing';
-          const working = !fail && r.id === activeAgentId;
-          const st = fail ? r.state : (working ? 'Editing live' : (r.id === 'vqc' ? 'Monitoring' : 'Signed off'));
-          const cls = fail ? 'text-[#EF4444] font-semibold' : (working ? 'text-[#22C55E] font-semibold' : 'text-[#A1A1AA]');
-          return `
-            <div class="hairline-row py-2.5 text-[13px]">
-              <span class="${r.id === 'vqc' || working ? 'text-white font-semibold' : 'text-[#D4D4D8]'} truncate">${esc(r.role)}</span>
-              <span class="font-mono text-[12px] shrink-0 ${cls}">${esc(st)}</span>
-            </div>
-          `;
-        }).join('');
-      }
-
-      function switchVideoMode(vmode) {
-        state.activeVideoMode = vmode;
-        state.vidStepIdx = -1;
-        state.vidTime = 0.2;
-        document.querySelectorAll('.vmode-tab').forEach(b => {
-          b.className = `vmode-tab ${b.dataset.vmode === vmode ? 'btn-white' : 'btn-line'} min-h-[34px] px-2.5`;
-        });
-        const vm = state.videoModes[vmode];
-        document.getElementById('vidStageTitle').textContent = vm.title;
-        state.vidPipeline[1].spec = vm.engineSpec;
-        pushVidStream('Agent(director)', `Loaded ${vm.skill} autonomous scene graph`);
-        renderVideoCam2();
-        renderVideoPipeline(vm.acts[0].activeId);
-        renderVideoRoster(vm.acts[0].activeId);
-      }
-      document.querySelectorAll('.vmode-tab').forEach(b => b.addEventListener('click', () => switchVideoMode(b.dataset.vmode)));
-
-      let autoHealTimer = null;
-      function runVideoQcAudit() {
-        const dot = document.getElementById('vidQcDot');
-        const txt = document.getElementById('vidQcText');
-        const met = document.getElementById('vidQcMetrics');
-        const box = document.getElementById('vidRejectionBox');
-        const lobbyBadge = document.getElementById('lobbyVidCriticBadge');
-
-        const qcRole = state.vidRoster.find(r => r.id === 'vqc');
-        const subRole = state.vidRoster.find(r => r.id === 'vsub');
-        const sfxRole = state.vidRoster.find(r => r.id === 'vsfx');
-        const capPipe = state.vidPipeline.find(p => p.id === 5);
-        const mixPipe = state.vidPipeline.find(p => p.id === 7);
-
-        if (state.vidGlitchInjected) {
-          const issues = [
-            'Caption dropped to y=92% (cutoff risk) — Agent(caption) repositioning to y=70%',
-            'SFX peak (-1 dB) — Agent(sfx) rebalancing to 30% of Voice RMS'
-          ];
-          dot.className = 'w-2 h-2 rounded-full bg-[#EF4444]';
-          txt.textContent = 'AI Critic caught 2 glitches — Auto-fixing...';
-          met.textContent = 'Self-healing active';
-          lobbyBadge.textContent = 'Auto-fixing 2 glitches';
-          lobbyBadge.className = 'text-[12px] font-mono text-[#F59E0B]';
-          box.classList.remove('hidden');
-          document.getElementById('vidViolationList').innerHTML = issues.map(i => `<li>• ${esc(i)}</li>`).join('');
-          qcRole.state = 'Rejected';
-          subRole.state = 'Fixing';
-          sfxRole.state = 'Fixing';
-          capPipe.status = 'Needs fix';
-          mixPipe.status = 'Needs fix';
-          pushVidStream('Agent(qc)', 'Rejected frame: dispatched Agent(caption) & Agent(sfx) to auto-heal');
-        } else {
-          dot.className = 'w-2 h-2 rounded-full bg-[#22C55E]';
-          txt.textContent = 'AI Editors Active — 0 glitches (No CapCut needed)';
-          met.textContent = '1080x1920 · H.264';
-          lobbyBadge.textContent = '10 AI Editors Live';
-          lobbyBadge.className = 'text-[12px] font-mono text-[#22C55E]';
-          box.classList.add('hidden');
-          qcRole.state = 'Monitoring';
-          subRole.state = 'Signed off';
-          sfxRole.state = 'Signed off';
-          capPipe.status = 'Auto-Editing';
-          mixPipe.status = 'Auto-Editing';
-        }
-        renderVideoPipeline();
-        renderVideoRoster();
-      }
-
-      function healVidGlitch() {
-        if (autoHealTimer) { clearTimeout(autoHealTimer); autoHealTimer = null; }
-        if (!state.vidGlitchInjected) return;
-        state.vidGlitchInjected = false;
-        pushVidStream('Agent(caption)', 'Restored Anton 78px stroke caption to y=70% rail');
-        pushVidStream('Agent(sfx)', 'Normalized SFX & VO (-14 LUFS) — signed off by Agent(qc)');
-        runVideoQcAudit();
-      }
-
-      document.getElementById('injectVidGlitchBtn').addEventListener('click', () => {
-        state.vidGlitchInjected = true;
-        runVideoQcAudit();
-        // Self-heal automatically in 3.2s if user doesn't click!
-        if (autoHealTimer) clearTimeout(autoHealTimer);
-        autoHealTimer = setTimeout(healVidGlitch, 3200);
-      });
-      document.getElementById('fixVidGlitchBtn').addEventListener('click', healVidGlitch);
-      document.getElementById('runVidAuditBtn').addEventListener('click', () => {
-        healVidGlitch();
-        pushVidStream('Agent(master)', 'Verified all frames & muxed direct H.264 + AAC MP4');
-      });
-
-      document.getElementById('toggleAutopilotBtn').addEventListener('click', e => {
-        state.vidAutopilot = !state.vidAutopilot;
-        e.currentTarget.textContent = state.vidAutopilot ? 'AUTO: ON' : 'AUTO: PAUSED';
-        e.currentTarget.className = `${state.vidAutopilot ? 'btn-white' : 'btn-line'} min-h-[28px] px-2.5 font-mono`;
-      });
-
-      document.querySelectorAll('.vaspect-btn').forEach(b => {
-        b.addEventListener('click', () => {
-          state.vidAspect = b.dataset.vaspect;
-          document.querySelectorAll('.vaspect-btn').forEach(x => {
-            x.className = `vaspect-btn ${x === b ? 'btn-white' : 'btn-line'} min-h-[28px] px-2`;
-          });
-        });
-      });
-
-      document.querySelectorAll('.vcam2-tab').forEach(b => {
-        b.addEventListener('click', () => {
-          document.querySelectorAll('.vcam2-tab').forEach(x => {
-            x.className = `vcam2-tab ${x === b ? 'btn-white' : 'btn-line'} min-h-[28px] px-2.5`;
-          });
-          document.querySelectorAll('.vcam2-pane').forEach(p => p.classList.add('hidden'));
-          document.getElementById(`vcam2-${b.dataset.vcam2tab}`).classList.remove('hidden');
-        });
-      });
-
-      function updateVidMonitorLayout() {
-        const grid = document.getElementById('vidGrid');
-        const panels = document.querySelectorAll('.vid-cam-panel');
-        const dock = document.getElementById('vidMinimizedDock');
-        const chips = document.getElementById('vidMinimizedChips');
-        const pocket = isPocket();
-
-        let visible = 0;
-        panels.forEach(p => {
-          const id = +p.dataset.vcam;
-          const hide = pocket
-            ? (state.mobileFocusCam !== 'all' && +state.mobileFocusCam !== id)
-            : (state.vidMinimizedCams.has(id) || (state.vidFullscreenCam !== null && state.vidFullscreenCam !== id));
-          p.classList.toggle('hidden', hide);
-          if (!hide) visible++;
-        });
-
-        grid.className = (pocket || state.vidFullscreenCam !== null || visible <= 1)
-          ? 'w-full flex-1 grid grid-cols-1 gap-3 min-w-0'
-          : 'w-full flex-1 grid grid-cols-1 lg:grid-cols-2 gap-3 min-w-0';
-
-        if (!pocket && state.vidMinimizedCams.size > 0 && state.vidFullscreenCam === null) {
-          dock.classList.remove('hidden');
-          const names = { 1: '01 Auto-NLE', 2: '02 AI Stream', 3: '03 Pipeline', 4: '04 AI Editors' };
-          chips.innerHTML = Array.from(state.vidMinimizedCams).sort().map(id =>
-            `<button type="button" data-vrestore="${id}" class="btn-line min-h-[28px] px-2.5">${names[id]}</button>`
-          ).join('');
-          chips.querySelectorAll('[data-vrestore]').forEach(b => {
-            b.addEventListener('click', () => {
-              state.vidMinimizedCams.delete(+b.dataset.vrestore);
-              updateVidMonitorLayout();
-            });
-          });
-        } else {
-          dock.classList.add('hidden');
-        }
-      }
-
-      document.querySelectorAll('[data-vaction="minimize"]').forEach(b => {
-        b.addEventListener('click', () => {
-          const id = +b.dataset.target;
-          if (state.vidFullscreenCam === id) state.vidFullscreenCam = null;
-          state.vidMinimizedCams.add(id);
-          updateVidMonitorLayout();
-        });
-      });
-
-      document.querySelectorAll('[data-vaction="fullscreen"]').forEach(b => {
-        b.addEventListener('click', () => {
-          const id = +b.dataset.target;
-          state.vidMinimizedCams.delete(id);
-          state.vidFullscreenCam = state.vidFullscreenCam === id ? null : id;
-          updateVidMonitorLayout();
-        });
-      });
-
-      document.getElementById('restoreAllVidCamsBtn').addEventListener('click', () => {
-        state.vidFullscreenCam = null;
-        state.vidMinimizedCams.clear();
-        updateVidMonitorLayout();
-      });
-
-      // =========================================================================
-      // CAM 01 UNIFIED CANVAS: LIVE VIDEO STAGE (LEFT) + MULTI-AGENT MOVING NLE
-      // TIMELINE (RIGHT) + FLOATING AUTONOMOUS AI AGENT CURSORS!
-      // =========================================================================
-      const vCanvas = document.getElementById('videoStageCanvas');
-      const vCtx = vCanvas.getContext('2d');
-      let lastTs = performance.now();
-
-      function drawAgentPointer(g, x, y, label, color) {
-        g.save();
-        g.translate(x, y);
-        // Sharp cursor arrow
-        g.fillStyle = color;
-        g.strokeStyle = '#09090B';
-        g.lineWidth = 1.2;
-        g.beginPath();
-        g.moveTo(0, 0);
-        g.lineTo(0, 11);
-        g.lineTo(3.2, 8.4);
-        g.lineTo(7.5, 9.2);
-        g.closePath();
-        g.fill();
-        g.stroke();
-
-        // Compact Agent Badge Pill
-        g.font = 'bold 9px ui-monospace, SFMono-Regular, Menlo, monospace';
-        const tw = g.measureText(label).width + 10;
-        g.fillStyle = '#09090B';
-        g.strokeStyle = color;
-        g.lineWidth = 1;
-        g.fillRect(8, 6, tw, 15);
-        g.strokeRect(8, 6, tw, 15);
-        g.fillStyle = color;
-        g.fillText(label, 13, 16.5);
-        g.restore();
-      }
-
-      function drawAutonomousNLE(now) {
-        const dt = Math.min(0.05, (now - lastTs) / 1000);
-        lastTs = now;
-        const vm = state.videoModes[state.activeVideoMode];
-
-        if (state.viewMode === 'video' && state.vidAutopilot) {
-          state.vidTime = (state.vidTime + dt * 1.15) % state.vidDuration;
-        }
-
-        const t = state.vidTime;
-        const actIdx = Math.max(0, vm.acts.findIndex(a => t >= a.a && t < a.b));
-        const act = vm.acts[actIdx] || vm.acts[0];
-
-        // Trigger autonomous agent stream & roster handoff whenever act changes!
-        if (state.viewMode === 'video' && actIdx !== state.vidStepIdx) {
-          state.vidStepIdx = actIdx;
-          document.getElementById('vidLiveOperation').textContent = act.op;
-          document.getElementById('vidShotPoseTelemetry').textContent = `Cast: ${act.char.toUpperCase()} · Pose: ${act.pose} · Shot: ${act.shot}`;
-          const parts = act.op.split(' ');
-          pushVidStream(parts[0], parts.slice(1).join(' '));
-          if (!state.vidGlitchInjected) {
-            renderVideoPipeline(act.activeId);
-            renderVideoRoster(act.activeId);
-          }
-
-          // Retarget live AI agent cursors seamlessly
-          const playX = 0.44 + (t / state.vidDuration) * 0.52;
-          state.liveCursors[0].tx = 0.14 + (actIdx % 2) * 0.10;
-          state.liveCursors[0].ty = 0.22 + (actIdx % 3) * 0.08;
-          state.liveCursors[1].tx = 0.19;
-          state.liveCursors[1].ty = 0.52;
-          state.liveCursors[2].tx = Math.min(0.86, playX);
-          state.liveCursors[2].ty = 0.22;
-          state.liveCursors[3].tx = Math.min(0.86, playX + 0.04);
-          state.liveCursors[3].ty = 0.74;
-        }
-
-        document.getElementById('vidTimecode').textContent = `00:${t.toFixed(1).padStart(4, '0')} / 00:15.0 · ${vm.fps} fps`;
-
-        const W = vCanvas.width, H = vCanvas.height;
-        vCtx.clearRect(0, 0, W, H);
-
-        // Split CAM 01 Canvas: Left = Live Video Frame Preview | Right = Multi-Track AI NLE Timeline
-        const stageBoxW = Math.round(W * 0.37);
-        const tlX = stageBoxW + 10;
-        const tlW = W - tlX - 6;
-
-        // ---------------------------------------------------------------------
-        // A. LEFT PANE: LIVE RENDERED VIDEO VIEWPORT (9:16 OR 16:9)
-        // ---------------------------------------------------------------------
-        vCtx.fillStyle = '#070709';
-        vCtx.fillRect(0, 0, stageBoxW, H);
-        vCtx.strokeStyle = '#1F1F23';
-        vCtx.strokeRect(0.5, 0.5, stageBoxW - 1, H - 1);
-
-        let fw, fh;
-        if (state.vidAspect === '9:16') {
-          fh = H - 16;
-          fw = Math.round(fh * (9 / 16));
-        } else {
-          fw = stageBoxW - 16;
-          fh = Math.round(fw * (9 / 16));
-        }
-        const fx = Math.round((stageBoxW - fw) / 2);
-        const fy = Math.round((H - fh) / 2);
-
-        vCtx.save();
-        vCtx.beginPath();
-        vCtx.rect(fx, fy, fw, fh);
-        vCtx.clip();
-        vCtx.translate(fx, fy);
-
-        // Scene background
-        const bg = vCtx.createLinearGradient(0, 0, 0, fh);
-        if (state.activeVideoMode === 'pinoy3dtoon') {
-          bg.addColorStop(0, '#2B1936'); bg.addColorStop(1, '#120A18');
-        } else if (state.activeVideoMode === 'story25d') {
-          bg.addColorStop(0, '#182334'); bg.addColorStop(1, '#0B0E14');
-        } else if (state.activeVideoMode === 'diorama3d') {
-          bg.addColorStop(0, '#132229'); bg.addColorStop(1, '#091014');
-        } else if (state.activeVideoMode === 'roblox3d') {
-          bg.addColorStop(0, '#1D283A'); bg.addColorStop(1, '#0D121C');
-        } else {
-          bg.addColorStop(0, '#1C1612'); bg.addColorStop(1, '#08080A');
-        }
-        vCtx.fillStyle = bg;
-        vCtx.fillRect(0, 0, fw, fh);
-
-        const groundY = Math.round(fh * 0.66);
-        vCtx.strokeStyle = '#3F3F46';
-        vCtx.lineWidth = 1.2;
-        vCtx.beginPath(); vCtx.moveTo(0, groundY); vCtx.lineTo(fw, groundY); vCtx.stroke();
-
-        // Warm parol / light shaft
-        if (state.activeVideoMode === 'pinoy3dtoon') {
-          vCtx.fillStyle = 'rgba(250, 204, 21, 0.16)';
-          vCtx.beginPath(); vCtx.arc(fw * 0.22, fh * 0.18, 12, 0, Math.PI * 2); vCtx.fill();
-        }
-
-        const cx = fw * 0.46 + Math.sin(t * 2.2) * 4;
-
-        // Prop (`table` / `scooter` / `drain`)
-        if (act.prop === 'table') {
-          vCtx.fillStyle = '#5C3A28';
-          vCtx.fillRect(cx + 8, groundY - 18, 30, 5);
-          vCtx.fillRect(cx + 12, groundY - 13, 3, 13);
-          vCtx.fillRect(cx + 32, groundY - 13, 3, 13);
-          vCtx.fillStyle = '#FACC15';
-          vCtx.fillRect(cx + 16, groundY - 22, 12, 4);
-        } else if (act.prop === 'scooter') {
-          vCtx.strokeStyle = '#FFFFFF'; vCtx.fillStyle = '#27272A'; vCtx.lineWidth = 1.5;
-          vCtx.beginPath(); vCtx.arc(cx - 13, groundY - 6, 6, 0, Math.PI * 2); vCtx.fill(); vCtx.stroke();
-          vCtx.beginPath(); vCtx.arc(cx + 14, groundY - 6, 6, 0, Math.PI * 2); vCtx.fill(); vCtx.stroke();
-          vCtx.fillStyle = '#E4E4E7';
-          vCtx.beginPath();
-          vCtx.moveTo(cx - 14, groundY - 10); vCtx.lineTo(cx + 5, groundY - 10);
-          vCtx.lineTo(cx + 12, groundY - 23); vCtx.lineTo(cx + 16, groundY - 10);
-          vCtx.closePath(); vCtx.fill(); vCtx.stroke();
-        } else {
-          vCtx.strokeStyle = '#38BDF8'; vCtx.lineWidth = 1.2;
-          vCtx.strokeRect(cx - 22, groundY + 2, 44, 12);
-        }
-
-        // Character Rig & Autonomous Pose
-        const jump = act.pose === 'cheer' ? Math.abs(Math.sin(t * 7)) * 7 : 0;
-        vCtx.save();
-        vCtx.translate(cx - 6, groundY - jump);
-        if (act.char === 'r6') {
-          vCtx.fillStyle = '#FFE2C2'; vCtx.fillRect(-5, -36, 10, 9);
-          vCtx.fillStyle = '#3B82F6'; vCtx.fillRect(-7, -26, 14, 13);
-          vCtx.fillStyle = '#52525B'; vCtx.fillRect(-6, -13, 5, 13); vCtx.fillRect(1, -13, 5, 13);
-        } else {
-          const coat = act.char === 'kid' ? '#F08A2C' : (act.char === 'lola' ? '#8C3B4A' : '#E4E4E7');
-          vCtx.strokeStyle = '#FAFAFA'; vCtx.lineWidth = 1.8;
-          vCtx.beginPath();
-          if (act.pose === 'ride') {
-            vCtx.moveTo(-2, -13); vCtx.lineTo(6, -9); vCtx.lineTo(4, -3);
-          } else {
-            vCtx.moveTo(-3, -13); vCtx.lineTo(-4, 0);
-            vCtx.moveTo(3, -13); vCtx.lineTo(4, 0);
-          }
-          vCtx.stroke();
-
-          vCtx.fillStyle = coat; vCtx.strokeStyle = '#241726'; vCtx.lineWidth = 1.8;
-          vCtx.beginPath(); vCtx.ellipse(0, -19, 7, 9, 0, 0, Math.PI * 2); vCtx.fill(); vCtx.stroke();
-          vCtx.fillStyle = '#FFE2C2';
-          vCtx.beginPath(); vCtx.ellipse(0, -33, 7, 8, 0, 0, Math.PI * 2); vCtx.fill(); vCtx.stroke();
-
-          vCtx.strokeStyle = coat; vCtx.lineWidth = 2.2;
-          vCtx.beginPath();
-          if (act.pose === 'belly') { vCtx.moveTo(-5, -21); vCtx.lineTo(2, -16); }
-          else if (act.pose === 'reach') { vCtx.moveTo(3, -21); vCtx.lineTo(16, -20 + Math.sin(t * 9) * 2); }
-          else if (act.pose === 'scold') { vCtx.moveTo(3, -21); vCtx.lineTo(14, -30 + Math.sin(t * 12) * 2); }
-          else if (act.pose === 'ride') { vCtx.moveTo(2, -21); vCtx.lineTo(13, -20); }
-          else { vCtx.moveTo(-4, -21); vCtx.lineTo(-11, -33); vCtx.moveTo(4, -21); vCtx.lineTo(11, -33); }
-          vCtx.stroke();
-        }
-        vCtx.restore();
-
-        // Autonomous Comedy Punch Overlay (`BAWAL!` / `12:00!`)
-        if (act.punch) {
-          vCtx.save();
-          vCtx.translate(fw / 2, fh * 0.21);
-          vCtx.rotate(-0.08);
-          vCtx.font = '15px Anton, Impact, sans-serif';
-          vCtx.textAlign = 'center';
-          vCtx.lineWidth = 3.2;
-          vCtx.strokeStyle = '#09090B';
-          vCtx.strokeText(act.punch, 0, 0);
-          vCtx.fillStyle = '#FF3B3B';
-          vCtx.fillText(act.punch, 0, 0);
-          vCtx.restore();
-        }
-
-        // Autonomous Word-Synced Caption (`Anton` white + thick black stroke @ y=70%)
-        const capY = state.vidGlitchInjected ? Math.round(fh * 0.93) : Math.round(fh * 0.72);
-        vCtx.save();
-        vCtx.font = '12px Anton, sans-serif';
-        vCtx.textAlign = 'center';
-        vCtx.lineJoin = 'round';
-        vCtx.lineWidth = 3.5;
-        vCtx.strokeStyle = '#000000';
-        vCtx.strokeText(act.cap, fw / 2, capY);
-        vCtx.fillStyle = state.activeVideoMode === 'diorama3d' ? '#FACC15' : '#FFFFFF';
-        vCtx.fillText(act.cap, fw / 2, capY);
-        vCtx.restore();
-
-        // Camera Safe Framing Reticle
-        vCtx.strokeStyle = 'rgba(255,255,255,0.22)';
-        vCtx.lineWidth = 1;
-        vCtx.strokeRect(6, 6, fw - 12, fh - 12);
-        vCtx.restore();
-        vCtx.strokeStyle = '#3F3F46';
-        vCtx.strokeRect(fx + 0.5, fy + 0.5, fw - 1, fh - 1);
-
-        // ---------------------------------------------------------------------
-        // B. RIGHT PANE: MULTI-TRACK NLE TIMELINE BEING EDITED AUTOMATICALLY
-        // ---------------------------------------------------------------------
-        vCtx.fillStyle = '#09090B';
-        vCtx.fillRect(tlX, 0, tlW, H);
-        vCtx.strokeStyle = '#1F1F23';
-        vCtx.strokeRect(tlX + 0.5, 0.5, tlW - 1, H - 1);
-
-        // Time ruler header
-        vCtx.fillStyle = '#0E0E11';
-        vCtx.fillRect(tlX + 1, 1, tlW - 2, 22);
-        vCtx.fillStyle = '#71717A';
-        vCtx.font = '9px ui-monospace, monospace';
-        ['00:00', '00:05', '00:10', '00:15'].forEach((lbl, i) => {
-          const rx = tlX + 42 + i * ((tlW - 54) / 3);
-          vCtx.fillText(lbl, rx - 10, 14);
-        });
-
-        const tracks = [
-          { tag: 'T1 SUB', y: 30, h: 28, color: '#27272A', accent: '#FACC15', items: vm.acts.map(a => ({ a: a.a, b: a.b, txt: a.cap })) },
-          { tag: 'V2 FX',  y: 64, h: 24, color: '#18181C', accent: '#FFFFFF', items: [{ a: 0, b: 7.5, txt: 'Ink + LensBlur DOF' }, { a: 7.5, b: 15, txt: 'Pop Overlay + Bloom' }] },
-          { tag: 'V1 CAM', y: 94, h: 30, color: '#1C2430', accent: '#38BDF8', items: vm.acts.map(a => ({ a: a.a, b: a.b, txt: a.shot })) },
-          { tag: 'A1 VO',  y: 130, h: 28, color: '#11261B', accent: '#22C55E', items: [{ a: 0, b: 15, txt: 'Synced Taglish VO (0.0 dB)' }] },
-          { tag: 'A2 SFX', y: 164, h: 28, color: '#1F1B16', accent: '#F59E0B', items: [{ a: 0, b: 5, txt: 'growl/pop' }, { a: 5, b: 10, txt: 'whoosh/boing' }, { a: 10, b: 15, txt: 'bell/foley -11dB' }] }
-        ];
-
-        const barX0 = tlX + 44;
-        const barW = tlW - 52;
-
-        tracks.forEach(tr => {
-          vCtx.fillStyle = '#71717A';
-          vCtx.font = 'bold 8.5px ui-monospace, monospace';
-          vCtx.fillText(tr.tag, tlX + 6, tr.y + tr.h / 2 + 3);
-
-          tr.items.forEach(seg => {
-            const sx = barX0 + (seg.a / state.vidDuration) * barW;
-            const sw = Math.max(12, ((seg.b - seg.a) / state.vidDuration) * barW - 2);
-            const activeSeg = t >= seg.a && t < seg.b;
-
-            vCtx.fillStyle = tr.color;
-            vCtx.fillRect(sx, tr.y, sw, tr.h);
-            vCtx.strokeStyle = activeSeg ? tr.accent : '#27272A';
-            vCtx.lineWidth = activeSeg ? 1.3 : 1;
-            vCtx.strokeRect(sx + 0.5, tr.y + 0.5, sw - 1, tr.h - 1);
-
-            // Simulated waveform bars inside A1 VO
-            if (tr.tag === 'A1 VO') {
-              vCtx.fillStyle = 'rgba(34, 197, 94, 0.35)';
-              for (let wx = sx + 4; wx < sx + sw - 4; wx += 4) {
-                const wh = 4 + Math.abs(Math.sin(wx * 0.25 + t * 4)) * 14;
-                vCtx.fillRect(wx, tr.y + (tr.h - wh) / 2, 2, wh);
-              }
-            }
-
-            vCtx.save();
-            vCtx.beginPath();
-            vCtx.rect(sx + 3, tr.y, sw - 6, tr.h);
-            vCtx.clip();
-            vCtx.fillStyle = activeSeg ? '#FFFFFF' : '#D4D4D8';
-            vCtx.font = '8.5px ui-monospace, monospace';
-            vCtx.fillText(seg.txt, sx + 5, tr.y + tr.h / 2 + 3);
-            vCtx.restore();
-          });
-        });
-
-        // Live Moving Playhead across NLE tracks
-        const phX = barX0 + (t / state.vidDuration) * barW;
-        vCtx.strokeStyle = '#FFFFFF';
-        vCtx.lineWidth = 1.5;
-        vCtx.beginPath();
-        vCtx.moveTo(phX, 16);
-        vCtx.lineTo(phX, H - 6);
-        vCtx.stroke();
-        vCtx.fillStyle = '#FFFFFF';
-        vCtx.fillRect(phX - 3, 14, 6, 6);
-
-        // ---------------------------------------------------------------------
-        // C. AUTONOMOUS AI AGENT CURSORS MOVING SMOOTHLY ACROSS STAGE & TIMELINE
-        // ---------------------------------------------------------------------
-        state.liveCursors.forEach((c, idx) => {
-          const wobbleX = Math.sin(now * 0.0022 + idx * 1.7) * 0.025;
-          const wobbleY = Math.cos(now * 0.0027 + idx * 2.1) * 0.025;
-          c.x += ((c.tx + wobbleX) - c.x) * 0.06;
-          c.y += ((c.ty + wobbleY) - c.y) * 0.06;
-          drawAgentPointer(vCtx, c.x * W, c.y * H, c.label, c.color);
-        });
-
-        requestAnimationFrame(drawAutonomousNLE);
-      }
-      requestAnimationFrame(drawAutonomousNLE);
-
-      // =========================================================================
-      // APPLICATION STUDIO LOGIC (DEDICATED 4 DEV CAMS)
-      // =========================================================================
-      function updateMonitorLayout() {
-        const grid = document.getElementById('cctvGrid');
-        const panels = document.querySelectorAll('.cam-panel');
-        const dock = document.getElementById('minimizedDock');
-        const chips = document.getElementById('minimizedChips');
-        const pocket = isPocket();
-
-        let visible = 0;
-        panels.forEach(p => {
-          const id = +p.dataset.cam;
-          const hide = pocket
-            ? (state.mobileFocusCam !== 'all' && +state.mobileFocusCam !== id)
-            : (state.minimizedCams.has(id) || (state.fullscreenCam !== null && state.fullscreenCam !== id));
-          p.classList.toggle('hidden', hide);
-          if (!hide) visible++;
-        });
-
-        grid.className = (pocket || state.fullscreenCam !== null || visible <= 1)
-          ? 'w-full flex-1 grid grid-cols-1 gap-3 min-w-0'
-          : 'w-full flex-1 grid grid-cols-1 lg:grid-cols-2 gap-3 min-w-0';
-
-        if (!pocket && state.minimizedCams.size > 0 && state.fullscreenCam === null) {
-          dock.classList.remove('hidden');
-          const names = { 1: '01 Preview', 2: '02 Code', 3: '03 Stack', 4: '04 Critic' };
-          chips.innerHTML = Array.from(state.minimizedCams).sort().map(id =>
-            `<button type="button" data-restore="${id}" class="btn-line min-h-[28px] px-2.5">${names[id]}</button>`
-          ).join('');
-          chips.querySelectorAll('[data-restore]').forEach(b => {
-            b.addEventListener('click', () => {
-              state.minimizedCams.delete(+b.dataset.restore);
-              updateMonitorLayout();
-              requestAnimationFrame(runDomAudit);
-            });
-          });
-        } else {
-          dock.classList.add('hidden');
-        }
-      }
-
-      document.querySelectorAll('[data-action="minimize"]').forEach(b => {
-        b.addEventListener('click', () => {
-          const id = +b.dataset.target;
-          if (state.fullscreenCam === id) state.fullscreenCam = null;
-          state.minimizedCams.add(id);
-          updateMonitorLayout();
-        });
-      });
-
-      document.querySelectorAll('[data-action="fullscreen"]').forEach(b => {
-        b.addEventListener('click', () => {
-          const id = +b.dataset.target;
-          state.minimizedCams.delete(id);
-          state.fullscreenCam = state.fullscreenCam === id ? null : id;
-          updateMonitorLayout();
-          requestAnimationFrame(runDomAudit);
-        });
-      });
-
-      document.getElementById('restoreAllCamsBtn').addEventListener('click', () => {
-        state.fullscreenCam = null; state.minimizedCams.clear(); updateMonitorLayout();
-      });
-
-      window.addEventListener('keydown', e => {
-        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
-        if (e.key.toLowerCase() === 'l') {
-          setViewMode(state.viewMode === 'lobby' ? state.lastSuite : 'lobby');
-        } else if (e.key === '0' || e.key === 'Escape') {
-          if (state.viewMode === 'video') {
-            state.vidFullscreenCam = null; state.vidMinimizedCams.clear(); updateVidMonitorLayout();
-          } else if (state.viewMode === 'app') {
-            state.fullscreenCam = null; state.minimizedCams.clear(); updateMonitorLayout();
-          }
-        } else if (['1', '2', '3', '4'].includes(e.key)) {
-          const id = +e.key;
-          if (state.viewMode === 'lobby') setViewMode(state.lastSuite);
-          if (state.viewMode === 'video') {
-            state.vidMinimizedCams.delete(id);
-            state.vidFullscreenCam = state.vidFullscreenCam === id ? null : id;
-            updateVidMonitorLayout();
-          } else {
-            state.minimizedCams.delete(id);
-            state.fullscreenCam = state.fullscreenCam === id ? null : id;
-            updateMonitorLayout();
-          }
-        }
-      });
-
-      const canvas = document.getElementById('spatialCanvas');
-      const ctx = canvas.getContext('2d');
-      let rx = 0.4, ry = 0.5, vy = 0.01, down = false, lx = 0, ly = 0;
-      const verts = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1],[0,-1.5,0],[0,1.5,0]];
-      const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7],[0,8],[1,8],[4,8],[5,8],[2,9],[3,9],[6,9],[7,9]];
-
-      canvas.addEventListener('pointerdown', e => { down = true; lx = e.clientX; ly = e.clientY; });
-      window.addEventListener('pointerup', () => { down = false; });
-      canvas.addEventListener('pointermove', e => {
-        if (!down) { vy = ((e.offsetX / canvas.clientWidth) - 0.5) * 0.035; return; }
-        ry += (e.clientX - lx) * 0.015; rx += (e.clientY - ly) * 0.015; lx = e.clientX; ly = e.clientY;
-      });
-
-      function draw3D() {
-        if (state.viewMode === 'app') {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          if (!down) ry += vy;
-          const cx = canvas.width / 2, cy = canvas.height / 2, sc = 28;
-          const p = verts.map(([x, y, z]) => {
-            const x1 = x * Math.cos(ry) - z * Math.sin(ry);
-            const z1 = x * Math.sin(ry) + z * Math.cos(ry);
-            const y2 = y * Math.cos(rx) - z1 * Math.sin(rx);
-            const z2 = y * Math.sin(rx) + z1 * Math.cos(rx);
-            const k = 3.6 / (3.6 + z2 * 0.45);
-            return [cx + x1 * sc * k, cy + y2 * sc * k];
-          });
-          edges.forEach(([a, b], i) => {
-            ctx.beginPath(); ctx.moveTo(p[a][0], p[a][1]); ctx.lineTo(p[b][0], p[b][1]);
-            ctx.strokeStyle = i >= 12 ? '#FFFFFF' : '#52525B';
-            ctx.lineWidth = i >= 12 ? 1.3 : 1;
-            ctx.stroke();
-          });
-        }
-        requestAnimationFrame(draw3D);
-      }
-      requestAnimationFrame(draw3D);
-
-      function renderCam2() {
-        document.getElementById('cam2-logs').innerHTML = state.logs.slice(-8).map(l => `
-          <div class="hairline-row py-2.5">
-            <span class="text-[#71717A] shrink-0">${esc(l.ts)}</span>
-            <span class="text-[#E4E4E7] flex-1 text-left ml-3">${esc(l.msg)}</span>
-          </div>
-        `).join('');
-
-        document.getElementById('fileTabsBar').innerHTML = Object.keys(state.files).map(f => `
-          <button type="button" data-fn="${esc(f)}" class="file-btn ${state.activeFile === f ? 'btn-white' : 'btn-line'} min-h-[28px] px-2.5 font-mono">${esc(f)}</button>
-        `).join('');
-        document.getElementById('fileCodeViewer').textContent = state.files[state.activeFile] || '';
-        document.querySelectorAll('.file-btn').forEach(b => {
-          b.addEventListener('click', () => { state.activeFile = b.dataset.fn; renderCam2(); });
-        });
-      }
-
-      function renderChecklist() {
-        const pStacks = state.projects[state.activeProject].stacks;
-        const list = state.stackGroup === 'ALL'
-          ? state.checklist
-          : state.checklist.filter(i => i.group === state.stackGroup);
-        const ready = state.checklist.filter(i => i.status === 'Ready').length;
-        document.getElementById('checklistProgress').textContent = `${ready} / ${state.checklist.length}`;
-
-        document.getElementById('checklistContainer').innerHTML = list.map(item => {
-          const st = pStacks[item.layer] || item.stack;
-          const fail = item.status !== 'Ready';
-          const open = state.expandedTask === item.id;
-          return `
-            <div class="border-b border-[#1F1F23] last:border-b-0 py-2.5 cursor-pointer task-row" data-tid="${item.id}">
-              <div class="flex items-center justify-between gap-3 text-[13px]">
-                <span class="font-mono text-[12px] tracking-[0.1em] text-[#71717A] w-28 shrink-0">${esc(item.layer)}</span>
-                <span class="text-white flex-1 truncate">${esc(st)}</span>
-                <span class="font-mono text-[12px] shrink-0 ${fail ? 'text-[#EF4444] font-semibold' : 'text-[#22C55E]'}">${esc(item.status)}</span>
-              </div>
-              ${open ? `<div class="text-[12px] text-[#71717A] font-mono mt-1.5 pl-28">Owner: ${esc(item.owner)}</div>` : ''}
-            </div>
-          `;
-        }).join('');
-
-        document.querySelectorAll('.task-row').forEach(r => {
-          r.addEventListener('click', () => {
-            const id = +r.dataset.tid;
-            state.expandedTask = state.expandedTask === id ? null : id;
-            renderChecklist();
-          });
-        });
-      }
-
-      function renderRoster() {
-        document.getElementById('rosterContainer').innerHTML = state.roster.map(r => {
-          const fail = r.state !== 'Signed off';
-          return `
-            <div class="hairline-row py-2.5 text-[13px]">
-              <span class="${r.id === 'pov' ? 'text-white font-semibold' : 'text-[#D4D4D8]'} truncate">${esc(r.role)}</span>
-              <span class="font-mono text-[12px] shrink-0 ${fail ? 'text-[#EF4444] font-semibold' : 'text-[#A1A1AA]'}">${esc(r.state)}</span>
-            </div>
-          `;
-        }).join('');
-      }
-
-      function rgb(s) { const m = s.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/); return m ? [+m[1],+m[2],+m[3]] : [14,14,17]; }
-      function lum([r,g,b]) { const a=[r,g,b].map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}); return a[0]*0.2126+a[1]*0.7152+a[2]*0.0722; }
-      function cr(a,b) { const l1=lum(a),l2=lum(b); return (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05); }
-
-      function runDomAudit() {
-        const stage = document.getElementById('stageFrame');
-        if (!stage || stage.getBoundingClientRect().width === 0) return;
-        const issues = [];
-        let maxDelta = 0;
-
-        if (state.activeScreen === 'overview') {
-          const cards = Array.from(stage.querySelectorAll('[data-audit="metric-card"]'));
-          const hs = cards.map(c => Math.round(c.getBoundingClientRect().height));
-          maxDelta = hs.length ? Math.max(...hs) - Math.min(...hs) : 0;
-          if (maxDelta > 1) issues.push(`Uneven card height (${maxDelta}px difference)`);
-          cards.forEach((c, i) => {
-            const pt = Math.round(parseFloat(getComputedStyle(c).paddingTop));
-            if (pt % 4 !== 0) issues.push(`Card ${i+1} off 4px spacing grid (${pt}px)`);
-          });
-        }
-
-        if (stage.scrollWidth > stage.clientWidth + 2) issues.push('Horizontal overflow detected');
-
-        const descs = Array.from(stage.querySelectorAll('[data-audit="description"]')).filter(e => e.offsetParent !== null);
-        const sizes = new Set(descs.map(d => Math.round(parseFloat(getComputedStyle(d).fontSize))));
-        if (sizes.size > 1) issues.push(`Inconsistent text sizes (${Array.from(sizes).join('px vs ')}px)`);
-
-        const lbl = document.getElementById('defectTargetLabel');
-        const crd = document.getElementById('defectTargetCard');
-        const ratio = cr(rgb(getComputedStyle(lbl).color), rgb(getComputedStyle(crd).backgroundColor));
-        if (ratio < 4.5) issues.push(`Contrast ${ratio.toFixed(1)}:1 below 4.5:1 standard`);
-
-        document.getElementById('criticMetricsText').textContent = `${maxDelta}px delta · ${ratio.toFixed(1)}:1 AA`;
-
-        const dot = document.getElementById('criticGateDot');
-        const txt = document.getElementById('criticGateText');
-        const box = document.getElementById('criticRejectionBox');
-        const lobbyCrit = document.getElementById('lobbyCriticText');
-        const uiRole = state.roster.find(r => r.id === 'ui');
-        const povRole = state.roster.find(r => r.id === 'pov');
-        const testRow = state.checklist.find(c => c.id === 11);
-
-        if (issues.length > 0) {
-          dot.className = 'w-2 h-2 rounded-full bg-[#EF4444]';
-          txt.textContent = `${issues.length} issues rejected`;
-          lobbyCrit.textContent = `${issues.length} issues rejected`;
-          lobbyCrit.className = 'text-[12px] font-mono text-[#EF4444]';
-          box.classList.remove('hidden');
-          document.getElementById('criticViolationList').innerHTML = issues.map(v => `<li>• ${esc(v)}</li>`).join('');
-          uiRole.state = 'Fixing';
-          povRole.state = 'Rejected';
-          testRow.status = 'Needs fix';
-        } else {
-          dot.className = 'w-2 h-2 rounded-full bg-[#22C55E]';
-          txt.textContent = 'Signed off — 0 issues';
-          lobbyCrit.textContent = 'Signed off (0 issues)';
-          lobbyCrit.className = 'text-[12px] font-mono text-[#22C55E]';
-          box.classList.add('hidden');
-          uiRole.state = 'Signed off';
-          povRole.state = 'Signed off';
-          testRow.status = 'Ready';
-        }
-        renderChecklist();
-        renderRoster();
-      }
-
-      document.getElementById('injectDefectBtn').addEventListener('click', () => {
-        switchScreen('overview');
-        const card = document.getElementById('defectTargetCard');
-        const label = document.getElementById('defectTargetLabel');
-        state.defectInjected = true;
-        card.style.paddingTop = '13px';
-        card.style.height = '92px';
-        label.style.fontSize = '10px';
-        label.style.color = '#1F1F23';
-        pushLog('Critic rejected build: uneven card height, 13px padding & low contrast');
-        runDomAudit();
-      });
-
-      function autoFix() {
-        const card = document.getElementById('defectTargetCard');
-        const label = document.getElementById('defectTargetLabel');
-        state.defectInjected = false;
-        card.style.paddingTop = ''; card.style.height = '';
-        label.style.fontSize = ''; label.style.color = '';
-        pushLog('UI Architect restored 12px grid & contrast — signed off');
-        runDomAudit();
-      }
-      document.getElementById('autoFixDefectBtn').addEventListener('click', autoFix);
-      document.getElementById('runDomAuditBtn').addEventListener('click', () => {
-        pushLog('Executed live DOM pixel & WCAG contrast audit');
-        runDomAudit();
-      });
-
-      function pushLog(msg) {
-        const ts = new Date().toTimeString().slice(0, 5);
-        state.logs.push({ ts, msg });
-        renderCam2();
-        saveState();
-      }
-
-      function switchProject(proj) {
-        state.activeProject = proj;
-        document.querySelectorAll('.project-tab').forEach(b => {
-          b.className = `project-tab ${b.dataset.project === proj ? 'btn-white' : 'btn-line'} min-h-[34px] px-3`;
-        });
-        const p = state.projects[proj];
-        document.getElementById('previewAppTitle').textContent = p.title;
-        document.getElementById('previewKicker').textContent = p.kicker;
-        document.getElementById('previewAppSubtitle').textContent = p.subtitle;
-        document.getElementById('m1Label').textContent = p.m1[0]; document.getElementById('m1Val').textContent = p.m1[1];
-        document.getElementById('defectTargetLabel').textContent = p.m2[0]; document.getElementById('m2Val').textContent = p.m2[1];
-        document.getElementById('m3Label').textContent = p.m3[0]; document.getElementById('m3Val').textContent = p.m3[1];
-        pushLog(`Switched application target to ${p.title}`);
-        requestAnimationFrame(runDomAudit);
-      }
-      document.querySelectorAll('.project-tab').forEach(b => b.addEventListener('click', () => switchProject(b.dataset.project)));
-
-      function switchScreen(scr) {
-        state.activeScreen = scr;
-        document.querySelectorAll('.screen-btn').forEach(b => {
-          b.className = `screen-btn ${b.dataset.screen === scr ? 'btn-white' : 'btn-line'} min-h-[28px] px-2.5`;
-        });
-        ['overview', 'records', 'auth'].forEach(s => document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== scr));
-        requestAnimationFrame(runDomAudit);
-      }
-      document.querySelectorAll('.screen-btn').forEach(b => b.addEventListener('click', () => switchScreen(b.dataset.screen)));
-
-      document.querySelectorAll('.vp-btn').forEach(b => {
-        b.addEventListener('click', () => {
-          document.querySelectorAll('.vp-btn').forEach(x => {
-            x.className = `vp-btn ${x === b ? 'btn-white' : 'btn-line'} min-h-[28px] px-2.5`;
-          });
-          document.getElementById('stageFrame').style.width = b.dataset.vp;
-          setTimeout(runDomAudit, 150);
-        });
-      });
-
-      document.querySelectorAll('.cam2-tab').forEach(b => {
-        b.addEventListener('click', () => {
-          document.querySelectorAll('.cam2-tab').forEach(x => {
-            x.className = `cam2-tab ${x === b ? 'btn-white' : 'btn-line'} min-h-[28px] px-2.5`;
-          });
-          document.querySelectorAll('.cam2-pane').forEach(p => p.classList.add('hidden'));
-          document.getElementById(`cam2-${b.dataset.cam2tab}`).classList.remove('hidden');
-        });
-      });
-
-      document.getElementById('stackGroupFilter').addEventListener('change', e => {
-        state.stackGroup = e.target.value;
-        renderChecklist();
-      });
-
-      document.getElementById('antiInspectToggle').addEventListener('change', e => {
-        state.antiInspect = e.target.checked;
-        document.getElementById('antiInspectStatus').textContent = state.antiInspect ? 'On' : 'Off';
-      });
-      document.addEventListener('contextmenu', e => { if (state.antiInspect) e.preventDefault(); });
-
-      // One-Command Autonomous Dispatcher
-      async function executePrompt() {
-        const inp = document.getElementById('andromedaPromptInput');
-        const txt = inp.value.trim();
-        if (!txt) {
-          if (state.viewMode === 'lobby') setViewMode(state.lastSuite);
-          return;
-        }
-        inp.value = '';
-
-        let targetSuite = state.viewMode;
-        if (targetSuite === 'lobby') {
-          const isVid = /(video|reel|toon|comedy|noche|lumpia|2\.5d|3d|roblox|diorama|higgsfield|voice|subtitle|caption|capcut|sfx|bgm|story|honda|click|motor)/i.test(txt);
-          targetSuite = isVid ? 'video' : 'app';
-          setViewMode(targetSuite);
-        }
-
-        const route = getHealthyRoute();
-        route.daily = Math.min(100, route.daily + 2);
-        route.weekly = Math.min(100, route.weekly + 1);
-        renderQuotas();
-
-        if (targetSuite === 'video') {
-          const vm = state.videoModes[state.activeVideoMode];
-          const shortCap = txt.split(/\s+/).slice(0, 3).join(' ').toLowerCase();
-          vm.title = `${txt.toUpperCase().slice(0, 34)} — AUTO AI EDIT`;
-          document.getElementById('vidStageTitle').textContent = vm.title;
-          vm.acts[0].cap = shortCap;
-          vm.beats.unshift({ t: '00:00', cap: shortCap, line: txt });
-          state.vidTime = 0.1;
-          state.vidStepIdx = -1;
-          state.vidAutopilot = true;
-          document.getElementById('toggleAutopilotBtn').textContent = 'AUTO: ON';
-          healVidGlitch();
-          pushVidStream('Agent(director)', `Dispatched all 10 AI editors for "${txt}"`);
-          renderVideoCam2();
-        } else {
-          const newItem = { id: Date.now(), group: 'UI', layer: 'CHANGE', stack: txt, owner: 'UI & UX Architect', status: 'Ready' };
-          state.checklist.unshift(newItem);
-          document.getElementById('previewAppSubtitle').textContent = txt;
-          if (state.defectInjected) autoFix();
-          runDomAudit();
-        }
-
-        const estTokens = Math.max(480, txt.length * 22);
-        if (location.protocol.startsWith('http')) {
-          try {
-            const res = await fetch('/api/omniroute', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                prompt: txt,
-                endpoint: document.getElementById('omniEndpointInput').value,
-                model: document.getElementById('omniModelInput').value
-              })
-            });
-            const data = await res.json();
-            recordTokens(Number(data.tokensUsed) || estTokens);
-            pushLog(data.reply || `Completed (${targetSuite.toUpperCase()}): ${txt}`);
-          } catch {
-            recordTokens(estTokens);
-            pushLog(`Completed (${targetSuite.toUpperCase()}): ${txt}`);
-          }
-        } else {
-          recordTokens(estTokens);
-          pushLog(`Completed via ${route.name}: ${txt}`);
-        }
-      }
-
-      document.getElementById('runPromptBtn').addEventListener('click', executePrompt);
-      document.getElementById('andromedaPromptInput').addEventListener('keydown', e => { if (e.key === 'Enter') executePrompt(); });
-
-      document.getElementById('baselineTokensInput').addEventListener('input', e => {
-        state.tokenLedger.priorBaseline = Math.max(0, Number(e.target.value) || 0);
-        renderQuotas();
-        saveState();
-      });
-
-      document.getElementById('addManualTokensBtn').addEventListener('click', () => {
-        const inp = document.getElementById('manualAddTokensInput');
-        const val = Math.max(0, Number(inp.value) || 0);
-        if (!val) return;
-        recordTokens(val, Math.round(val * 4.5));
-        inp.value = '';
-        pushLog(`Logged +${fmtNum(val)} chat session tokens to ${todayKey()}`);
-      });
-
-      document.getElementById('copyAntigravityBtn').addEventListener('click', async e => {
-        const btn = e.currentTarget;
-        const val = document.getElementById('andromedaPromptInput').value.trim();
-        let payload = '';
-        if (state.viewMode === 'video') {
-          const vm = state.videoModes[state.activeVideoMode];
-          payload = `Use ${vm.skill} [Andromeda Autonomous AI Video Studio · ${state.vidAspect} · 100% AI Edited (Script + Voice + Cast + Anton Synced Captions + SFX -> Direct MP4)]: ${val || 'Autonomously produce complete viral MP4 episode'}`;
-        } else {
-          payload = `Use omni-master-router [Andromeda Application Studio · ${state.activeProject.toUpperCase()} · Anton + #09090B · 12-Layer Stack]: ${val || 'Build requested application'}`;
-        }
-        try { await navigator.clipboard.writeText(payload); btn.textContent = 'Copied'; }
-        catch { document.getElementById('andromedaPromptInput').value = payload; btn.textContent = 'Ready'; }
-        setTimeout(() => { btn.textContent = 'Copy'; }, 1400);
-      });
-
-      document.querySelectorAll('.mnav-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const t = btn.dataset.mnav;
-          if (t === 'lobby') setViewMode('lobby');
-          else {
-            state.mobileFocusCam = t === 'all' ? 'all' : +t;
-            if (state.viewMode === 'lobby') setViewMode(state.lastSuite);
-            else if (state.viewMode === 'video') updateVidMonitorLayout();
-            else updateMonitorLayout();
-            syncMobileNav();
-          }
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-      });
-
-      function togglePhoneSim() {
-        state.phoneSimMode = !state.phoneSimMode;
-        const shell = document.getElementById('studioShell');
-        const nav = document.getElementById('mobilePocketNav');
-        const btn = document.getElementById('togglePhoneSimBtn');
-        shell.classList.toggle('pocket-sim', state.phoneSimMode);
-        if (state.phoneSimMode) {
-          shell.classList.add('pb-[64px]');
-          nav.classList.remove('md:hidden');
-          nav.style.maxWidth = '394px';
-          nav.style.margin = '0 auto';
-          btn.textContent = 'Desktop';
-        } else {
-          nav.classList.add('md:hidden');
-          nav.style.maxWidth = '';
-          nav.style.margin = '';
-          btn.textContent = 'Phone';
-        }
-        updateVidMonitorLayout();
-        updateMonitorLayout();
-        syncMobileNav();
-        if (state.viewMode === 'app') requestAnimationFrame(runDomAudit);
-      }
-      document.getElementById('togglePhoneSimBtn').addEventListener('click', togglePhoneSim);
-
-      const qDialog = document.getElementById('quotaDialog');
-      document.getElementById('openQuotaBtn').addEventListener('click', () => qDialog.showModal());
-      document.getElementById('lobbyOpenQuotasBtn').addEventListener('click', () => qDialog.showModal());
-      document.getElementById('closeQuotaDialogBtn').addEventListener('click', () => qDialog.close());
-      qDialog.addEventListener('click', e => { if (e.target === qDialog) qDialog.close(); });
-
-      const pwaDialog = document.getElementById('pwaDialog');
-      document.getElementById('openPwaModalBtn').addEventListener('click', () => pwaDialog.showModal());
-      document.getElementById('closePwaDialogBtn').addEventListener('click', () => pwaDialog.close());
-      pwaDialog.addEventListener('click', e => { if (e.target === pwaDialog) pwaDialog.close(); });
-
-      document.getElementById('modalTogglePhoneBtn').addEventListener('click', () => {
-        pwaDialog.close();
-        if (!state.phoneSimMode) togglePhoneSim();
-      });
-
-      document.getElementById('downloadOfflineAppBtn').addEventListener('click', () => {
-        const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = 'Andromeda-Autonomous-Studio.html';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-      });
-
-      const installBtn = document.getElementById('installAppBtn');
-      const installStatus = document.getElementById('installStatus');
-      const supportsWebInstall = typeof Navigator !== 'undefined' && typeof Navigator.prototype?.install === 'function';
-      let deferredPrompt;
-      if (supportsWebInstall) { installBtn.hidden = false; installBtn.classList.add('inline-flex'); }
-      window.addEventListener('beforeinstallprompt', e => {
-        e.preventDefault(); deferredPrompt = e;
-        if (!supportsWebInstall) { installBtn.hidden = false; installBtn.classList.add('inline-flex'); }
-      });
-      installBtn.addEventListener('click', async () => {
-        if (installBtn.getAttribute('aria-disabled') === 'true') return;
-        installBtn.setAttribute('aria-disabled', 'true');
-        installStatus.classList.remove('hidden');
-        try {
-          if (supportsWebInstall) {
-            await navigator.install();
-            installStatus.textContent = 'Installed.'; installStatus.focus(); installBtn.hidden = true;
-          } else if (deferredPrompt) {
-            const p = deferredPrompt; deferredPrompt = undefined;
-            await p.prompt();
-            const { outcome } = await p.userChoice;
-            installStatus.textContent = outcome === 'accepted' ? 'Installed.' : 'Canceled.';
-            if (!deferredPrompt) { installStatus.focus(); installBtn.hidden = true; }
-          }
-        } catch { installStatus.textContent = 'Canceled.'; }
-        finally { installBtn.removeAttribute('aria-disabled'); }
-      });
-
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      }
-
-      renderQuotas();
-      hydrateState();
-      renderVideoCam2();
-      renderVideoPipeline('vcast');
-      renderVideoRoster('vcast');
-      renderCam2();
-      renderChecklist();
-      renderRoster();
-      setViewMode('lobby');
-      window.addEventListener('resize', () => {
-        updateVidMonitorLayout();
-        updateMonitorLayout();
-        syncMobileNav();
-        if (state.viewMode === 'app') requestAnimationFrame(runDomAudit);
-      });
-    })();
-  </script>
+      $('cam1').classList.toggle('mobile', view === 'mobile');
+    });
+  });
+
+  $('picker').addEventListener('change', e => openProject(e.target.value));
+  $('refreshBtn').addEventListener('click', () => loadIndex(activeSlug));
+
+  const params = new URLSearchParams(location.search);
+  const hashSlug = location.hash.length > 1 && !location.hash.startsWith('#cam') ? decodeURIComponent(location.hash.slice(1)) : null;
+  const initialSlug = params.get('project') || hashSlug;
+  loadIndex(initialSlug);
+
+  if ('serviceWorker' in navigator && !EMBED) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+})();
+</script>
 </body>
 </html>

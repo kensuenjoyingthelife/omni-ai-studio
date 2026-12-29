@@ -11,5 +11,9 @@ Whenever the user requests ANY project in this workspace or project, automatical
 3. **Websites, Mobile Apps (iOS/Android/PWA), Dashboards & System Applications (incl. Andromeda Studio)**:
    - `omni-master-router` -> `modern-web-guidance` (run first) + `ui-ux-pro-max` + `design-taste-frontend` + `impeccable` (`distill` + `craft-floor`) + `unslop`.
 4. **Andromeda Studio Hub Auto-Display Rule**:
-   - Every time the user requests ANY website, app, or video in this workspace, also update `andromeda-studio/latest-project.json` with the active project title, type (`website` / `app` / `video`), summary, entry file path, and timestamp, and keep `andromeda-studio/live-editor.html` synced so the user sees it immediately after running `UPDATE_ANDROMEDA.bat` (1-click sync from GitHub).
-
+   - Every time the user requests ANY website, app, or video in this workspace:
+     1. Build it in `andromeda-studio/projects/<slug>/` using the matching skills above.
+     2. Write `andromeda-studio/projects/<slug>/project.json` (`title`, `type`: `"website"|"app"|"video"`, `entry`, `updatedAt`, `logs[]`, `files[]`, `stack[]`, `checks[]`) and update `andromeda-studio/projects/index.json`.
+     3. Browser-test desktop and mobile before marking any QA check `"pass"`.
+     4. Push to GitHub `main` (auto-deploys to `https://andromeda-studio-delta.vercel.app/`).
+     5. Report honestly what worked and what failed.
