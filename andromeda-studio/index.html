@@ -488,19 +488,15 @@
       <nav id="appGateBar" aria-label="4-Camera Quality Gates" class="w-full grid grid-cols-2 lg:grid-cols-4 gap-2">
         <button type="button" onclick="document.getElementById('cam-1').scrollIntoView({behavior:'smooth',block:'nearest'})" class="flex items-center justify-between px-3 py-2 bg-[#0E0E11] border border-[#242429] hover:border-white text-left">
           <span class="font-mono text-[10px] tracking-[0.12em] uppercase text-[#A1A1AA]">01 · PREVIEW</span>
-          <span class="w-2 h-2 rounded-full bg-[#22C55E]"></span>
         </button>
         <button type="button" onclick="document.getElementById('cam-2').scrollIntoView({behavior:'smooth',block:'nearest'})" class="flex items-center justify-between px-3 py-2 bg-[#0E0E11] border border-[#242429] hover:border-white text-left">
           <span class="font-mono text-[10px] tracking-[0.12em] uppercase text-[#A1A1AA]">02 · CODE &amp; LOGS</span>
-          <span class="w-2 h-2 rounded-full bg-[#22C55E]"></span>
         </button>
         <button type="button" onclick="document.getElementById('cam-3').scrollIntoView({behavior:'smooth',block:'nearest'})" class="flex items-center justify-between px-3 py-2 bg-[#0E0E11] border border-[#242429] hover:border-white text-left">
           <span class="font-mono text-[10px] tracking-[0.12em] uppercase text-[#A1A1AA]">03 · TECH STACK</span>
-          <span class="w-2 h-2 rounded-full bg-[#22C55E]"></span>
         </button>
         <button type="button" onclick="document.getElementById('cam-4').scrollIntoView({behavior:'smooth',block:'nearest'})" class="flex items-center justify-between px-3 py-2 bg-[#0E0E11] border border-[#242429] hover:border-white text-left">
           <span class="font-mono text-[10px] tracking-[0.12em] uppercase text-[#A1A1AA]">04 · QA GATE</span>
-          <span class="w-2 h-2 rounded-full bg-[#22C55E]"></span>
         </button>
       </nav>
 
@@ -529,7 +525,7 @@
           <div class="flex-1 p-4 bg-[#09090B] overflow-auto flex justify-center items-start">
             <div id="stageFrame" class="w-full max-w-full bg-[#0E0E11] border border-[#242429] p-5 space-y-5">
 
-              <div data-audit="rail" class="w-full flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#1F1F23]">
+              <div data-audit="rail" class="hidden w-full flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#1F1F23]">
                 <div class="flex items-center gap-2">
                   <span class="tag-white">NEW</span>
                   <span id="previewKicker" class="text-[12px] font-mono tracking-[0.14em] uppercase text-[#A1A1AA]">ZERO-TRUST · 60FPS</span>
@@ -541,22 +537,44 @@
                 </div>
               </div>
 
+              <!-- Hidden stubs: the existing studio script still reads these IDs; removing them crashed every camera -->
+              <div class="hidden" aria-hidden="true">
+                <canvas id="spatialCanvas" width="220" height="112"></canvas>
+                <span id="previewAppTitle"></span><span id="previewAppSubtitle"></span>
+                <span id="m1Label"></span><span id="m1Val"></span>
+                <div id="defectTargetCard" class="bg-[#09090B]"><span id="defectTargetLabel" class="text-[#A1A1AA]"></span></div>
+                <span id="m2Val"></span><span id="m3Label"></span><span id="m3Val"></span>
+              </div>
+
               <div id="screen-overview" class="space-y-3">
                 <div class="flex items-center gap-2">
                   <input
                     id="previewSearchInput"
                     data-audit="input"
                     type="text"
-                    value="./live-editor.html"
+                    value=""
                     placeholder="https://... or ./file.html"
                     class="w-full min-h-[38px] px-3 bg-[#09090B] border border-[#27272A] rounded-[2px] text-[12px] font-mono text-white placeholder:text-[#71717A]"
                   />
-                  <button type="button" id="previewPrimaryAction" data-audit="button" onclick="const u=document.getElementById('previewSearchInput').value.trim(); if(u){const f=document.getElementById('realLiveIframe'); f.src=u; const l=document.getElementById('logsContainer'); if(l){const d=document.createElement('div'); d.className='flex gap-3 text-[12px] py-1.5 border-b border-[#18181B]'; d.innerHTML='<span class=\'font-mono text-[#71717A] shrink-0\'>'+new Date().toTimeString().slice(0,5)+'</span><span class=\'text-[#22C55E]\'>Loaded: '+u+'</span>'; l.appendChild(d);}}" class="btn-white min-h-[38px] px-4 shrink-0 inline-flex items-center gap-1.5">
+                  <button type="button" id="previewPrimaryAction" data-audit="button" onclick="const u=document.getElementById('previewSearchInput').value.trim(); if(u){document.getElementById('realLiveIframe').removeAttribute('srcdoc'); document.getElementById('realLiveIframe').src=u;}" class="btn-white min-h-[38px] px-4 shrink-0 inline-flex items-center gap-1.5">
                     <span>LOAD</span>
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
                   </button>
                 </div>
-                <iframe id="realLiveIframe" src="./live-editor.html" class="w-full h-[380px] border border-[#242429] bg-[#09090B]" title="Live Website Preview"></iframe>
+                <iframe id="realLiveIframe" class="w-full h-[420px] border border-[#242429] bg-[#09090B]" title="Live Project Preview"
+                  srcdoc="<body style='margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#09090B;color:#71717A;font:12px ui-monospace,monospace;letter-spacing:.14em'>WALANG ACTIVE PROJECT</body>"></iframe>
+                <script>
+                  fetch('latest-project.json?t=' + Date.now(), { cache: 'no-store' })
+                    .then(r => r.ok ? r.json() : null)
+                    .then(p => {
+                      if (!p || !p.entry || p.entry === 'live-editor.html') return;
+                      const f = document.getElementById('realLiveIframe');
+                      f.removeAttribute('srcdoc');
+                      f.src = p.entry;
+                      document.getElementById('previewSearchInput').value = p.entry;
+                    })
+                    .catch(() => {});
+                </script>
               </div>
 
               <div id="screen-records" class="hidden border-t border-[#1F1F23] text-[13px]">
