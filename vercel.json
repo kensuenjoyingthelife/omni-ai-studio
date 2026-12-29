@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/andromeda-studio/index.html" },
+    { "source": "/live-editor.html", "destination": "/andromeda-studio/live-editor.html" },
+    { "source": "/latest-project.json", "destination": "/andromeda-studio/latest-project.json" }
+  ]
+}
