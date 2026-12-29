@@ -485,6 +485,25 @@
         <button type="button" id="restoreAllCamsBtn" class="ml-auto btn-white min-h-[30px] px-3">Restore all</button>
       </div>
 
+      <nav id="appGateBar" aria-label="4-Camera Quality Gates" class="w-full grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <button type="button" onclick="document.getElementById('cam-1').scrollIntoView({behavior:'smooth',block:'nearest'})" class="flex items-center justify-between px-3 py-2 bg-[#0E0E11] border border-[#242429] hover:border-white text-left">
+          <span class="font-mono text-[10px] tracking-[0.12em] uppercase text-[#A1A1AA]">01 · PREVIEW</span>
+          <span class="w-2 h-2 rounded-full bg-[#22C55E]"></span>
+        </button>
+        <button type="button" onclick="document.getElementById('cam-2').scrollIntoView({behavior:'smooth',block:'nearest'})" class="flex items-center justify-between px-3 py-2 bg-[#0E0E11] border border-[#242429] hover:border-white text-left">
+          <span class="font-mono text-[10px] tracking-[0.12em] uppercase text-[#A1A1AA]">02 · CODE &amp; LOGS</span>
+          <span class="w-2 h-2 rounded-full bg-[#22C55E]"></span>
+        </button>
+        <button type="button" onclick="document.getElementById('cam-3').scrollIntoView({behavior:'smooth',block:'nearest'})" class="flex items-center justify-between px-3 py-2 bg-[#0E0E11] border border-[#242429] hover:border-white text-left">
+          <span class="font-mono text-[10px] tracking-[0.12em] uppercase text-[#A1A1AA]">03 · TECH STACK</span>
+          <span class="w-2 h-2 rounded-full bg-[#22C55E]"></span>
+        </button>
+        <button type="button" onclick="document.getElementById('cam-4').scrollIntoView({behavior:'smooth',block:'nearest'})" class="flex items-center justify-between px-3 py-2 bg-[#0E0E11] border border-[#242429] hover:border-white text-left">
+          <span class="font-mono text-[10px] tracking-[0.12em] uppercase text-[#A1A1AA]">04 · QA GATE</span>
+          <span class="w-2 h-2 rounded-full bg-[#22C55E]"></span>
+        </button>
+      </nav>
+
       <main id="cctvGrid" class="w-full flex-1 grid grid-cols-1 lg:grid-cols-2 gap-3 min-w-0">
 
         <!-- APP CAM 01: PREVIEW -->
