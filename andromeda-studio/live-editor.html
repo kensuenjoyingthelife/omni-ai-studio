@@ -733,7 +733,7 @@
       <div class="brand">
         <span class="brand-title">ANDROMEDA</span>
         <span class="kicker">LIVE EDITOR</span>
-        <span class="project-pill">PROMO_KAPE_CUT.MP4 • 60FPS</span>
+        <span class="project-pill" id="project-pill">UNTITLED_PROJECT • 60FPS</span>
       </div>
 
       <div class="top-center">
@@ -755,7 +755,7 @@
       <aside class="panel panel-left">
         <div class="panel-head">
           <span>LIBRARY</span>
-          <span id="asset-count">10 ASSETS</span>
+          <span id="asset-count">0 ASSETS</span>
         </div>
         <div class="panel-scroll" id="library-list"></div>
       </aside>
@@ -765,7 +765,16 @@
         <div class="stage-canvas-area">
           <div class="stage-frame" id="stage-frame">
             <canvas id="stage-canvas" width="960" height="540"></canvas>
-            <div class="stage-badge" id="stage-badge">CAM-01 • LIVE ASSEMBLY</div>
+            <div class="stage-badge" id="stage-badge">CAM-01 • EMPTY STAGE</div>
+            <div id="empty-overlay" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(9,9,11,0.88);padding:20px;text-align:center;">
+              <div style="font-family:var(--display);font-size:28px;letter-spacing:0.06em;color:#FFF;">EMPTY STAGE</div>
+              <div style="font-family:var(--mono);font-size:10px;letter-spacing:0.14em;color:var(--dim);text-transform:uppercase;">I-type kung anong video ang gusto mong gawin</div>
+              <div style="display:flex;gap:6px;width:100%;max-width:440px;">
+                <input id="prompt-input" type="text" placeholder="hal. Honda Click uphill tips / Brand promo..." style="flex:1;height:36px;padding:0 10px;background:#16161A;border:1px solid #3F3F46;border-radius:2px;color:#FFF;font-family:var(--sans);font-size:12px;outline:none;" />
+                <button class="btn primary" id="btn-build" style="height:36px;padding:0 14px;">BUILD ▶</button>
+              </div>
+              <div style="font-family:var(--mono);font-size:9px;color:#52525B;">0 TOKENS • PURE CLIENT-SIDE PREVIEW</div>
+            </div>
           </div>
         </div>
 
@@ -1360,7 +1369,77 @@
         requestAnimationFrame(tick);
       }
 
-      requestAnimationFrame(tick);
+      // Empty Stage Prompt Builder (replaces hardcoded coffee demo)
+      const emptyOverlay = document.getElementById('empty-overlay');
+      const promptInput = document.getElementById('prompt-input');
+      const btnBuild = document.getElementById('btn-build');
+      const projectPill = document.getElementById('project-pill');
+      const assetCountEl = document.getElementById('asset-count');
+
+      let startedLoop = false;
+
+      function buildAssetsFromPrompt(raw) {
+        const clean = (raw || 'MY VIDEO').trim();
+        const projectTitle = clean.toUpperCase().slice(0, 26);
+        const parts = clean.toUpperCase().split(/\s+/).filter(Boolean);
+        const hw = [
+          parts[0] || 'INTRO',
+          parts[1] || 'SCENE',
+          parts[2] || 'CUT',
+          parts[3] || 'LIVE',
+        ];
+        projectPill.textContent = `${projectTitle.replace(/\s+/g, '_')} • 60FPS`;
+
+        ASSETS.length = 0;
+        ASSETS.push(
+          { id: 'bg-1', group: 'SCENES',   label: `${hw[0]} BG`,         sub: '0.0–4.2s', lane: 0, start: 0.0, dur: 4.2, color: '#F59E0B', at: 0.35, agent: 'DIRECTOR' },
+          { id: 'bg-2', group: 'SCENES',   label: `${hw[1]} SCENE`,      sub: '4.2–8.5s', lane: 0, start: 4.2, dur: 4.3, color: '#FB923C', at: 2.15, agent: 'DIRECTOR' },
+          { id: 'bg-3', group: 'SCENES',   label: `OUTRO • ${hw[0]}`,    sub: '8.5–12s',  lane: 0, start: 8.5, dur: 3.5, color: '#EAB308', at: 4.10, agent: 'EDITOR' },
+          { id: 'tx-1', group: 'TYPE',     label: `Hook: "${hw[0]}"`,    sub: 'SPRING',   lane: 1, start: 0.3, dur: 3.8, color: '#FFFFFF', at: 0.90, agent: 'MOTION' },
+          { id: 'tx-2', group: 'TYPE',     label: `Callout: "${hw[1]}"`, sub: 'SLIDE IN', lane: 1, start: 5.0, dur: 3.6, color: '#E4E4E7', at: 3.05, agent: 'MOTION' },
+          { id: 'tx-3', group: 'TYPE',     label: projectTitle.slice(0, 16), sub: 'LOCKUP', lane: 1, start: 8.8, dur: 3.1, color: '#FAFAFA', at: 4.95, agent: 'DIRECTOR' },
+          { id: 'pr-1', group: '3D PROPS', label: `${hw[0]} Particles`,  sub: 'ORBIT',    lane: 2, start: 0.8, dur: 5.2, color: '#22D3EE', at: 1.55, agent: 'MOTION' },
+          { id: 'pr-2', group: '3D PROPS', label: 'Motion Frame FX',     sub: 'KEYFRAME', lane: 2, start: 5.4, dur: 4.0, color: '#38BDF8', at: 3.55, agent: 'EDITOR' },
+          { id: 'sf-1', group: 'AUDIO',    label: 'Whoosh + Click FX',   sub: '-11 DB',   lane: 3, start: 0.2, dur: 6.0, color: '#22C55E', at: 2.60, agent: 'SFX' },
+          { id: 'bg-m', group: 'AUDIO',    label: 'Background Beat Bed', sub: '-17 DB',   lane: 4, start: 0.0, dur: 12.0, color: '#A1A1AA', at: 5.35, agent: 'SFX' },
+        );
+
+        libraryEl.innerHTML = '';
+        assetCountEl.textContent = `${ASSETS.length} ASSETS`;
+        const dynGroups = [...new Set(ASSETS.map(a => a.group))];
+        dynGroups.forEach(g => {
+          const lbl = document.createElement('div');
+          lbl.className = 'lib-group-label';
+          lbl.textContent = g;
+          libraryEl.appendChild(lbl);
+          ASSETS.filter(a => a.group === g).forEach(asset => {
+            const card = document.createElement('div');
+            card.className = 'asset-card';
+            card.id = `card-${asset.id}`;
+            card.innerHTML = `
+              <div class="asset-swatch" style="background:${asset.color}">${asset.group.slice(0,2)}</div>
+              <div class="asset-meta">
+                <div class="asset-name">${asset.label}</div>
+                <div class="asset-sub">${asset.sub}</div>
+              </div>
+            `;
+            card.addEventListener('click', () => triggerAssetPlacement(asset, true));
+            libraryEl.appendChild(card);
+          });
+        });
+
+        emptyOverlay.style.display = 'none';
+        resetAssembly();
+        if (!startedLoop) {
+          startedLoop = true;
+          requestAnimationFrame(tick);
+        }
+      }
+
+      btnBuild.addEventListener('click', () => buildAssetsFromPrompt(promptInput.value));
+      promptInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') buildAssetsFromPrompt(promptInput.value);
+      });
     })();
   </script>
 </body>
