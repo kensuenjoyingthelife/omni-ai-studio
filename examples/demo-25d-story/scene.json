@@ -1,0 +1,62 @@
+{
+  "aspect": "9:16",
+  "style": "mechanics",
+  "seed": 2026,
+  "render": "clean",
+  "cast": {
+    "rider": { "who": "delivery", "look": { "skin": "#c68b59", "hair": "#1f1a1c", "main": "#2563eb", "pants": "#1e293b", "hatCol": "#e63946", "badgeText": "RIDER" } },
+    "ben":   { "who": "mechanic", "look": { "skin": "#b57c52", "hair": "#2b211e", "main": "#0f766e", "pants": "#334155", "badgeText": "MECH" } }
+  },
+  "beats": [
+    {
+      "t0": 0.0, "t1": 4.2, "env": "road", "mood": "day",
+      "cam": { "size": "LS", "move": "track_character+pan_right" },
+      "chars": [
+        { "id": "rider", "x": -0.22, "dir": 1, "action": "drive_ride", "travel": 0.45, "face": "fear_sweat", "fx": ["sweat", "question"], "talk": true }
+      ],
+      "props": [
+        { "k": "scooter", "id": "sc1", "x": -0.22, "s": 0.78, "ride": "rider", "run": true }
+      ],
+      "pops": [
+        { "t": 0.6, "t1": 3.6, "kind": "alert_card", "text": "MAHINA HATAK?", "at": "rider", "side": "left" }
+      ]
+    },
+    {
+      "t0": 4.2, "t1": 8.8, "env": "workshop", "mood": "day",
+      "cam": { "size": "MS", "move": "pan_right+push_in" },
+      "chars": [
+        { "id": "ben", "x": -0.32, "dir": 1, "action": "point_explain", "face": "thinking", "talk": true }
+      ],
+      "props": [
+        { "k": "cvt_diagram", "id": "cvt", "x": 0.36, "s": 0.92 }
+      ],
+      "pops": [
+        { "t": 4.6, "t1": 8.4, "kind": "mini_gauge", "text": "CVT Belt Wear", "value": 82, "unit": "%", "at": "ben", "side": "right" }
+      ]
+    },
+    {
+      "t0": 8.8, "t1": 10.6, "env": "workshop", "mood": "day",
+      "cam": { "size": "MCU", "move": "push_in" },
+      "chars": [
+        { "id": "rider", "x": 0.0, "dir": 1, "action": "point_explain", "face": "shock", "talk": false }
+      ],
+      "props": [],
+      "pops": []
+    },
+    {
+      "t0": 10.6, "t1": 16.0, "env": "office", "mood": "day",
+      "cam": { "size": "LS", "move": "pan_left+push_in" },
+      "chars": [
+        { "id": "rider", "x": -0.25, "dir": 1, "action": "sit_chair", "face": "joy", "talk": true }
+      ],
+      "props": [
+        { "k": "office_chair", "x": -0.28, "s": 0.68 },
+        { "k": "desk", "x": 0.16, "s": 0.88 },
+        { "k": "laptop", "x": 0.16, "s": 0.85 }
+      ],
+      "pops": [
+        { "t": 11.1, "t1": 15.2, "kind": "thought_scene", "text": "SMOOTH RIDE", "at": "rider", "side": "right", "scene": { "obj": "scooter" } }
+      ]
+    }
+  ]
+}

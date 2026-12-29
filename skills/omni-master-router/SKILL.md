@@ -1,15 +1,15 @@
 ---
 name: omni-master-router
 description: >-
-  Master Auto-Router & Stack Orchestrator across ALL installed Video, 3D, Higgsfield,
+  Master Auto-Router & Stack Orchestrator across ALL installed Video, 2.5D/3D, Higgsfield,
   Website, Mobile App, and Enterprise System Application skills. Automatically detects
-  what the user wants to build—(1) Viral 3D / Roblox / Diorama Videos, (2) Higgsfield
-  Cinematic AI Media, (3) Three.js Interactive 3D Web/Apps, or (4) High-Craft Websites,
-  Mobile Apps (iOS/Android), Dashboards & System Applications—and chains the exact
+  what the user wants to build—(1) Viral 3D / Roblox / Diorama / 2.5D Vector Story Videos,
+  (2) Higgsfield Cinematic AI Media, (3) Three.js Interactive 3D Web/Apps, or (4) High-Craft
+  Websites, Mobile Apps (iOS/Android), Dashboards & System Applications—and chains the exact
   specialist skills (impeccable, ui-ux-pro-max, design-taste-frontend, modern-web-guidance,
-  unslop, threejs-3d-engine, higgsfield-studio, autonomous-viral-3d-studio) without the
-  user needing to memorize individual skill names! Activate on `/omni`, `auto-mode`, or
-  any multi-disciplinary build request.
+  unslop, threejs-3d-engine, higgsfield-studio, autonomous-viral-3d-studio,
+  cinematic-25d-story-studio) without the user needing to memorize individual skill names!
+  Activate on `/omni`, `auto-mode`, or any multi-disciplinary build request.
 ---
 
 # Omni Master Router (`omni-master-router`)
@@ -36,11 +36,10 @@ Automatically chain:
 1. **`threejs-3d-engine`**: Bootstrap official `mrdoob/three.js` + JSM addons (`GLTFLoader`, `DRACOLoader`, `RoomEnvironment`, `EffectComposer`, `GTAOPass`, `OrbitControls`).
 2. **`modern-web-guidance`** + **`design-taste-frontend`** + **`unslop`**: Frame the 3D canvas inside a high-taste, fast-loading, non-generic UI shell.
 
-### Track 4: Viral 9:16 / 16:9 Video Creation
-Automatically chain:
-1. **`autonomous-viral-3d-studio`**:
-   - *Roblox / `"In This Town"` rule stories* -> Category 1 (`60fps` blocky R6 + 1-word captions).
-   - *3D Explainers ("Sana Ganito" / `"Alam mo ba?"` / Business / Civic / Tech / Finance)* -> Category 2 (`30fps` 3D Diorama / Cel-Shaded Toon + `#0E2A47` Blueprint Simulation + `-14 LUFS` 4-Bus SFX).
-   - *Motorcycles, Cars, Trucks deep technical guides* -> Pair with **`vehicle-3d-explainer-studio`**.
-2. **`threejs-3d-engine`**: Powers the underlying WebGL2/Three.js 3D rigs, `.glb` loaders, and headless Chromium -> FFmpeg MP4 render pipeline.
-3. **`higgsfield-studio`**: Activate whenever photorealistic cinematic B-roll, Soul V2 character shots, Seedance 2.5 / Kling 3.0 / Veo 3.1 motion clips, or Nano Banana Pro anchor visuals are needed alongside or inside the edit!
+### Track 4: Viral 9:16 / 16:9 Video Creation (3 Distinct Categories + Higgsfield Cinema)
+Automatically chain by requested visual style:
+1. **Category 1 — Roblox 3D Story Reels (`"In This Town..."` blocky R6 60fps)** -> **`autonomous-viral-3d-studio`** + **`threejs-3d-engine`**.
+2. **Category 2 — Stylized 3D Clay/Diorama & Blueprint Simulation Explainers (`"Sana Ganito"` / Vehicles / Systems)** -> **`autonomous-viral-3d-studio`** (pair with **`vehicle-3d-explainer-studio`** for motorcycles/cars/trucks) + **`threejs-3d-engine`**.
+3. **Category 3 — Cinematic Soft 2.5D Vector Story Videos (`"Aklatan Ni Jarvis"` style: 2.5px ink vector rig, thought/speech bubbles, deaf-readable literal acting, bottom 30% CapCut safe-zone, VO 0 dB / SFX -11 dB / BGM -17 dB)** -> **`cinematic-25d-story-studio`**.
+4. **Photorealistic AI Cinema / B-Roll / Soul Character Lock** -> **`higgsfield-studio`** (Seedance 2.5, Kling 3.0, Veo 3.1, Soul V2, Nano Banana Pro).
+
