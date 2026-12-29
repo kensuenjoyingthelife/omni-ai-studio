@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ANDROMEDA — Live Multi-Agent Video Editor Studio</title>
+  <title>ANDROMEDA — 4-Screen Real Multi-Agent Command Center</title>
   <style>
     :root {
       --bg: #09090B;
@@ -36,107 +36,22 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Fullscreen SVG Flight Trails & Agent Cursor Layer */
-    #fx-layer {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 60;
-      overflow: visible;
-    }
-
-    #cursor-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 70;
-      overflow: hidden;
-    }
-
-    .agent-cursor {
-      position: fixed;
-      top: 0;
-      left: 0;
-      transform: translate(-999px, -999px);
-      display: flex;
-      align-items: flex-start;
-      gap: 4px;
-      transition: opacity 0.25s ease;
-      will-change: transform;
-      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.8));
-    }
-
-    .agent-cursor svg {
-      width: 16px;
-      height: 16px;
-      flex-shrink: 0;
-    }
-
-    .agent-tag {
-      font-family: var(--mono);
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      padding: 2px 5px;
-      border-radius: 2px;
-      color: #09090B;
-      white-space: nowrap;
-      margin-top: 10px;
-    }
-
-    .click-ripple {
-      position: fixed;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 2px solid #FFFFFF;
-      transform: translate(-50%, -50%) scale(0.2);
-      opacity: 1;
-      pointer-events: none;
-      z-index: 65;
-      animation: rippleOut 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes rippleOut {
-      to {
-        transform: translate(-50%, -50%) scale(2.1);
-        opacity: 0;
-      }
-    }
-
-    @keyframes clipPop {
-      0% { transform: scale(0.72) translateY(8px); opacity: 0; filter: brightness(2.2); }
-      60% { transform: scale(1.04) translateY(-1px); opacity: 1; filter: brightness(1.3); }
-      100% { transform: scale(1) translateY(0); opacity: 1; filter: brightness(1); }
-    }
-
-    @keyframes cardFlash {
-      0% { border-color: #FFFFFF; box-shadow: 0 0 0 1px #FFFFFF, 0 0 18px rgba(255,255,255,0.28); background: #202026; }
-      100% { border-color: var(--border); box-shadow: none; background: var(--surface); }
-    }
-
-    /* App Shell */
-    .studio {
+    .app {
       display: grid;
-      grid-template-rows: 48px minmax(0, 1fr) 216px;
+      grid-template-rows: 48px minmax(0, 1fr);
       width: 100vw;
       height: 100vh;
-      background: var(--bg);
     }
 
-    /* Top Bar */
+    /* Top bar */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 12px;
+      padding: 0 14px;
       background: var(--panel);
       border-bottom: 1px solid var(--border);
-      gap: 10px;
-      z-index: 10;
+      gap: 12px;
     }
 
     .brand {
@@ -152,7 +67,6 @@
       letter-spacing: 0.04em;
       text-transform: uppercase;
       line-height: 1;
-      color: var(--ink);
     }
 
     .kicker {
@@ -168,7 +82,7 @@
       white-space: nowrap;
     }
 
-    .project-pill {
+    .pill {
       font-family: var(--mono);
       font-size: 10px;
       letter-spacing: 0.1em;
@@ -179,34 +93,10 @@
       white-space: nowrap;
     }
 
-    .top-center {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 8px var(--green);
-      flex-shrink: 0;
-    }
-
-    .status-text {
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
 
     .btn {
@@ -226,1220 +116,387 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: border-color 0.15s, background 0.15s, color 0.15s;
+      text-decoration: none;
       white-space: nowrap;
     }
 
     .btn:hover { border-color: var(--ink); }
-    .btn.primary {
-      background: var(--ink);
-      color: var(--bg);
-      border-color: var(--ink);
-    }
+    .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
     .btn.primary:hover { background: #E4E4E7; }
-    .btn.active { border-color: var(--amber); color: var(--amber); }
 
-    /* Middle 3-column workspace */
-    .workspace {
+    /* 4-Screen Grid */
+    .grid-4 {
       display: grid;
-      grid-template-columns: 230px minmax(0, 1fr) 265px;
+      grid-template-columns: 1.1fr 1.5fr;
+      grid-template-rows: 1.15fr 0.85fr;
+      gap: 1px;
+      background: var(--border);
       min-height: 0;
       overflow: hidden;
     }
 
-    .panel {
-      background: var(--panel);
+    .screen {
+      background: var(--bg);
       display: flex;
       flex-direction: column;
+      min-width: 0;
       min-height: 0;
       overflow: hidden;
     }
 
-    .panel-left { border-right: 1px solid var(--border); }
-    .panel-right { border-left: 1px solid var(--border); }
-
-    .panel-head {
+    .screen-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 10px;
+      padding: 7px 12px;
+      background: var(--panel);
       border-bottom: 1px solid var(--border);
       font-family: var(--mono);
       font-size: 10px;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--dim);
       flex-shrink: 0;
+      gap: 8px;
     }
 
-    .panel-scroll {
+    .screen-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .screen-body {
       flex: 1;
-      overflow-y: auto;
-      padding: 8px;
+      min-height: 0;
+      overflow: auto;
+      position: relative;
+      padding: 12px;
+    }
+
+    .screen-body.preview-body {
+      padding: 0;
+      background: #050507;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Real Iframe Previews */
+    iframe.live-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #09090B;
+    }
+
+    .mobile-shell {
+      height: calc(100% - 16px);
+      aspect-ratio: 9 / 19.5;
+      max-width: calc(100% - 16px);
+      border: 1px solid #2A2A32;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #09090B;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7);
+    }
+
+    .empty-state {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      padding: 20px;
+      color: var(--dim);
+    }
+
+    .empty-state h3 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 22px;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      max-width: 340px;
+      line-height: 1.5;
+    }
+
+    /* Spec & Task Rows */
+    .spec-row {
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .spec-key {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    .spec-val {
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .task-list {
+      margin-top: 10px;
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
 
-    /* Library Cards */
-    .lib-group-label {
-      font-family: var(--mono);
-      font-size: 9px;
-      letter-spacing: 0.16em;
-      color: var(--dim);
-      text-transform: uppercase;
-      margin: 6px 2px 2px;
-    }
-
-    .asset-card {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .asset-card:hover { border-color: var(--border-hi); }
-    .asset-card.flashing { animation: cardFlash 0.65s ease-out; }
-
-    .asset-swatch {
-      width: 28px;
-      height: 22px;
-      border-radius: 2px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--mono);
-      font-size: 9px;
-      font-weight: 700;
-      color: #09090B;
-    }
-
-    .asset-meta {
-      min-width: 0;
-      flex: 1;
-    }
-    .asset-name {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--ink);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .asset-sub {
-      font-family: var(--mono);
-      font-size: 9px;
-      color: var(--dim);
-      text-transform: uppercase;
-    }
-
-    /* Center Stage */
-    .stage-wrap {
-      display: flex;
-      flex-direction: column;
-      background: #050507;
-      min-width: 0;
-      min-height: 0;
-      position: relative;
-    }
-
-    .stage-canvas-area {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      min-height: 0;
-      position: relative;
-    }
-
-    .stage-frame {
-      position: relative;
-      height: 100%;
-      max-height: 100%;
-      max-width: 100%;
-      aspect-ratio: 16 / 9;
-      border: 1px solid #2A2A32;
-      background: #09090B;
-      border-radius: 2px;
-      overflow: hidden;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
-      transition: aspect-ratio 0.25s ease;
-    }
-
-    .stage-frame.portrait {
-      aspect-ratio: 9 / 16;
-    }
-
-    #stage-canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .stage-badge {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      font-family: var(--mono);
-      font-size: 9px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      background: rgba(9, 9, 11, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #FFFFFF;
-      padding: 3px 6px;
-      border-radius: 2px;
-      pointer-events: none;
-    }
-
-    .stage-transport {
+    .task-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 12px;
-      background: var(--panel);
-      border-top: 1px solid var(--border);
-      gap: 10px;
-      flex-shrink: 0;
-    }
-
-    .timecode {
-      font-family: var(--mono);
-      font-size: 12px;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink);
-      letter-spacing: 0.06em;
-    }
-
-    .progress-bar-wrap {
-      flex: 1;
-      height: 6px;
+      padding: 8px 10px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 2px;
-      cursor: pointer;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .progress-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--amber), var(--ink));
-      transition: width 0.05s linear;
-    }
-
-    .assembly-pill {
-      font-family: var(--mono);
-      font-size: 9px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      padding: 3px 7px;
-      border-radius: 2px;
-      border: 1px solid var(--border);
-      color: var(--amber);
-      background: rgba(245, 158, 11, 0.08);
-      white-space: nowrap;
-    }
-    .assembly-pill.done {
-      color: var(--green);
-      border-color: rgba(34, 197, 94, 0.35);
-      background: rgba(34, 197, 94, 0.08);
-    }
-
-    /* Right Panel: Inspector + Agent Feed */
-    .inspector-box {
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      flex-shrink: 0;
-    }
-
-    .prop-row {
-      display: grid;
-      grid-template-columns: 74px 1fr 38px;
-      align-items: center;
+      font-size: 11.5px;
       gap: 8px;
     }
 
-    .prop-key {
+    .task-badge {
       font-family: var(--mono);
       font-size: 9px;
-      letter-spacing: 0.12em;
-      color: var(--dim);
+      font-weight: 700;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 2px;
+      background: #27272A;
+      color: var(--muted);
+    }
+    .task-badge.done { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+    .task-badge.active { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
+
+    /* URL loader bar */
+    .loader-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
     }
 
-    .prop-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 3px;
-      background: #27272A;
+    .loader-input {
+      flex: 1;
+      height: 30px;
+      padding: 0 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 2px;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 10.5px;
       outline: none;
     }
-    .prop-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 10px;
-      height: 10px;
-      background: var(--ink);
-      border-radius: 2px;
-      cursor: pointer;
-    }
+    .loader-input:focus { border-color: var(--ink); }
 
-    .prop-val {
-      font-family: var(--mono);
-      font-size: 10px;
-      font-variant-numeric: tabular-nums;
-      text-align: right;
-      color: var(--ink);
-    }
-
-    .log-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 6px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-family: var(--mono);
-      font-size: 10px;
-    }
-
-    .log-item {
-      padding: 5px 6px;
-      background: var(--surface);
-      border-left: 2px solid var(--dim);
-      border-radius: 1px;
-      line-height: 1.35;
-      animation: clipPop 0.25s ease-out;
-    }
-
-    .log-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 9px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      margin-bottom: 1px;
-    }
-    .log-msg {
-      color: var(--muted);
-      font-size: 9.5px;
-    }
-
-    /* Bottom Multi-Track Timeline */
-    .timeline {
-      background: var(--panel);
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      overflow: hidden;
-    }
-
-    .tl-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 5px 10px;
-      border-bottom: 1px solid var(--border);
-      font-family: var(--mono);
-      font-size: 9px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--dim);
-      flex-shrink: 0;
-    }
-
-    .tl-body {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 112px minmax(0, 1fr);
-      min-height: 0;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .tl-labels {
-      background: #0C0C0E;
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .tl-ruler-spacer {
-      height: 22px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      padding: 0 8px;
-      font-family: var(--mono);
-      font-size: 9px;
-      color: var(--dim);
-      letter-spacing: 0.12em;
-    }
-
-    .tl-label {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 8px;
-      border-bottom: 1px solid var(--border);
-      font-family: var(--mono);
-      font-size: 9px;
-      letter-spacing: 0.1em;
-      color: var(--muted);
-    }
-
-    .tl-tracks-area {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      background:
-        repeating-linear-gradient(
-          90deg,
-          rgba(255,255,255,0.03) 0,
-          rgba(255,255,255,0.03) 1px,
-          transparent 1px,
-          transparent 8.333%
-        ),
-        var(--bg);
-      cursor: pointer;
-    }
-
-    .tl-ruler {
-      height: 22px;
-      border-bottom: 1px solid var(--border);
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .tl-tick {
-      position: absolute;
-      top: 4px;
-      font-family: var(--mono);
-      font-size: 8.5px;
-      color: var(--dim);
-      transform: translateX(3px);
-      pointer-events: none;
-    }
-
-    .tl-lane {
-      flex: 1;
-      position: relative;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .tl-clip {
-      position: absolute;
-      top: 4px;
-      bottom: 4px;
-      border-radius: 2px;
-      padding: 0 7px;
-      display: flex;
-      align-items: center;
-      font-family: var(--mono);
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: #09090B;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      animation: clipPop 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      border: 1px solid rgba(255,255,255,0.35);
-      box-shadow: 0 2px 10px rgba(0,0,0,0.45);
-    }
-
-    .tl-playhead {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 0%;
-      width: 2px;
-      background: var(--ink);
-      z-index: 15;
-      pointer-events: none;
-      box-shadow: 0 0 8px rgba(255,255,255,0.8);
-    }
-
-    .tl-playhead::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: -4px;
-      width: 10px;
-      height: 8px;
-      background: var(--ink);
-      clip-path: polygon(0 0, 100% 0, 50% 100%);
-    }
-
-    /* Fullscreen preview mode */
-    .stage-frame:fullscreen {
-      width: 100vw;
-      height: 100vh;
-      max-width: 100vw;
-      max-height: 100vh;
-      border: none;
-    }
-
-    /* Mobile responsive layout */
     @media (max-width: 900px) {
       html, body { overflow-y: auto; }
-      .studio {
-        height: auto;
-        min-height: 100vh;
-        grid-template-rows: auto auto 220px;
-      }
-      .workspace {
-        grid-template-columns: 1fr;
-        overflow: visible;
-      }
-      .panel-left {
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-        max-height: 170px;
-      }
-      .panel-right {
-        border-left: none;
-        border-top: 1px solid var(--border);
-        max-height: 280px;
-      }
-      .stage-canvas-area { min-height: 260px; }
-      .project-pill, .status-text { display: none; }
+      .app { height: auto; min-height: 100vh; }
+      .grid-4 { grid-template-columns: 1fr; grid-template-rows: auto; }
+      .screen-body.preview-body { min-height: 320px; }
+      .pill { display: none; }
     }
   </style>
 </head>
 <body>
-  <svg id="fx-layer"></svg>
-  <div id="cursor-layer"></div>
-
-  <div class="studio">
-    <!-- Top Command Bar -->
+  <div class="app">
     <header class="topbar">
       <div class="brand">
         <span class="brand-title">ANDROMEDA</span>
-        <span class="kicker">LIVE EDITOR</span>
-        <span class="project-pill" id="project-pill">UNTITLED_PROJECT • 60FPS</span>
+        <span class="kicker">4-SCREEN MONITOR</span>
+        <span class="pill" id="active-project-pill">NO ACTIVE PROJECT</span>
       </div>
-
-      <div class="top-center">
-        <span class="status-dot"></span>
-        <span class="status-text" id="token-status">0 TOKENS • CLIENT-SIDE ONLY</span>
-      </div>
-
       <div class="top-actions">
-        <button class="btn" id="btn-aspect" title="Switch 16:9 / 9:16">16:9</button>
-        <button class="btn" id="btn-play">⏸ PAUSE</button>
-        <button class="btn primary" id="btn-replay">↻ REPLAY 6S ASSEMBLY</button>
-        <button class="btn" id="btn-full">⛶ FULL</button>
+        <button class="btn" id="btn-reload">↻ SYNC JSON</button>
+        <a class="btn primary" id="btn-open-entry" href="index.html" target="_blank" rel="noopener">OPEN APP ↗</a>
       </div>
     </header>
 
-    <!-- Middle 3-Pane Workspace -->
-    <main class="workspace">
-      <!-- Left: Asset Library -->
-      <aside class="panel panel-left">
-        <div class="panel-head">
-          <span>LIBRARY</span>
-          <span id="asset-count">0 ASSETS</span>
+    <main class="grid-4">
+      <!-- SCREEN 1: ARCHITECT (Real Project Spec & Assigned Tasks) -->
+      <section class="screen">
+        <div class="screen-head">
+          <span class="screen-title"><span class="dot" style="background:#FFFFFF"></span>SCREEN 01 • ARCHITECT</span>
+          <span>REAL MANIFEST</span>
         </div>
-        <div class="panel-scroll" id="library-list"></div>
-      </aside>
-
-      <!-- Center: Live Preview Stage -->
-      <section class="stage-wrap">
-        <div class="stage-canvas-area">
-          <div class="stage-frame" id="stage-frame">
-            <canvas id="stage-canvas" width="960" height="540"></canvas>
-            <div class="stage-badge" id="stage-badge">CAM-01 • EMPTY STAGE</div>
-            <div id="empty-overlay" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(9,9,11,0.88);padding:20px;text-align:center;">
-              <div style="font-family:var(--display);font-size:28px;letter-spacing:0.06em;color:#FFF;">EMPTY STAGE</div>
-              <div style="font-family:var(--mono);font-size:10px;letter-spacing:0.14em;color:var(--dim);text-transform:uppercase;">I-type kung anong video ang gusto mong gawin</div>
-              <div style="display:flex;gap:6px;width:100%;max-width:440px;">
-                <input id="prompt-input" type="text" placeholder="hal. Honda Click uphill tips / Brand promo..." style="flex:1;height:36px;padding:0 10px;background:#16161A;border:1px solid #3F3F46;border-radius:2px;color:#FFF;font-family:var(--sans);font-size:12px;outline:none;" />
-                <button class="btn primary" id="btn-build" style="height:36px;padding:0 14px;">BUILD ▶</button>
-              </div>
-              <div style="font-family:var(--mono);font-size:9px;color:#52525B;">0 TOKENS • PURE CLIENT-SIDE PREVIEW</div>
-            </div>
+        <div class="screen-body">
+          <div class="loader-row">
+            <input class="loader-input" id="custom-url" type="text" placeholder="Load real file or URL (hal. index.html or https://...)" />
+            <button class="btn" id="btn-load-url">LOAD</button>
           </div>
-        </div>
-
-        <div class="stage-transport">
-          <span class="timecode" id="timecode">00:00.00 / 00:12.00</span>
-          <div class="progress-bar-wrap" id="progress-wrap">
-            <div class="progress-bar-fill" id="progress-fill"></div>
-          </div>
-          <span class="assembly-pill" id="assembly-pill">⚡ AGENTS EDITING...</span>
+          <div class="spec-row"><span class="spec-key">PROJECT</span><span class="spec-val" id="spec-title">EMPTY STAGE</span></div>
+          <div class="spec-row"><span class="spec-key">TYPE</span><span class="spec-val" id="spec-type">ready</span></div>
+          <div class="spec-row"><span class="spec-key">ENTRY</span><span class="spec-val" id="spec-entry">—</span></div>
+          <div class="spec-row"><span class="spec-key">SUMMARY</span><span class="spec-val" id="spec-summary">Waiting for your next website, app, or video prompt.</span></div>
+          <div class="spec-row"><span class="spec-key">UPDATED</span><span class="spec-val" id="spec-updated">—</span></div>
+          <div class="task-list" id="task-list"></div>
         </div>
       </section>
 
-      <!-- Right: Inspector + Live Agent Action Feed -->
-      <aside class="panel panel-right">
-        <div class="panel-head">
-          <span>INSPECTOR</span>
-          <span id="inspector-target">GLOBAL</span>
+      <!-- SCREEN 2: DESKTOP PREVIEW (Real Live Iframe 16:9) -->
+      <section class="screen">
+        <div class="screen-head">
+          <span class="screen-title"><span class="dot" style="background:#F59E0B"></span>SCREEN 02 • DESKTOP PREVIEW</span>
+          <span id="desktop-label">REAL IFRAME • 16:9</span>
         </div>
-        <div class="inspector-box">
-          <div class="prop-row">
-            <span class="prop-key">SCALE</span>
-            <input class="prop-slider" type="range" id="sl-scale" min="70" max="135" value="100" />
-            <span class="prop-val" id="val-scale">100%</span>
-          </div>
-          <div class="prop-row">
-            <span class="prop-key">GLOW</span>
-            <input class="prop-slider" type="range" id="sl-glow" min="0" max="100" value="45" />
-            <span class="prop-val" id="val-glow">45%</span>
-          </div>
-          <div class="prop-row">
-            <span class="prop-key">WARMTH</span>
-            <input class="prop-slider" type="range" id="sl-warmth" min="0" max="100" value="65" />
-            <span class="prop-val" id="val-warmth">65%</span>
-          </div>
-          <div class="prop-row">
-            <span class="prop-key">SHAKE</span>
-            <input class="prop-slider" type="range" id="sl-shake" min="0" max="100" value="18" />
-            <span class="prop-val" id="val-shake">18%</span>
+        <div class="screen-body preview-body" id="desktop-body">
+          <div class="empty-state">
+            <h3>NO PREVIEW LOADED</h3>
+            <p>Maglagay ng real HTML file o HTTPS URL sa Screen 01, o i-run ang UPDATE_ANDROMEDA.bat pagkatapos ng build.</p>
           </div>
         </div>
+      </section>
 
-        <div class="panel-head">
-          <span>AGENT ACTIONS</span>
-          <span id="action-count">0 CLICKS</span>
+      <!-- SCREEN 3: QA & OUTPUT LOGS (Real Status) -->
+      <section class="screen">
+        <div class="screen-head">
+          <span class="screen-title"><span class="dot" style="background:#22C55E"></span>SCREEN 03 • QA &amp; SYNC</span>
+          <span id="sync-status">LOCAL / GITHUB</span>
         </div>
-        <div class="log-list" id="agent-log"></div>
-      </aside>
+        <div class="screen-body">
+          <div class="spec-row"><span class="spec-key">SOURCE</span><span class="spec-val" id="qa-source">latest-project.json</span></div>
+          <div class="spec-row"><span class="spec-key">CLOUD DB</span><span class="spec-val">Supabase (optional — not connected yet)</span></div>
+          <div class="spec-row"><span class="spec-key">HOSTING</span><span class="spec-val">Vercel (ready for deploy)</span></div>
+          <div class="spec-row"><span class="spec-key">ANTIGRAVITY</span><span class="spec-val">No public token API — synced via GitHub repo</span></div>
+          <div class="task-list" id="log-list"></div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: MOBILE PREVIEW (Real Live Iframe 9:16) -->
+      <section class="screen">
+        <div class="screen-head">
+          <span class="screen-title"><span class="dot" style="background:#22D3EE"></span>SCREEN 04 • MOBILE PREVIEW</span>
+          <span>REAL IFRAME • 9:16</span>
+        </div>
+        <div class="screen-body preview-body" id="mobile-body">
+          <div class="empty-state">
+            <h3>MOBILE VIEW</h3>
+            <p>Kusang maglo-load dito ang parehong real website/app sa phone size.</p>
+          </div>
+        </div>
+      </section>
     </main>
-
-    <!-- Bottom Multi-Track Timeline -->
-    <footer class="timeline">
-      <div class="tl-head">
-        <span>MULTI-TRACK TIMELINE • 4 AGENTS CONNECTED</span>
-        <span id="clip-count">0 / 10 CLIPS PLACED</span>
-      </div>
-      <div class="tl-body">
-        <div class="tl-labels">
-          <div class="tl-ruler-spacer">TRACKS</div>
-          <div class="tl-label"><span>V1 • SCENE</span><span style="color:#F59E0B">●</span></div>
-          <div class="tl-label"><span>V2 • TYPE</span><span style="color:#FFFFFF">●</span></div>
-          <div class="tl-label"><span>V3 • PROPS</span><span style="color:#22D3EE">●</span></div>
-          <div class="tl-label"><span>A1 • SFX</span><span style="color:#22C55E">●</span></div>
-          <div class="tl-label"><span>A2 • BGM</span><span style="color:#A1A1AA">●</span></div>
-        </div>
-        <div class="tl-tracks-area" id="tl-tracks">
-          <div class="tl-ruler" id="tl-ruler"></div>
-          <div class="tl-lane" data-lane="0"></div>
-          <div class="tl-lane" data-lane="1"></div>
-          <div class="tl-lane" data-lane="2"></div>
-          <div class="tl-lane" data-lane="3"></div>
-          <div class="tl-lane" data-lane="4"></div>
-          <div class="tl-playhead" id="tl-playhead"></div>
-        </div>
-      </div>
-    </footer>
   </div>
 
   <script>
     (() => {
-      const DURATION = 12.0; // seconds total loop
-      const AGENTS = {
-        DIRECTOR: { name: 'DIRECTOR', color: '#FFFFFF' },
-        EDITOR:   { name: 'EDITOR',   color: '#F59E0B' },
-        MOTION:   { name: 'MOTION',   color: '#22D3EE' },
-        SFX:      { name: 'SFX',      color: '#22C55E' },
-      };
+      const pill = document.getElementById('active-project-pill');
+      const specTitle = document.getElementById('spec-title');
+      const specType = document.getElementById('spec-type');
+      const specEntry = document.getElementById('spec-entry');
+      const specSummary = document.getElementById('spec-summary');
+      const specUpdated = document.getElementById('spec-updated');
+      const taskList = document.getElementById('task-list');
+      const logList = document.getElementById('log-list');
+      const desktopBody = document.getElementById('desktop-body');
+      const mobileBody = document.getElementById('mobile-body');
+      const desktopLabel = document.getElementById('desktop-label');
+      const openEntryBtn = document.getElementById('btn-open-entry');
+      const customUrlInput = document.getElementById('custom-url');
+      const syncStatus = document.getElementById('sync-status');
 
-      const ASSETS = [
-        { id: 'bg-dark',   group: 'SCENES',   label: 'Studio Warm BG',   sub: '0.0–4.0s', lane: 0, start: 0.0, dur: 4.2, color: '#F59E0B', at: 0.35, agent: 'DIRECTOR' },
-        { id: 'bg-brew',   group: 'SCENES',   label: 'Espresso Gauge',   sub: '4.0–8.5s', lane: 0, start: 4.2, dur: 4.3, color: '#FB923C', at: 2.15, agent: 'DIRECTOR' },
-        { id: 'bg-outro',  group: 'SCENES',   label: 'Outro Reveal',     sub: '8.5–12s',  lane: 0, start: 8.5, dur: 3.5, color: '#EAB308', at: 4.10, agent: 'EDITOR' },
-        { id: 'tx-hook',   group: 'TYPE',     label: 'Kinetic "YOUR CUT"', sub: 'SPRING', lane: 1, start: 0.3, dur: 3.8, color: '#FFFFFF', at: 0.90, agent: 'MOTION' },
-        { id: 'tx-menu',   group: 'TYPE',     label: 'Spanish / Dark',   sub: 'SLIDE IN', lane: 1, start: 5.0, dur: 3.6, color: '#E4E4E7', at: 3.05, agent: 'MOTION' },
-        { id: 'tx-logo',   group: 'TYPE',     label: 'ANDROMEDA CUT',    sub: 'LOCKUP',   lane: 1, start: 8.8, dur: 3.1, color: '#FAFAFA', at: 4.95, agent: 'DIRECTOR' },
-        { id: 'pr-beans',  group: '3D PROPS', label: 'Orbit Coffee Beans', sub: 'PARTICLE', lane: 2, start: 0.8, dur: 5.2, color: '#22D3EE', at: 1.55, agent: 'MOTION' },
-        { id: 'pr-mug',    group: '3D PROPS', label: '3D Cup Carousel',  sub: 'KEYFRAME', lane: 2, start: 5.4, dur: 4.0, color: '#38BDF8', at: 3.55, agent: 'EDITOR' },
-        { id: 'sf-pop',    group: 'AUDIO',    label: 'Whoosh + Click FX', sub: '-11 DB',  lane: 3, start: 0.2, dur: 6.0, color: '#22C55E', at: 2.60, agent: 'SFX' },
-        { id: 'bg-music',  group: 'AUDIO',    label: 'Lo-Fi Beat Bed',   sub: '-17 DB',   lane: 4, start: 0.0, dur: 12.0, color: '#A1A1AA', at: 5.35, agent: 'SFX' },
-      ];
-
-      // Inspector parameter tweaks scripted inside the first 6 seconds
-      const PARAM_EVENTS = [
-        { at: 1.20, agent: 'MOTION',   key: 'scale',  val: 112, note: 'Punch-in hook scale → 112%' },
-        { at: 2.45, agent: 'DIRECTOR', key: 'warmth', val: 85,  note: 'Warm color grade → 85%' },
-        { at: 3.30, agent: 'MOTION',   key: 'shake',  val: 42,  note: 'Micro impact shake → 42%' },
-        { at: 4.55, agent: 'EDITOR',   key: 'glow',   val: 78,  note: 'Rim bloom glow → 78%' },
-        { at: 5.70, agent: 'MOTION',   key: 'scale',  val: 100, note: 'Ease settle scale → 100%' },
-      ];
-
-      // State
-      let currentTime = 0;
-      let playing = true;
-      let lastFrame = performance.now();
-      let placedIds = new Set();
-      let firedParams = new Set();
-      let actionCount = 0;
-      let portrait = false;
-
-      const params = { scale: 100, glow: 45, warmth: 65, shake: 18 };
-
-      // Elements
-      const libraryEl = document.getElementById('library-list');
-      const logEl = document.getElementById('agent-log');
-      const fxSvg = document.getElementById('fx-layer');
-      const cursorLayer = document.getElementById('cursor-layer');
-      const stageFrame = document.getElementById('stage-frame');
-      const stageBadge = document.getElementById('stage-badge');
-      const canvas = document.getElementById('stage-canvas');
-      const ctx = canvas.getContext('2d');
-      const timecodeEl = document.getElementById('timecode');
-      const progressFill = document.getElementById('progress-fill');
-      const playheadEl = document.getElementById('tl-playhead');
-      const assemblyPill = document.getElementById('assembly-pill');
-      const actionCountEl = document.getElementById('action-count');
-      const clipCountEl = document.getElementById('clip-count');
-      const inspectorTargetEl = document.getElementById('inspector-target');
-
-      // Build ruler ticks
-      const rulerEl = document.getElementById('tl-ruler');
-      for (let s = 0; s <= DURATION; s += 2) {
-        const tick = document.createElement('span');
-        tick.className = 'tl-tick';
-        tick.style.left = `${(s / DURATION) * 100}%`;
-        tick.textContent = `${s}s`;
-        rulerEl.appendChild(tick);
-      }
-
-      // Build Library cards
-      const groups = [...new Set(ASSETS.map(a => a.group))];
-      groups.forEach(g => {
-        const lbl = document.createElement('div');
-        lbl.className = 'lib-group-label';
-        lbl.textContent = g;
-        libraryEl.appendChild(lbl);
-        ASSETS.filter(a => a.group === g).forEach(asset => {
-          const card = document.createElement('div');
-          card.className = 'asset-card';
-          card.id = `card-${asset.id}`;
-          card.innerHTML = `
-            <div class="asset-swatch" style="background:${asset.color}">${asset.group.slice(0,2)}</div>
-            <div class="asset-meta">
-              <div class="asset-name">${asset.label}</div>
-              <div class="asset-sub">${asset.sub}</div>
-            </div>
-          `;
-          card.addEventListener('click', () => triggerAssetPlacement(asset, true));
-          libraryEl.appendChild(card);
-        });
-      });
-
-      // Build Agent Cursors
-      const cursorEls = {};
-      Object.values(AGENTS).forEach(agent => {
+      function addLog(msg, status = 'info') {
         const el = document.createElement('div');
-        el.className = 'agent-cursor';
-        el.innerHTML = `
-          <svg viewBox="0 0 24 24" fill="${agent.color}" stroke="#09090B" stroke-width="1.8">
-            <path d="M4 3l16 9-7 2-3 7z"/>
-          </svg>
-          <span class="agent-tag" style="background:${agent.color}">${agent.name}</span>
-        `;
-        cursorLayer.appendChild(el);
-        cursorEls[agent.name] = el;
-      });
-
-      function moveCursorTo(agentName, x, y) {
-        const el = cursorEls[agentName];
-        if (!el) return;
-        el.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s';
-        el.style.transform = `translate(${x}px, ${y}px)`;
-        el.style.opacity = '1';
+        el.className = 'task-item';
+        const color = status === 'done' ? 'done' : status === 'active' ? 'active' : '';
+        el.innerHTML = `<span>${msg}</span><span class="task-badge ${color}">${new Date().toLocaleTimeString()}</span>`;
+        logList.prepend(el);
+        while (logList.children.length > 10) logList.lastChild.remove();
       }
 
-      function spawnRipple(x, y, color) {
-        const r = document.createElement('div');
-        r.className = 'click-ripple';
-        r.style.left = `${x}px`;
-        r.style.top = `${y}px`;
-        r.style.borderColor = color;
-        document.body.appendChild(r);
-        setTimeout(() => r.remove(), 580);
+      function loadRealPreview(url) {
+        if (!url || url === 'live-editor.html') {
+          desktopBody.innerHTML = `<div class="empty-state"><h3>EMPTY STAGE</h3><p>Walang naka-assign na external project entry pa. Mag-load ng file (hal. <code>index.html</code>) o magpagawa ng bagong website/app.</p></div>`;
+          mobileBody.innerHTML = `<div class="empty-state"><h3>MOBILE VIEW</h3><p>Maglo-load dito ang real phone view kapag may active project entry.</p></div>`;
+          desktopLabel.textContent = 'REAL IFRAME • IDLE';
+          return;
+        }
+        desktopBody.innerHTML = `<iframe class="live-frame" src="${url}" title="Desktop Live Preview"></iframe>`;
+        mobileBody.innerHTML = `<div class="mobile-shell"><iframe class="live-frame" src="${url}" title="Mobile Live Preview"></iframe></div>`;
+        desktopLabel.textContent = `LIVE • ${url}`;
+        openEntryBtn.href = url;
+        addLog(`Loaded real preview: ${url}`, 'done');
       }
 
-      function spawnFlightTrail(fromRect, toRect, color) {
-        const x1 = fromRect.left + fromRect.width / 2;
-        const y1 = fromRect.top + fromRect.height / 2;
-        const x2 = toRect.left + toRect.width / 2;
-        const y2 = toRect.top + toRect.height / 2;
-        const cx = (x1 + x2) / 2;
-        const cy = Math.min(y1, y2) - 55;
-
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('d', `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`);
-        path.setAttribute('fill', 'none');
-        path.setAttribute('stroke', color);
-        path.setAttribute('stroke-width', '2');
-        path.setAttribute('stroke-linecap', 'round');
-        path.setAttribute('opacity', '0.9');
-        path.style.filter = `drop-shadow(0 0 6px ${color})`;
-        fxSvg.appendChild(path);
-
-        const len = path.getTotalLength();
-        path.style.strokeDasharray = len;
-        path.style.strokeDashoffset = len;
-        path.style.transition = 'stroke-dashoffset 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease';
-
-        requestAnimationFrame(() => {
-          path.style.strokeDashoffset = '0';
-          setTimeout(() => {
-            path.style.opacity = '0';
-            setTimeout(() => path.remove(), 460);
-          }, 260);
-        });
-      }
-
-      function logAction(agentName, msg) {
-        actionCount++;
-        actionCountEl.textContent = `${actionCount} CLICKS`;
-        const agent = AGENTS[agentName] || AGENTS.DIRECTOR;
-        const item = document.createElement('div');
-        item.className = 'log-item';
-        item.style.borderLeftColor = agent.color;
-        item.innerHTML = `
-          <div class="log-head">
-            <span style="color:${agent.color};font-weight:700">${agent.name}</span>
-            <span style="color:#71717A">${currentTime.toFixed(2)}s</span>
-          </div>
-          <div class="log-msg">${msg}</div>
-        `;
-        logEl.prepend(item);
-        while (logEl.children.length > 26) logEl.lastChild.remove();
-      }
-
-      function triggerAssetPlacement(asset, manual = false) {
-        const card = document.getElementById(`card-${asset.id}`);
-        const lane = document.querySelector(`.tl-lane[data-lane="${asset.lane}"]`);
-        if (!card || !lane) return;
-
-        card.classList.remove('flashing');
-        void card.offsetWidth;
-        card.classList.add('flashing');
-
-        const cardRect = card.getBoundingClientRect();
-        const stageRect = stageFrame.getBoundingClientRect();
-        const laneRect = lane.getBoundingClientRect();
-
-        if (!manual) {
-          moveCursorTo(asset.agent, cardRect.left + cardRect.width * 0.72, cardRect.top + cardRect.height * 0.5);
-          spawnRipple(cardRect.left + cardRect.width * 0.72, cardRect.top + cardRect.height * 0.5, ASSETS.find(a => a.id === asset.id).color);
-        }
-
-        // Fly trail from Library -> Stage -> Timeline
-        spawnFlightTrail(cardRect, stageRect, asset.color);
-        setTimeout(() => {
-          spawnFlightTrail(stageRect, {
-            left: laneRect.left + (asset.start / DURATION) * laneRect.width,
-            top: laneRect.top,
-            width: Math.max(24, (asset.dur / DURATION) * laneRect.width),
-            height: laneRect.height,
-          }, asset.color);
-        }, 120);
-
-        if (!placedIds.has(asset.id)) {
-          placedIds.add(asset.id);
-          const clip = document.createElement('div');
-          clip.className = 'tl-clip';
-          clip.style.left = `${(asset.start / DURATION) * 100}%`;
-          clip.style.width = `${(asset.dur / DURATION) * 100}%`;
-          clip.style.background = asset.color;
-          clip.textContent = asset.label;
-          lane.appendChild(clip);
-          clipCountEl.textContent = `${placedIds.size} / ${ASSETS.length} CLIPS PLACED`;
-        }
-
-        inspectorTargetEl.textContent = asset.label.toUpperCase().slice(0, 14);
-        logAction(manual ? 'EDITOR' : asset.agent, `Placed "${asset.label}" → Track ${asset.lane + 1}`);
-      }
-
-      // Wire Inspector Sliders
-      ['scale', 'glow', 'warmth', 'shake'].forEach(key => {
-        const sl = document.getElementById(`sl-${key}`);
-        const valEl = document.getElementById(`val-${key}`);
-        sl.addEventListener('input', () => {
-          params[key] = Number(sl.value);
-          valEl.textContent = `${params[key]}%`;
-        });
-      });
-
-      function setSliderAnimated(ev) {
-        const sl = document.getElementById(`sl-${ev.key}`);
-        const valEl = document.getElementById(`val-${ev.key}`);
-        if (!sl || !valEl) return;
-        params[ev.key] = ev.val;
-        sl.value = ev.val;
-        valEl.textContent = `${ev.val}%`;
-        const rect = sl.getBoundingClientRect();
-        moveCursorTo(ev.agent, rect.left + rect.width * (ev.val / 135), rect.top + 2);
-        spawnRipple(rect.left + rect.width * (ev.val / 135), rect.top + 2, AGENTS[ev.agent].color);
-        logAction(ev.agent, ev.note);
-      }
-
-      // Controls
-      document.getElementById('btn-play').addEventListener('click', (e) => {
-        playing = !playing;
-        e.target.textContent = playing ? '⏸ PAUSE' : '▶ PLAY';
-      });
-
-      function resetAssembly() {
-        currentTime = 0;
-        placedIds.clear();
-        firedParams.clear();
-        actionCount = 0;
-        actionCountEl.textContent = '0 CLICKS';
-        clipCountEl.textContent = `0 / ${ASSETS.length} CLIPS PLACED`;
-        logEl.innerHTML = '';
-        document.querySelectorAll('.tl-clip').forEach(c => c.remove());
-        assemblyPill.textContent = '⚡ AGENTS EDITING...';
-        assemblyPill.classList.remove('done');
-        stageBadge.textContent = 'CAM-01 • LIVE ASSEMBLY';
-        playing = true;
-        document.getElementById('btn-play').textContent = '⏸ PAUSE';
-      }
-
-      document.getElementById('btn-replay').addEventListener('click', resetAssembly);
-
-      document.getElementById('btn-aspect').addEventListener('click', (e) => {
-        portrait = !portrait;
-        stageFrame.classList.toggle('portrait', portrait);
-        e.target.textContent = portrait ? '9:16' : '16:9';
-        canvas.width = portrait ? 540 : 960;
-        canvas.height = portrait ? 960 : 540;
-      });
-
-      document.getElementById('btn-full').addEventListener('click', () => {
-        if (!document.fullscreenElement) stageFrame.requestFullscreen?.();
-        else document.exitFullscreen?.();
-      });
-
-      document.getElementById('progress-wrap').addEventListener('click', (e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        currentTime = Math.max(0, Math.min(DURATION, ((e.clientX - r.left) / r.width) * DURATION));
-      });
-
-      document.getElementById('tl-tracks').addEventListener('click', (e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        currentTime = Math.max(0, Math.min(DURATION, ((e.clientX - r.left) / r.width) * DURATION));
-      });
-
-      // Deterministic coffee beans particles
-      const beans = Array.from({ length: 24 }, (_, i) => ({
-        angle: (i / 24) * Math.PI * 2,
-        radius: 0.22 + (i % 5) * 0.085,
-        speed: 0.55 + (i % 3) * 0.28,
-        size: 6 + (i % 4) * 3,
-      }));
-
-      // Render Stage Canvas
-      function renderStage(t) {
-        const w = canvas.width;
-        const h = canvas.height;
-        const cx = w / 2;
-        const cy = h / 2;
-
-        const shakeAmt = (params.shake / 100) * (t < 6 ? 5 : 1.5);
-        const sx = Math.sin(t * 48) * shakeAmt;
-        const sy = Math.cos(t * 41) * shakeAmt;
-        const scale = params.scale / 100;
-        const warm = params.warmth / 100;
-        const glow = params.glow / 100;
-
-        ctx.save();
-        ctx.clearRect(0, 0, w, h);
-
-        // Background gradient
-        const grad = ctx.createRadialGradient(cx, cy, 40, cx, cy, Math.max(w, h) * 0.72);
-        if (t < 4.2) {
-          grad.addColorStop(0, `rgba(${Math.round(120 + warm * 80)}, 72, 22, 1)`);
-          grad.addColorStop(1, '#09090B');
-        } else if (t < 8.5) {
-          grad.addColorStop(0, `rgba(${Math.round(150 + warm * 60)}, 88, 28, 1)`);
-          grad.addColorStop(1, '#120C08');
-        } else {
-          grad.addColorStop(0, '#3B2314');
-          grad.addColorStop(1, '#09090B');
-        }
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-
-        ctx.translate(cx + sx, cy + sy);
-        ctx.scale(scale, scale);
-
-        // Subtle grid lines
-        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-        ctx.lineWidth = 1;
-        for (let i = -5; i <= 5; i++) {
-          ctx.beginPath();
-          ctx.moveTo(i * (w / 10), -h / 2);
-          ctx.lineTo(i * (w / 10), h / 2);
-          ctx.stroke();
-        }
-
-        // Orbiting coffee beans (when placed or t > 0.8)
-        if (t >= 0.8) {
-          beans.forEach(b => {
-            const a = b.angle + t * b.speed;
-            const bx = Math.cos(a) * w * b.radius;
-            const by = Math.sin(a) * h * b.radius * 0.72;
-            ctx.save();
-            ctx.translate(bx, by);
-            ctx.rotate(a + 0.7);
-            ctx.fillStyle = '#451A03';
-            ctx.beginPath();
-            ctx.ellipse(0, 0, b.size * 1.4, b.size * 0.85, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = `rgba(245, 158, 11, ${0.35 + glow * 0.45})`;
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.moveTo(-b.size * 0.9, 0);
-            ctx.quadraticCurveTo(0, b.size * 0.28, b.size * 0.9, 0);
-            ctx.stroke();
-            ctx.restore();
-          });
-        }
-
-        // Phase 1: Kinetic Hook Typography (0.0 – 4.2s)
-        if (t < 4.2) {
-          const words = ['YOUR', 'CUT', 'IS', 'LIVE'];
-          const idx = Math.min(words.length - 1, Math.floor(t / 0.95));
-          const local = (t % 0.95) / 0.95;
-          const pop = 1 + Math.max(0, (1 - local * 3.5)) * 0.35;
-
-          ctx.save();
-          ctx.scale(pop, pop);
-          ctx.font = `900 ${Math.round(Math.min(w, h) * 0.26)}px Impact, sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.shadowColor = `rgba(245, 158, 11, ${glow})`;
-          ctx.shadowBlur = 24 * glow;
-          ctx.fillStyle = idx % 2 === 0 ? '#FFFFFF' : '#F59E0B';
-          ctx.fillText(words[idx], 0, 0);
-          ctx.restore();
-
-          // Small kicker above
-          ctx.font = `700 ${Math.round(Math.min(w, h) * 0.032)}px monospace`;
-          ctx.fillStyle = 'rgba(255,255,255,0.72)';
-          ctx.textAlign = 'center';
-          ctx.fillText('MULTI-AGENT AUTO-ASSEMBLY', 0, -Math.min(w, h) * 0.22);
-        }
-
-        // Phase 2: Espresso Pressure Gauge + Cup Carousel (4.2 – 8.5s)
-        else if (t < 8.5) {
-          const p = (t - 4.2) / 4.3;
-          const cups = [
-            { label: 'SPANISH LATTE', color: '#FDE68A' },
-            { label: 'DARK ROAST',    color: '#F59E0B' },
-            { label: 'MATCHA SHOT',   color: '#4ADE80' },
-          ];
-          const activeCup = Math.min(cups.length - 1, Math.floor(p * cups.length));
-
-          // Pressure gauge ring
-          ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-          ctx.lineWidth = 8;
-          ctx.beginPath();
-          ctx.arc(0, -10, Math.min(w, h) * 0.27, 0, Math.PI * 2);
-          ctx.stroke();
-
-          ctx.strokeStyle = '#F59E0B';
-          ctx.lineWidth = 8;
-          ctx.shadowColor = '#F59E0B';
-          ctx.shadowBlur = 18 * glow;
-          ctx.beginPath();
-          ctx.arc(0, -10, Math.min(w, h) * 0.27, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (0.25 + p * 0.72));
-          ctx.stroke();
-          ctx.shadowBlur = 0;
-
-          // Center mug silhouette
-          const cupW = Math.min(w, h) * 0.18;
-          const cupH = Math.min(w, h) * 0.2;
-          ctx.fillStyle = cups[activeCup].color;
-          ctx.fillRect(-cupW / 2, -cupH / 2 - 4, cupW, cupH);
-          ctx.fillStyle = '#09090B';
-          ctx.font = `900 ${Math.round(cupH * 0.24)}px Impact, sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('KAPE', 0, -4);
-
-          // Gauge badges
-          ctx.font = `700 ${Math.round(Math.min(w, h) * 0.036)}px monospace`;
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillText('9 BAR  •  93°C', 0, Math.min(w, h) * 0.28);
-          ctx.fillStyle = '#F59E0B';
-          ctx.fillText(cups[activeCup].label, 0, -Math.min(w, h) * 0.34);
-        }
-
-        // Phase 3: Clean Outro Logo Lockup (8.5 – 12.0s)
-        else {
-          const p = Math.min(1, (t - 8.5) / 0.8);
-          const s = 0.82 + 0.18 * (1 - Math.pow(1 - p, 3));
-          ctx.save();
-          ctx.scale(s, s);
-          const box = Math.min(w, h) * 0.26;
-          ctx.strokeStyle = '#F59E0B';
-          ctx.lineWidth = 6;
-          ctx.shadowColor = `rgba(245,158,11,${glow})`;
-          ctx.shadowBlur = 28 * glow;
-          ctx.strokeRect(-box / 2, -box / 2 - 22, box, box);
-
-          ctx.fillStyle = '#FFFFFF';
-          ctx.font = `900 ${Math.round(box * 0.62)}px Impact, sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('A', 0, -20);
-
-          ctx.shadowBlur = 0;
-          ctx.font = `900 ${Math.round(Math.min(w, h) * 0.095)}px Impact, sans-serif`;
-          ctx.fillText('ANDROMEDA CUT', 0, box * 0.56);
-          ctx.font = `600 ${Math.round(Math.min(w, h) * 0.028)}px monospace`;
-          ctx.fillStyle = '#A1A1AA';
-          ctx.fillText('LIVE MULTI-AGENT STUDIO • 0 TOKENS', 0, box * 0.78);
-          ctx.restore();
-        }
-
-        ctx.restore();
-      }
-
-      // Main animation loop
-      function tick(now) {
-        const dt = Math.min(0.05, (now - lastFrame) / 1000);
-        lastFrame = now;
-
-        if (playing) {
-          currentTime += dt;
-          if (currentTime > DURATION) {
-            currentTime = 0;
-          }
-        }
-
-        // Fire scripted asset placements during the first 6 seconds
-        ASSETS.forEach(asset => {
-          if (currentTime >= asset.at && !placedIds.has(asset.id)) {
-            triggerAssetPlacement(asset, false);
-          }
-        });
-
-        // Fire scripted Inspector slider tweaks during the first 6 seconds
-        PARAM_EVENTS.forEach(ev => {
-          const key = `${ev.at}-${ev.key}`;
-          if (currentTime >= ev.at && !firedParams.has(key)) {
-            firedParams.add(key);
-            setSliderAnimated(ev);
-          }
-        });
-
-        // Update assembly status pill
-        if (currentTime >= 6.0) {
-          assemblyPill.textContent = '✓ ASSEMBLY COMPLETE';
-          assemblyPill.classList.add('done');
-          stageBadge.textContent = 'CAM-01 • PREVIEW PLAYBACK';
-          // Fade out idle cursors softly after 6.5s
-          if (currentTime > 6.5) {
-            Object.values(cursorEls).forEach(el => { el.style.opacity = '0.28'; });
-          }
-        }
-
-        // Update timecode & playhead
-        const pct = (currentTime / DURATION) * 100;
-        timecodeEl.textContent = `00:${currentTime.toFixed(2).padStart(5, '0')} / 00:${DURATION.toFixed(2)}`;
-        progressFill.style.width = `${pct}%`;
-        playheadEl.style.left = `${pct}%`;
-
-        renderStage(currentTime);
-        requestAnimationFrame(tick);
-      }
-
-      // Empty Stage Prompt Builder (replaces hardcoded coffee demo)
-      const emptyOverlay = document.getElementById('empty-overlay');
-      const promptInput = document.getElementById('prompt-input');
-      const btnBuild = document.getElementById('btn-build');
-      const projectPill = document.getElementById('project-pill');
-      const assetCountEl = document.getElementById('asset-count');
-
-      let startedLoop = false;
-
-      function buildAssetsFromPrompt(raw) {
-        const clean = (raw || 'MY VIDEO').trim();
-        const projectTitle = clean.toUpperCase().slice(0, 26);
-        const parts = clean.toUpperCase().split(/\s+/).filter(Boolean);
-        const hw = [
-          parts[0] || 'INTRO',
-          parts[1] || 'SCENE',
-          parts[2] || 'CUT',
-          parts[3] || 'LIVE',
+      function renderTasks(tasks) {
+        taskList.innerHTML = '';
+        const list = Array.isArray(tasks) && tasks.length ? tasks : [
+          { name: 'Screen 01 • Read latest-project.json', status: 'done' },
+          { name: 'Screen 02 • Mount Desktop iframe', status: 'active' },
+          { name: 'Screen 04 • Mount Mobile iframe', status: 'active' },
         ];
-        projectPill.textContent = `${projectTitle.replace(/\s+/g, '_')} • 60FPS`;
-
-        ASSETS.length = 0;
-        ASSETS.push(
-          { id: 'bg-1', group: 'SCENES',   label: `${hw[0]} BG`,         sub: '0.0–4.2s', lane: 0, start: 0.0, dur: 4.2, color: '#F59E0B', at: 0.35, agent: 'DIRECTOR' },
-          { id: 'bg-2', group: 'SCENES',   label: `${hw[1]} SCENE`,      sub: '4.2–8.5s', lane: 0, start: 4.2, dur: 4.3, color: '#FB923C', at: 2.15, agent: 'DIRECTOR' },
-          { id: 'bg-3', group: 'SCENES',   label: `OUTRO • ${hw[0]}`,    sub: '8.5–12s',  lane: 0, start: 8.5, dur: 3.5, color: '#EAB308', at: 4.10, agent: 'EDITOR' },
-          { id: 'tx-1', group: 'TYPE',     label: `Hook: "${hw[0]}"`,    sub: 'SPRING',   lane: 1, start: 0.3, dur: 3.8, color: '#FFFFFF', at: 0.90, agent: 'MOTION' },
-          { id: 'tx-2', group: 'TYPE',     label: `Callout: "${hw[1]}"`, sub: 'SLIDE IN', lane: 1, start: 5.0, dur: 3.6, color: '#E4E4E7', at: 3.05, agent: 'MOTION' },
-          { id: 'tx-3', group: 'TYPE',     label: projectTitle.slice(0, 16), sub: 'LOCKUP', lane: 1, start: 8.8, dur: 3.1, color: '#FAFAFA', at: 4.95, agent: 'DIRECTOR' },
-          { id: 'pr-1', group: '3D PROPS', label: `${hw[0]} Particles`,  sub: 'ORBIT',    lane: 2, start: 0.8, dur: 5.2, color: '#22D3EE', at: 1.55, agent: 'MOTION' },
-          { id: 'pr-2', group: '3D PROPS', label: 'Motion Frame FX',     sub: 'KEYFRAME', lane: 2, start: 5.4, dur: 4.0, color: '#38BDF8', at: 3.55, agent: 'EDITOR' },
-          { id: 'sf-1', group: 'AUDIO',    label: 'Whoosh + Click FX',   sub: '-11 DB',   lane: 3, start: 0.2, dur: 6.0, color: '#22C55E', at: 2.60, agent: 'SFX' },
-          { id: 'bg-m', group: 'AUDIO',    label: 'Background Beat Bed', sub: '-17 DB',   lane: 4, start: 0.0, dur: 12.0, color: '#A1A1AA', at: 5.35, agent: 'SFX' },
-        );
-
-        libraryEl.innerHTML = '';
-        assetCountEl.textContent = `${ASSETS.length} ASSETS`;
-        const dynGroups = [...new Set(ASSETS.map(a => a.group))];
-        dynGroups.forEach(g => {
-          const lbl = document.createElement('div');
-          lbl.className = 'lib-group-label';
-          lbl.textContent = g;
-          libraryEl.appendChild(lbl);
-          ASSETS.filter(a => a.group === g).forEach(asset => {
-            const card = document.createElement('div');
-            card.className = 'asset-card';
-            card.id = `card-${asset.id}`;
-            card.innerHTML = `
-              <div class="asset-swatch" style="background:${asset.color}">${asset.group.slice(0,2)}</div>
-              <div class="asset-meta">
-                <div class="asset-name">${asset.label}</div>
-                <div class="asset-sub">${asset.sub}</div>
-              </div>
-            `;
-            card.addEventListener('click', () => triggerAssetPlacement(asset, true));
-            libraryEl.appendChild(card);
-          });
+        list.forEach(t => {
+          const item = document.createElement('div');
+          item.className = 'task-item';
+          const cls = t.status === 'done' ? 'done' : t.status === 'active' ? 'active' : '';
+          item.innerHTML = `<span>${t.name}</span><span class="task-badge ${cls}">${t.status}</span>`;
+          taskList.appendChild(item);
         });
+      }
 
-        emptyOverlay.style.display = 'none';
-        resetAssembly();
-        if (!startedLoop) {
-          startedLoop = true;
-          requestAnimationFrame(tick);
+      async function syncManifest() {
+        try {
+          const res = await fetch(`latest-project.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          pill.textContent = (data.title || 'UNTITLED').toUpperCase();
+          specTitle.textContent = data.title || 'EMPTY STAGE';
+          specType.textContent = data.type || 'ready';
+          specEntry.textContent = data.entry || '—';
+          specSummary.textContent = data.summary || '—';
+          specUpdated.textContent = data.updatedAt || '—';
+          syncStatus.textContent = 'SYNCED';
+          renderTasks(data.tasks);
+          loadRealPreview(data.entry);
+          addLog('Synced latest-project.json', 'done');
+        } catch (err) {
+          syncStatus.textContent = 'FILE MODE';
+          renderTasks();
+          addLog('Note: Opening via file:// blocks fetch(). Use local server/Vercel for auto-sync.', 'active');
         }
       }
 
-      btnBuild.addEventListener('click', () => buildAssetsFromPrompt(promptInput.value));
-      promptInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') buildAssetsFromPrompt(promptInput.value);
+      document.getElementById('btn-reload').addEventListener('click', syncManifest);
+      document.getElementById('btn-load-url').addEventListener('click', () => {
+        const val = customUrlInput.value.trim();
+        if (!val) return;
+        specEntry.textContent = val;
+        loadRealPreview(val);
       });
+      customUrlInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('btn-load-url').click();
+      });
+
+      syncManifest();
     })();
   </script>
 </body>
