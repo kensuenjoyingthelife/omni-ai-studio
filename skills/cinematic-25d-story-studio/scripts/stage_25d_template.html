@@ -93,8 +93,9 @@
       ctx.save();
       ctx.filter = `blur(${dofBlur}px)`;
 
-      // Back wall / sky gradient
-      const bgGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+      // Back wall / sky gradient (overscanned 1.4x so LS zoom & pans have 0 black margins)
+      const OX = -160, OW = W + 320;
+      const bgGrad = ctx.createLinearGradient(0, -140, 0, groundY);
       if (isNight) {
         bgGrad.addColorStop(0, '#1e293b');
         bgGrad.addColorStop(1, '#334155');
@@ -103,7 +104,7 @@
         bgGrad.addColorStop(1, theme.indoor ? theme.wall : theme.sky[1]);
       }
       ctx.fillStyle = bgGrad;
-      ctx.fillRect(-40, -40, W + 80, groundY + 60);
+      ctx.fillRect(OX, -140, OW, groundY + 180);
 
       // Architectural backdrop details (soft rounded vector shapes, never boxy cubes)
       const strokeInk = isNight ? '#172030' : '#4a454d';
@@ -113,16 +114,16 @@
       if (theme.indoor) {
         // Wainscoting / baseboard trim
         ctx.fillStyle = isNight ? '#243247' : theme.wall;
-        ctx.fillRect(0, groundY - 110, W, 110);
+        ctx.fillRect(OX, groundY - 120, OW, 120);
         ctx.beginPath();
-        ctx.moveTo(0, groundY - 110);
-        ctx.lineTo(W, groundY - 110);
+        ctx.moveTo(OX, groundY - 120);
+        ctx.lineTo(OX + OW, groundY - 120);
         ctx.strokeStyle = 'rgba(40,32,42,0.18)';
         ctx.stroke();
 
         // Framed window on upper left
         if (theme.window) {
-          const wx = W * 0.12, wy = H * 0.18, ww = 150, wh = 190;
+          const wx = W * 0.12, wy = H * 0.18, ww = 155, wh = 195;
           roundedRect(ctx, wx, wy, ww, wh, 12);
           ctx.fillStyle = isNight ? '#1d3557' : '#dff1ff';
           ctx.fill();
@@ -135,51 +136,49 @@
           ctx.stroke();
         }
         // Wall shelf / framed board on right
-        roundedRect(ctx, W * 0.62, H * 0.23, 175, 110, 10);
+        roundedRect(ctx, W * 0.60, H * 0.22, 180, 112, 10);
         ctx.fillStyle = isNight ? '#2d3f59' : '#f8f3eb';
         ctx.fill();
         ctx.lineWidth = 3;
         ctx.strokeStyle = theme.trim;
         ctx.stroke();
       } else if (theme.road) {
-        // Soft distant city/town silhouettes + trees
+        // Soft distant city/town silhouettes
         ctx.fillStyle = isNight ? '#26354a' : '#b7cadb';
-        for (let i = 0; i < 6; i++) {
-          const bx = i * 135 - 20, bh = 150 + (i % 3) * 55;
-          roundedRect(ctx, bx, groundY - bh - 45, 115, bh + 45, 10);
+        for (let i = -1; i < 8; i++) {
+          const bx = i * 135 - 20, bh = 165 + (Math.abs(i) % 3) * 55;
+          roundedRect(ctx, bx, groundY - bh - 45, 118, bh + 45, 10);
           ctx.fill();
         }
         // Sidewalk curb
         ctx.fillStyle = isNight ? '#475569' : '#c8c4bc';
-        ctx.fillRect(0, groundY - 36, W, 36);
+        ctx.fillRect(OX, groundY - 38, OW, 38);
       } else {
-        // Soft rounded hills & foliage silhouettes (no circle-cluster blobs)
         ctx.fillStyle = '#9fd18b';
         ctx.beginPath();
-        ctx.moveTo(-20, groundY);
-        ctx.quadraticCurveTo(W * 0.28, groundY - 170, W * 0.58, groundY - 65);
-        ctx.quadraticCurveTo(W * 0.82, groundY - 145, W + 30, groundY - 40);
-        ctx.lineTo(W + 30, groundY);
+        ctx.moveTo(OX, groundY);
+        ctx.quadraticCurveTo(W * 0.28, groundY - 180, W * 0.58, groundY - 65);
+        ctx.quadraticCurveTo(W * 0.85, groundY - 150, OX + OW, groundY - 40);
+        ctx.lineTo(OX + OW, groundY);
         ctx.closePath();
         ctx.fill();
       }
       ctx.restore();
 
-      // Perspective floor plane
-      const floorGrad = ctx.createLinearGradient(0, groundY, 0, H);
+      // Perspective floor plane (overscanned)
+      const floorGrad = ctx.createLinearGradient(0, groundY, 0, H + 160);
       floorGrad.addColorStop(0, isNight ? '#293548' : theme.floor);
       floorGrad.addColorStop(1, isNight ? '#1b2433' : theme.trim);
       ctx.fillStyle = floorGrad;
-      ctx.fillRect(0, groundY, W, H - groundY);
+      ctx.fillRect(OX, groundY, OW, H - groundY + 180);
 
       if (theme.road) {
-        // Dashed road lane markings
         ctx.strokeStyle = 'rgba(255, 248, 220, 0.65)';
         ctx.lineWidth = 5;
         ctx.setLineDash([34, 28]);
         ctx.beginPath();
-        ctx.moveTo(0, groundY + 74);
-        ctx.lineTo(W, groundY + 74);
+        ctx.moveTo(OX, groundY + 78);
+        ctx.lineTo(OX + OW, groundY + 78);
         ctx.stroke();
         ctx.setLineDash([]);
       }
@@ -190,7 +189,7 @@
       ao.addColorStop(0.5, 'rgba(20, 16, 28, 0.22)');
       ao.addColorStop(1, 'rgba(20, 16, 28, 0)');
       ctx.fillStyle = ao;
-      ctx.fillRect(0, groundY - 18, W, 52);
+      ctx.fillRect(OX, groundY - 18, OW, 52);
 
       // v3.1 Window light shaft + drifting dust motes
       if (theme.indoor && theme.window) {
@@ -639,12 +638,13 @@
         ctx.beginPath(); ctx.arc(puffX, bh + 12, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.arc(puffX + (anchor.x > bx ? 10 : -10), bh + 26, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-        // Mini prop + mini label inside thought cloud
+        // Mini prop on left + crisp label on right inside thought cloud (0 overlap)
         const sc = pop.scene || {};
-        drawPropIcon(ctx, sc.obj || 'scooter', bw * 0.36, bh * 0.78, 0.52, 1, { run: true, t });
+        drawPropIcon(ctx, sc.obj || 'scooter', bw * 0.26, bh * 0.78, 0.46, 1, { run: true, t });
         ctx.fillStyle = '#241726';
-        ctx.font = '700 15px sans-serif';
-        ctx.fillText(String(pop.text || 'REMEMBER').slice(0, 14), bw * 0.52, bh * 0.52);
+        ctx.font = '800 14px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(String(pop.text || 'REMEMBER').slice(0, 12), bw * 0.49, bh * 0.56);
       } else if (pop.kind === 'speech_bubble') {
         ctx.fillStyle = pop.shout ? '#fff1f2' : '#ffffff';
         ctx.strokeStyle = pop.shout ? '#e11d48' : '#241726';
@@ -748,7 +748,7 @@
 
       // Silky Spline Camera (Rule 7 & 16: easeInOutSine lateral glide + dolly zoom + MCU close-ups)
       const cam = beat.cam || {};
-      const baseZoom = cam.size === 'MCU' ? 1.46 : (cam.size === 'CU' ? 1.62 : (cam.size === 'LS' ? 0.92 : 1.04));
+      const baseZoom = cam.size === 'MCU' ? 1.52 : (cam.size === 'CU' ? 1.68 : (cam.size === 'LS' ? 0.96 : 1.08));
       const zoomEnd = (cam.move || '').includes('push_in') ? baseZoom * 1.07 : baseZoom;
       const z = lerp(baseZoom, zoomEnd, smoothU);
       const panDir = (cam.move || '').includes('pan_left') ? -1 : 1;
@@ -761,15 +761,18 @@
 
       const groundY = drawEnvironment(beat, t, z);
 
-      // Layer 2: Background & furniture props
+      // Layer 2: Background & furniture props (auto-mount laptop onto desk surface!)
+      const hasDesk = (beat.props || []).find(p => p.k === 'desk' || p.k === 'workbench');
       (beat.props || []).forEach(pr => {
         if (pr.ride) return;
         const px = W * 0.5 + (pr.x || 0) * (W * 0.34);
-        drawContactShadow(px, groundY, 36 * (pr.s || 0.8), 9, 0.2);
-        drawPropIcon(ctx, pr.k, px, groundY, pr.s || 0.85, pr.flip ? -1 : 1, { t });
+        const ps = (pr.s || 0.85) * 1.18;
+        const py = (pr.k === 'laptop' && hasDesk) ? (groundY - 74 * ((hasDesk.s || 0.85) * 1.18)) : groundY;
+        if (py === groundY) drawContactShadow(px, groundY, 36 * ps, 9, 0.2);
+        drawPropIcon(ctx, pr.k, px, py, ps, pr.flip ? -1 : 1, { t });
       });
 
-      // Layer 3-4: Ground-locked / Mounted / Seated Characters (with Overlap Spacing Guard)
+      // Layer 3-4: Ground-locked / Mounted / Seated Characters (Overlap Spacing Guard)
       const headBoxes = [];
       const charMap = {};
       const chars = beat.chars || [];
@@ -778,10 +781,10 @@
         let cx = W * 0.5 + (ch.x || 0) * (W * 0.34) + travelOffset;
         if (idx > 0) {
           const prevX = charMap[chars[idx - 1].id]?.x ?? -999;
-          if (Math.abs(cx - prevX) < 112) cx = prevX + 116; // Rule 15 v3.1 min_dx >= 110px
+          if (Math.abs(cx - prevX) < 125) cx = prevX + 130; // Rule 15 v3.1 min_dx >= 110px
         }
         const castDef = (SCENE.cast && SCENE.cast[ch.id]) || {};
-        const drawn = drawCharacter(ch, castDef, cx, groundY, t, castDef.look?.scale || 1.0);
+        const drawn = drawCharacter(ch, castDef, cx, groundY, t, (castDef.look?.scale || 1.0) * 1.24);
         headBoxes.push(drawn.headBox);
         charMap[ch.id] = drawn;
       });
