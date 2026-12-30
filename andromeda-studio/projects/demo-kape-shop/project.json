@@ -1,0 +1,25 @@
+{
+  "title": "DEMO: Kape Shop",
+  "type": "app",
+  "entry": "index.html",
+  "updatedAt": "2026-12-30T12:41:30Z",
+  "logs": [
+    { "time": "12:41", "msg": "Created DEMO test scenario: Kape Shop menu app" },
+    { "time": "12:41", "msg": "Added interactive Add-to-Order counter inside CAM 01" },
+    { "time": "12:41", "msg": "Set 1 pending stack layer and 1 intentional QA fail to demo gate colors" }
+  ],
+  "files": [
+    { "path": "andromeda-studio/projects/demo-kape-shop/index.html" },
+    { "path": "andromeda-studio/projects/demo-kape-shop/project.json" }
+  ],
+  "stack": [
+    { "layer": "UI", "value": "HTML5 + CSS Grid (auto-fit)", "status": "ready" },
+    { "layer": "Logic", "value": "Vanilla JS cart counter", "status": "ready" },
+    { "layer": "Payment", "value": "No live gateway (DEMO only)", "status": "pending" }
+  ],
+  "checks": [
+    { "name": "Menu cards & Add button work", "status": "pass", "note": "Click Add inside CAM 01 to increment Order total" },
+    { "name": "Desktop / Mobile 375px layout", "status": "pass", "note": "Responsive CSS Grid stacks cleanly on Mobile toggle" },
+    { "name": "Live payment checkout", "status": "fail", "note": "Intentional DEMO fail — shows red gate instead of fake SIGNED OFF" }
+  ]
+}

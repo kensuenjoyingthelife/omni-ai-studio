@@ -1,5 +1,11 @@
 [
   {
+    "slug": "demo-kape-shop",
+    "title": "DEMO: Kape Shop",
+    "type": "app",
+    "updatedAt": "2026-12-30T12:41:30Z"
+  },
+  {
     "slug": "andromeda-studio-v4",
     "title": "Andromeda Studio v4",
     "type": "app",

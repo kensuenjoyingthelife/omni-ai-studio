@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEMO: Kape Shop</title>
+<style>
+  :root { color-scheme: dark; --bg: #0f0e0d; --card: #1a1816; --line: #2e2a26; --ink: #f5f2ed; --dim: #a69f96; --accent: #d97706; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 14px/1.5 system-ui, -apple-system, sans-serif; padding: 16px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 18px; letter-spacing: 0.04em; }
+  .tag { font: 600 10px/1 ui-monospace, monospace; background: var(--accent); color: #0f0e0d; padding: 4px 6px; border-radius: 2px; }
+  .cart { font: 600 12px/1 ui-monospace, monospace; border: 1px solid var(--line); padding: 6px 10px; border-radius: 2px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 2px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .name { font-weight: 600; font-size: 15px; }
+  .price { color: var(--dim); font: 13px ui-monospace, monospace; }
+  button { margin-top: auto; background: var(--ink); color: var(--bg); border: 0; border-radius: 2px; padding: 8px 10px; font: 600 12px ui-monospace, monospace; cursor: pointer; }
+  button:hover { background: #e5e0d8; }
+</style>
+</head>
+<body>
+  <header>
+    <div><span class="tag">DEMO</span><h1>Kape Shop</h1></div>
+    <div class="cart" id="cart">Order: 0 · ₱0</div>
+  </header>
+  <main class="grid">
+    <div class="card"><div class="name">Iced Spanish Latte</div><div class="price">₱145</div><button type="button" data-p="145">Add</button></div>
+    <div class="card"><div class="name">Barako Americano</div><div class="price">₱95</div><button type="button" data-p="95">Add</button></div>
+    <div class="card"><div class="name">Matcha Espresso</div><div class="price">₱165</div><button type="button" data-p="165">Add</button></div>
+    <div class="card"><div class="name">Ensaymada Toast</div><div class="price">₱110</div><button type="button" data-p="110">Add</button></div>
+  </main>
+<script>
+  let count = 0, total = 0;
+  document.querySelectorAll('button[data-p]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      count += 1;
+      total += Number(btn.dataset.p);
+      document.getElementById('cart').textContent = 'Order: ' + count + ' · ₱' + total;
+    });
+  });
+</script>
+</body>
+</html>
