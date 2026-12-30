@@ -1556,12 +1556,24 @@
           renderAll();
           return;
         }
+        const pullStaticSnapshot = () => {
+          fetch(`./live_state.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null).then(snap => {
+            if (snap && snap.version === '4.0-live') { live = snap; renderAll(); }
+          }).catch(() => {});
+        };
+
         fetch('/api/state').then(r => r.ok ? r.json() : null).then(snap => {
           if (snap && snap.version === '4.0-live') { live = snap; renderAll(); }
-        }).catch(() => {});
+          else pullStaticSnapshot();
+        }).catch(pullStaticSnapshot);
 
+        let fallbackTimer = null;
         const es = new EventSource('/api/stream');
-        es.onopen = () => { ui.sseConnected = true; renderAll(); };
+        es.onopen = () => {
+          ui.sseConnected = true;
+          if (fallbackTimer) { clearInterval(fallbackTimer); fallbackTimer = null; }
+          renderAll();
+        };
         es.onmessage = ev => {
           try {
             const next = JSON.parse(ev.data);
@@ -1572,7 +1584,13 @@
             }
           } catch {}
         };
-        es.onerror = () => { ui.sseConnected = false; renderAll(); };
+        es.onerror = () => {
+          ui.sseConnected = false;
+          es.close();
+          pullStaticSnapshot();
+          if (!fallbackTimer) fallbackTimer = setInterval(pullStaticSnapshot, 5000);
+          renderAll();
+        };
       }
 
       setViewMode('lobby', false);
