@@ -1,1000 +1,1589 @@
-<!doctype html>
-<html lang="tl">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Andromeda</title>
-<meta name="theme-color" content="#09090B">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" href="icons/app-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preload" href="anton-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="manifest" href="manifest.webmanifest">
-<style>
-@font-face {
-  font-family: "Anton";
-  src: url("anton-latin.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-:root {
-  color-scheme: dark;
-  --bg: #09090B;
-  --panel: #101012;
-  --surface: #16161A;
-  --line: #242429;
-  --line-hover: #52525B;
-  --ink: #FFFFFF;
-  --silver: #A1A1AA;
-  --dim: #71717A;
-  --ok: #22C55E;
-  --warn: #F59E0B;
-  --bad: #EF4444;
-  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --display: "Anton", "Arial Narrow", sans-serif;
-  --radius: 2px;
-}
-
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-}
-
-::selection {
-  background: var(--ink);
-  color: var(--bg);
-}
-
-:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-
-* {
-  scrollbar-color: #2E2E36 var(--panel);
-  scrollbar-width: thin;
-}
-
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: var(--panel);
-}
-::-webkit-scrollbar-thumb {
-  background: #2E2E36;
-  border-radius: 0;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #3F3F46;
-}
-
-html, body {
-  background: var(--bg);
-  color: var(--ink);
-  font: 400 14px/1.45 var(--sans);
-  -webkit-font-smoothing: antialiased;
-}
-
-header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  align-items: center;
-  padding: 8px 16px;
-  background: var(--bg);
-  border-bottom: 1px solid var(--line);
-  flex: none;
-}
-
-.brand {
-  font: 400 22px/1 var(--display);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink);
-  flex: none;
-}
-
-.ctl {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.picker-wrap {
-  min-width: 0;
-  flex: 0 1 auto;
-}
-
-button, select, .cam-link {
-  font: 400 12px/1.2 var(--mono);
-  color: var(--ink);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 6px 10px;
-  min-height: 32px;
-  cursor: pointer;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
-}
-
-button:hover:not(:disabled),
-select:hover:not(:disabled),
-.cam-link:hover {
-  border-color: var(--line-hover);
-  background: var(--surface);
-}
-
-button:disabled,
-select:disabled {
-  color: var(--dim);
-  cursor: not-allowed;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-button[aria-pressed="true"],
-button[aria-pressed="true"]:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
-  font-weight: 600;
-}
-
-button[aria-pressed="true"]:hover:not(:disabled) {
-  background: #E4E4E7;
-  border-color: #E4E4E7;
-}
-
-select {
-  max-width: min(280px, 60vw);
-  min-width: 0;
-  text-overflow: ellipsis;
-}
-
-.badge {
-  font: 600 11px/1 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--silver);
-  padding: 5px 8px;
-  border-radius: var(--radius);
-  font-variant-numeric: tabular-nums;
-}
-
-.meta {
-  font: 400 12px/1.2 var(--mono);
-  color: var(--dim);
-  margin-inline-start: auto;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.refresh-icon {
-  width: 14px;
-  height: 14px;
-  flex: none;
-}
-
-nav.gate {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1px;
-  background: var(--line);
-  border-bottom: 1px solid var(--line);
-  flex: none;
-}
-
-nav.gate a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  background: var(--bg);
-  color: var(--silver);
-  text-decoration: none;
-  font: 400 11px/1.2 var(--mono);
-  letter-spacing: 0.06em;
-  min-width: 0;
-  transition: background-color 140ms ease, color 140ms ease;
-}
-
-nav.gate a:hover {
-  background: var(--surface);
-  color: var(--ink);
-}
-
-.gate-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.gate-stat {
-  margin-inline-start: auto;
-  font-variant-numeric: tabular-nums;
-  color: var(--dim);
-  flex: none;
-}
-
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--dim);
-  flex: none;
-}
-
-.dot.ok { background: var(--ok); }
-.dot.warn { background: var(--warn); }
-.dot.bad { background: var(--bad); }
-
-main {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1px;
-  background: var(--line);
-}
-
-section {
-  background: var(--panel);
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  scroll-margin-top: 8px;
-}
-
-.cam-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 12px;
-  min-height: 40px;
-  border-bottom: 1px solid var(--line);
-  background: var(--panel);
-  flex: none;
-}
-
-.cam-head h2 {
-  font: 400 12px/1.2 var(--mono);
-  color: var(--silver);
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.cam-meta {
-  font: 400 11px/1.2 var(--mono);
-  color: var(--dim);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.cam-tools {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex: none;
-}
-
-.cam-tools button,
-.cam-tools .cam-link {
-  min-height: 24px;
-  padding: 4px 8px;
-  font-size: 11px;
-}
-
-.body {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  padding: 12px;
-  scrollbar-gutter: stable;
-  overscroll-behavior: contain;
-}
-
-.empty {
-  height: 100%;
-  min-height: 120px;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  color: var(--dim);
-  font: 400 16px/1.2 var(--display);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-align: center;
-}
-
-#cam1 .body {
-  padding: 0;
-  display: flex;
-  align-items: stretch;
-  justify-content: center;
-  background: var(--bg);
-  overflow: hidden;
-}
-
-#cam1 iframe {
-  border: 0;
-  flex: 1 1 auto;
-  width: 100%;
-  height: 100%;
-  display: block;
-  background: var(--bg);
-}
-
-#cam1.mobile iframe {
-  flex: 0 1 375px;
-  width: 375px;
-  max-width: 100%;
-  border-inline: 1px solid var(--line);
-}
-
-#cam1 video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  background: #000;
-}
-
-.sub {
-  font: 600 11px/1.2 var(--mono);
-  color: var(--dim);
-  letter-spacing: 0.08em;
-  margin: 16px 0 4px;
-  font-variant-numeric: tabular-nums;
-}
-
-.sub:first-child {
-  margin-top: 0;
-}
-
-ul {
-  list-style: none;
-  padding: 0;
-}
-
-li {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid #18181B;
-  font: 400 12px/1.45 var(--mono);
-  overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
-}
-
-li:last-child {
-  border-bottom: 0;
-}
-
-.log-time {
-  color: var(--dim);
-  flex: none;
-  min-width: 44px;
-}
-
-.layer-key {
-  color: var(--dim);
-  flex: 0 0 112px;
-  text-transform: uppercase;
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  padding-top: 1px;
-}
-
-.row-val {
-  flex: 1;
-  min-width: 0;
-  color: var(--ink);
-}
-
-.row-val.stack-val {
-  color: var(--silver);
-}
-
-.check-copy {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.check-name {
-  color: var(--ink);
-}
-
-.check-note {
-  color: var(--dim);
-  font-size: 11px;
-}
-
-.pill {
-  font: 600 11px/1 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 4px 6px;
-  border-radius: var(--radius);
-  border: 1px solid currentColor;
-  flex: none;
-  height: fit-content;
-}
-
-.s-ready, .s-pass { color: var(--ok); }
-.s-pending { color: var(--warn); }
-.s-fail { color: var(--bad); }
-
-.verdict-bar {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 8px;
-  margin-bottom: 4px;
-  border-bottom: 1px solid var(--line);
-}
-
-.verdict {
-  font: 400 20px/1 var(--display);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.verdict-count {
-  font: 400 12px/1 var(--mono);
-  color: var(--dim);
-  font-variant-numeric: tabular-nums;
-}
-
-.hidden {
-  display: none !important;
-}
-
-@media (min-width: 861px) {
-  body {
-    height: 100dvh;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-}
-
-@media (max-width: 860px) {
-  body {
-    min-height: 100dvh;
-    height: auto;
-    overflow: visible;
-    display: flex;
-    flex-direction: column;
-  }
-
-  header {
-    padding: 12px;
-  }
-
-  .picker-wrap {
-    flex: 1 1 100%;
-    order: 3;
-  }
-
-  select {
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .meta {
-    margin-inline-start: 0;
-    width: 100%;
-    order: 4;
-  }
-
-  nav.gate {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  main {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
-    grid-auto-rows: auto;
-  }
-
-  #cam1 {
-    height: 65dvh;
-    min-height: 360px;
-  }
-
-  section:not(#cam1) {
-    min-height: 200px;
-    max-height: 440px;
-  }
-
-  .layer-key {
-    flex: 0 0 96px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090B" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Andromeda" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <title>ANDROMEDA — Live Antigravity Multi-Agent Command Studio</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    @font-face { font-family: 'Anton'; font-style: normal; font-weight: 400; font-display: block; src: url('data:font/woff2;base64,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') format('woff2'); }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      background-color: #09090B;
+      color: #FAFAFA;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      caret-color: #FFFFFF;
+      scrollbar-width: thin;
+      scrollbar-color: #27272A #09090B;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090B; }
+    ::-webkit-scrollbar-thumb { background: #27272A; }
+    :focus-visible { outline: 1px solid #FFFFFF; outline-offset: 2px; }
+
+    .font-display {
+      font-family: 'Anton', sans-serif;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      line-height: 1;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .btn-white {
+      background-color: #FFFFFF;
+      color: #09090B;
+      border: 1px solid #FFFFFF;
+      border-radius: 2px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-white:hover { background-color: #E4E4E7; }
+
+    .btn-line {
+      background-color: transparent;
+      color: #FAFAFA;
+      border: 1px solid #27272A;
+      border-radius: 2px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: border-color 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease;
+    }
+    .btn-line:hover { border-color: #71717A; background-color: #141417; }
+
+    .tag-white {
+      background-color: #FFFFFF;
+      color: #09090B;
+      border-radius: 2px;
+      padding: 2px 6px;
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tag-line {
+      background-color: #121216;
+      color: #D4D4D8;
+      border: 1px solid #27272A;
+      border-radius: 2px;
+      padding: 2px 6px;
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      line-height: 1.2;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .hairline-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #1F1F23;
+    }
+    .hairline-row:last-child { border-bottom: none; }
+
+    .pocket-sim {
+      max-width: 394px !important;
+      margin: 0 auto;
+      border-left: 1px solid #27272A;
+      border-right: 1px solid #27272A;
+      box-shadow: 0 0 0 9999px #030304;
+    }
+    .safe-bottom { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(3px); }
+  </style>
 </head>
-<body>
-<header>
-  <h1 class="brand">ANDROMEDA</h1>
-  <div class="ctl" role="group" aria-label="Filter">
-    <button type="button" data-f="all" aria-pressed="true">All</button>
-    <button type="button" data-f="app" aria-pressed="false">Apps</button>
-    <button type="button" data-f="video" aria-pressed="false">Videos</button>
-  </div>
-  <div class="picker-wrap">
-    <select id="picker" aria-label="Project"></select>
-  </div>
-  <span class="badge" id="type">—</span>
-  <button type="button" id="refreshBtn" aria-label="Refresh">
-    <svg class="refresh-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
-      <path d="M13.5 8A5.5 5.5 0 1 1 12 4.2"/>
-      <path d="M12.5 1.8v2.7H9.8"/>
-    </svg>
-    <span>Refresh</span>
-  </button>
-  <time class="meta" id="updated"></time>
-</header>
+<body class="bg-[#09090B] text-[#FAFAFA] antialiased selection:bg-white selection:text-black">
+  <div id="studioShell" class="w-full min-h-screen flex flex-col max-w-full pb-[60px] md:pb-0">
 
-<nav class="gate" aria-label="Workflow gates">
-  <a href="#cam1"><span class="dot" id="g1"></span><span class="gate-label">01 PREVIEW</span><span class="gate-stat" id="gs1">—</span></a>
-  <a href="#cam2"><span class="dot" id="g2"></span><span class="gate-label">02 CODE &amp; LOGS</span><span class="gate-stat" id="gs2">—</span></a>
-  <a href="#cam3"><span class="dot" id="g3"></span><span class="gate-label">03 TECH STACK</span><span class="gate-stat" id="gs3">—</span></a>
-  <a href="#cam4"><span class="dot" id="g4"></span><span class="gate-label">04 QA GATE</span><span class="gate-stat" id="gs4">—</span></a>
-</nav>
+    <!-- =======================================================================
+         TOP HEADER (REAL SSE BRIDGE STATUS + STUDIO SWITCHER + TOKENS)
+         ======================================================================= -->
+    <header class="w-full bg-[#09090B] border-b border-[#1F1F23] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="sseStatusDot" class="w-2 h-2 rounded-full bg-[#71717A]" title="Bridge connection state"></span>
+        <button type="button" id="brandHomeBtn" class="font-display text-[24px] text-white tracking-wide hover:opacity-85" title="Return to Studio Lobby">ANDROMEDA</button>
+        <span id="headerStudioBadge" class="tag-line">LOBBY</span>
+        <span id="headerLiveTaskStatus" class="text-[12px] font-mono text-[#A1A1AA] truncate hidden sm:inline">IDLE — WAITING FOR ANTIGRAVITY TASK</span>
+      </div>
 
-<main>
-  <section id="cam1" aria-labelledby="cam1Title">
-    <div class="cam-head">
-      <h2 id="cam1Title">CAM 01 · PREVIEW</h2>
-      <div class="cam-tools">
-        <span class="ctl" id="viewCtl">
-          <button type="button" data-v="desktop" aria-pressed="true">Desktop</button>
-          <button type="button" data-v="mobile" aria-pressed="false">Mobile</button>
-        </span>
-        <a id="openEntry" class="cam-link" target="_blank" rel="noopener noreferrer" hidden>Open ↗</a>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="switchOtherStudioBtn" class="hidden btn-line min-h-[34px] px-3 items-center gap-1.5">
+          <span id="switchOtherStudioLabel">App Studio</span>
+        </button>
+        <button type="button" id="goLobbyBtn" class="hidden btn-line min-h-[34px] px-3 items-center gap-1.5">
+          <span>Lobby</span>
+        </button>
+        <button type="button" id="openQuotaBtn" class="btn-line min-h-[34px] px-3 inline-flex items-center gap-1.5 tabular">
+          <span id="hudQuotaSummary">0 tok</span>
+        </button>
+        <button type="button" id="togglePhoneSimBtn" class="hidden md:inline-flex btn-line min-h-[34px] px-3 items-center gap-1.5" title="Preview 390px mobile layout">
+          <span>Phone</span>
+        </button>
+        <button type="button" id="installAppBtn" hidden class="btn-line min-h-[34px] px-3 items-center gap-1.5">
+          <span>Install</span>
+        </button>
+        <button type="button" id="openPwaModalBtn" class="btn-line min-h-[34px] px-2.5 inline-flex items-center" aria-label="Download mobile app or PWA" title="Mobile app &amp; offline download">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         VIEW 1: DUAL-STUDIO LOBBY (100% REAL TELEMETRY — ZERO FAKE DATA)
+         ======================================================================= -->
+    <section id="lobbyView" class="w-full flex-1 px-4 sm:px-8 py-8 max-w-[1380px] mx-auto flex flex-col justify-between gap-8">
+
+      <div class="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-[#1F1F23]">
+        <div class="space-y-3">
+          <div class="flex items-center gap-3">
+            <span id="lobbyBridgeTag" class="tag-line">CONNECTING</span>
+            <span id="lobbyGlobalTaskLine" class="text-[12px] font-mono tracking-[0.12em] uppercase text-[#A1A1AA]">IDLE — WAITING FOR ANTIGRAVITY TASK</span>
+          </div>
+          <h1 class="font-display text-[48px] sm:text-[64px] text-white">CHOOSE STUDIO</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-[13px] font-mono tabular">
+          <div>
+            <span class="text-[#71717A] block text-[11px] uppercase tracking-wider">Real Tokens (Today / All-Time)</span>
+            <span id="lobbyTokensText" class="text-white">0 today · 0 total</span>
+          </div>
+          <button type="button" id="lobbyOpenQuotasBtn" class="btn-line min-h-[40px] px-4 inline-flex items-center gap-2">
+            <span>TOKENS &amp; QUOTAS</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+
+        <!-- STUDIO 01: VIDEO EDITOR STUDIO -->
+        <article class="bg-[#0E0E11] border border-[#1F1F23] p-6 sm:p-7 flex flex-col justify-between gap-6">
+          <div class="space-y-5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="tag-white">01</span>
+                <span class="text-[12px] font-mono tracking-[0.16em] uppercase text-[#A1A1AA]">LIVE VIDEO PRODUCTION BRIDGE</span>
+              </div>
+              <span id="lobbyVidStatusBadge" class="text-[12px] font-mono text-[#71717A]">IDLE</span>
+            </div>
+
+            <div class="space-y-2">
+              <h2 class="font-display text-[38px] sm:text-[46px] text-white">VIDEO EDITOR STUDIO</h2>
+              <p class="text-[14px] text-[#A1A1AA] leading-relaxed">
+                Displays only real renders, real scripts/words.json, real FFmpeg/Remotion logs, and real Frame/LUFS Critic checks streamed from Antigravity.
+              </p>
+            </div>
+
+            <div class="border-t border-[#1F1F23] text-[13px]">
+              <div class="hairline-row">
+                <span class="font-mono text-[12px] tracking-[0.12em] uppercase text-[#71717A]">ACTIVE TASK</span>
+                <span id="lobbyVidTaskText" class="text-white truncate max-w-[300px]">None (Waiting for Antigravity)</span>
+              </div>
+              <div class="hairline-row">
+                <span class="font-mono text-[12px] tracking-[0.12em] uppercase text-[#71717A]">4 LIVE CAMS</span>
+                <span class="text-white">Stage &amp; Pin Note · Script/Logs · Pipeline · 10 Video Agents</span>
+              </div>
+              <div class="hairline-row">
+                <span class="font-mono text-[12px] tracking-[0.12em] uppercase text-[#71717A]">ENGINES READY</span>
+                <span class="text-white">Pinoy 3D Toon · 2.5D · Diorama · Roblox · Higgsfield</span>
+              </div>
+              <div class="hairline-row">
+                <span class="font-mono text-[12px] tracking-[0.12em] uppercase text-[#71717A]">CRITIC GATE</span>
+                <span id="lobbyVidCriticText" class="text-[#71717A] font-mono text-[12px]">IDLE — No render audited yet</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="openVideoStudioBtn" class="w-full btn-white min-h-[48px] px-5 inline-flex items-center justify-center gap-2.5">
+            <span>OPEN VIDEO EDITOR STUDIO</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+          </button>
+        </article>
+
+        <!-- STUDIO 02: APPLICATION STUDIO -->
+        <article class="bg-[#0E0E11] border border-[#1F1F23] p-6 sm:p-7 flex flex-col justify-between gap-6">
+          <div class="space-y-5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="tag-white">02</span>
+                <span class="text-[12px] font-mono tracking-[0.16em] uppercase text-[#A1A1AA]">LIVE SOFTWARE WORKSHOP BRIDGE</span>
+              </div>
+              <span id="lobbyAppStatusBadge" class="text-[12px] font-mono text-[#71717A]">IDLE</span>
+            </div>
+
+            <div class="space-y-2">
+              <h2 class="font-display text-[38px] sm:text-[46px] text-white">APPLICATION STUDIO</h2>
+              <p class="text-[14px] text-[#A1A1AA] leading-relaxed">
+                Displays only real running app servers/screenshots, real file diffs &amp; terminal logs, 12 verified stack layers, and real Playwright DOM Critic checks.
+              </p>
+            </div>
+
+            <div class="border-t border-[#1F1F23] text-[13px]">
+              <div class="hairline-row">
+                <span class="font-mono text-[12px] tracking-[0.12em] uppercase text-[#71717A]">ACTIVE TASK</span>
+                <span id="lobbyAppTaskText" class="text-white truncate max-w-[300px]">None (Waiting for Antigravity)</span>
+              </div>
+              <div class="hairline-row">
+                <span class="font-mono text-[12px] tracking-[0.12em] uppercase text-[#71717A]">4 LIVE CAMS</span>
+                <span class="text-white">Live App &amp; Pin Note · Code/Shell · 12-Layer Stack · 10 Engineers</span>
+              </div>
+              <div class="hairline-row">
+                <span class="font-mono text-[12px] tracking-[0.12em] uppercase text-[#71717A]">TARGETS READY</span>
+                <span class="text-white">Website · Enterprise System App · Mobile App / PWA</span>
+              </div>
+              <div class="hairline-row">
+                <span class="font-mono text-[12px] tracking-[0.12em] uppercase text-[#71717A]">CRITIC GATE</span>
+                <span id="lobbyAppCriticText" class="text-[#71717A] font-mono text-[12px]">IDLE — No DOM audited yet</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="openAppStudioBtn" class="w-full btn-white min-h-[48px] px-5 inline-flex items-center justify-center gap-2.5">
+            <span>OPEN APPLICATION STUDIO</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+          </button>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 2: VIDEO EDITOR STUDIO (4 REAL MONITORS — ZERO FAKE ANIMATION)
+         ======================================================================= -->
+    <div id="videoStudioView" class="hidden w-full flex-1 flex flex-col gap-3 p-3 sm:p-4 min-w-0">
+
+      <div id="vidMinimizedDock" class="hidden w-full bg-[#0E0E11] border border-[#1F1F23] px-3 py-2 flex flex-wrap items-center gap-2">
+        <span class="text-[12px] font-mono text-[#71717A] uppercase tracking-wider">Minimized:</span>
+        <div id="vidMinimizedChips" class="flex flex-wrap items-center gap-1.5"></div>
+        <button type="button" id="restoreAllVidCamsBtn" class="ml-auto btn-white min-h-[30px] px-3">Restore all</button>
+      </div>
+
+      <main id="vidGrid" class="w-full flex-1 grid grid-cols-1 lg:grid-cols-2 gap-3 min-w-0">
+
+        <!-- VIDEO CAM 01: LIVE STAGE, REPLAY & CLICK-TO-PIN NOTE -->
+        <section id="vcam-1" data-vcam="1" class="vid-cam-panel bg-[#0E0E11] border border-[#1F1F23] flex flex-col min-w-0">
+          <div class="px-4 py-2.5 border-b border-[#1F1F23] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="tag-white">01</span>
+              <h2 class="font-display text-[20px] text-white">LIVE STAGE &amp; REPLAY</h2>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="toggleVidPinModeBtn" class="btn-line min-h-[28px] px-2.5" title="Click anywhere on preview frame to pin a review Note for Antigravity">Pin Note (N)</button>
+              <button type="button" id="copyVidNotesBtn" class="btn-line min-h-[28px] px-2.5" title="Copy pinned frame notes for Antigravity">Copy Notes</button>
+              <button type="button" data-vaction="minimize" data-target="1" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Minimize Stage" title="Minimize">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+              <button type="button" data-vaction="fullscreen" data-target="1" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Full screen Stage" title="Full screen (Key: 1)">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex-1 p-4 bg-[#09090B] flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between gap-2 text-[12px] font-mono">
+              <span id="vidTaskHeader" class="text-white truncate">IDLE — WAITING FOR ANTIGRAVITY VIDEO TASK</span>
+              <span id="vidEngineBadge" class="text-[#71717A] shrink-0">No active engine</span>
+            </div>
+
+            <!-- Real Preview Container (Shows ONLY real MP4, real frame sheet, real HTML stage, or honest IDLE state) -->
+            <div id="vidPreviewSurface" class="relative w-full min-h-[230px] bg-[#050507] border border-[#1F1F23] flex items-center justify-center overflow-hidden">
+              <div id="vidIdlePlaceholder" class="p-6 text-center space-y-2">
+                <div class="font-mono text-[12px] uppercase tracking-[0.14em] text-[#71717A]">IDLE — NO FAKE PREVIEW</div>
+                <p class="text-[13px] text-[#A1A1AA] max-w-[38ch] mx-auto">
+                  Give a video task in Antigravity. As soon as a real scene, contact sheet, or MP4 is rendered, it plays here automatically.
+                </p>
+              </div>
+              <div id="vidLiveMediaMount" class="hidden w-full h-full flex items-center justify-center"></div>
+              <div id="vidPinOverlay" class="hidden absolute inset-0 cursor-crosshair z-20" title="Click spot to pin a Note"></div>
+              <div id="vidPinMarkers" class="pointer-events-none absolute inset-0 z-10"></div>
+            </div>
+
+            <!-- Pinned Frame Notes List (Hidden when empty) -->
+            <div id="vidNotesBar" class="hidden border-t border-[#1F1F23] pt-2 space-y-1 text-[12px] font-mono"></div>
+          </div>
+        </section>
+
+        <!-- VIDEO CAM 02: REAL SCRIPT, FILES & TERMINAL OUTPUT -->
+        <section id="vcam-2" data-vcam="2" class="vid-cam-panel bg-[#0E0E11] border border-[#1F1F23] flex flex-col min-w-0">
+          <div class="px-4 py-2.5 border-b border-[#1F1F23] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="tag-white">02</span>
+              <h2 class="font-display text-[20px] text-white">SCRIPT, CODE &amp; SHELL</h2>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-vcam2tab="terminal" class="vcam2-tab btn-white min-h-[28px] px-2.5">Terminal</button>
+              <button type="button" data-vcam2tab="script" class="vcam2-tab btn-line min-h-[28px] px-2.5">Script / Beats</button>
+              <button type="button" data-vcam2tab="files" class="vcam2-tab btn-line min-h-[28px] px-2.5">Files</button>
+              <button type="button" data-vaction="minimize" data-target="2" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Minimize Video Code" title="Minimize">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+              <button type="button" data-vaction="fullscreen" data-target="2" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Full screen Video Code" title="Full screen (Key: 2)">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex-1 p-4 bg-[#09090B] overflow-auto text-[13px] max-h-[340px]">
+            <div id="vcam2-terminal" class="vcam2-pane font-mono text-[12px]"></div>
+            <div id="vcam2-script" class="vcam2-pane hidden"></div>
+            <div id="vcam2-files" class="vcam2-pane hidden space-y-3">
+              <div id="vidFileTabsBar" class="flex items-center gap-1.5 flex-wrap"></div>
+              <pre id="vidFileViewer" class="p-3.5 bg-[#0E0E11] border border-[#1F1F23] font-mono text-[12px] text-[#E4E4E7] overflow-x-auto leading-relaxed"></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIDEO CAM 03: REAL VIDEO PIPELINE CHECKLIST -->
+        <section id="vcam-3" data-vcam="3" class="vid-cam-panel bg-[#0E0E11] border border-[#1F1F23] flex flex-col min-w-0">
+          <div class="px-4 py-2.5 border-b border-[#1F1F23] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="tag-white">03</span>
+              <h2 class="font-display text-[20px] text-white">VIDEO PIPELINE</h2>
+              <span id="vidPipelineProgress" class="text-[12px] font-mono text-[#A1A1AA] tabular ml-1">0 / 9</span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-vaction="minimize" data-target="3" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Minimize Video Pipeline" title="Minimize">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+              <button type="button" data-vaction="fullscreen" data-target="3" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Full screen Video Pipeline" title="Full screen (Key: 3)">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="vidPipelineContainer" class="flex-1 px-4 py-2 bg-[#09090B] overflow-auto max-h-[340px]"></div>
+        </section>
+
+        <!-- VIDEO CAM 04: 10 VIDEO AGENT POSITIONS & REAL FRAME/LUFS CRITIC -->
+        <section id="vcam-4" data-vcam="4" class="vid-cam-panel bg-[#0E0E11] border border-[#1F1F23] flex flex-col min-w-0">
+          <div class="px-4 py-2.5 border-b border-[#1F1F23] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="tag-white">04</span>
+              <h2 class="font-display text-[20px] text-white">VIDEO AGENTS &amp; QC</h2>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-mono text-[#71717A] hidden sm:inline">Click role for SOP</span>
+              <button type="button" data-vaction="minimize" data-target="4" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Minimize Video Crew" title="Minimize">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+              <button type="button" data-vaction="fullscreen" data-target="4" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Full screen Video Crew" title="Full screen (Key: 4)">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="px-4 py-2.5 border-b border-[#1F1F23] bg-[#09090B] flex items-center justify-between gap-2 text-[13px]">
+            <div class="flex items-center gap-2">
+              <span id="vidQcDot" class="w-2 h-2 rounded-full bg-[#71717A]"></span>
+              <span id="vidQcText" class="font-medium text-white">IDLE — Waiting for Antigravity video render</span>
+            </div>
+            <span id="vidQcMetrics" class="font-mono text-[12px] text-[#71717A] tabular">No render audited yet</span>
+          </div>
+
+          <div id="vidRejectionBox" class="hidden px-4 py-3 bg-[#160B0D] border-b border-[#EF4444] space-y-1.5 text-[12px]">
+            <div class="font-semibold text-[#EF4444]">Real Frame/Audio Critic Rejection</div>
+            <ul id="vidViolationList" class="space-y-1 font-mono text-[#FAFAFA]"></ul>
+          </div>
+
+          <div id="vidRosterContainer" class="flex-1 px-4 py-2 bg-[#09090B] overflow-auto max-h-[300px]"></div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- =======================================================================
+         VIEW 3: APPLICATION STUDIO (4 REAL MONITORS — ZERO FAKE MOCKUPS)
+         ======================================================================= -->
+    <div id="cctvView" class="hidden w-full flex-1 flex flex-col gap-3 p-3 sm:p-4 min-w-0">
+
+      <div id="minimizedDock" class="hidden w-full bg-[#0E0E11] border border-[#1F1F23] px-3 py-2 flex flex-wrap items-center gap-2">
+        <span class="text-[12px] font-mono text-[#71717A] uppercase tracking-wider">Minimized:</span>
+        <div id="minimizedChips" class="flex flex-wrap items-center gap-1.5"></div>
+        <button type="button" id="restoreAllCamsBtn" class="ml-auto btn-white min-h-[30px] px-3">Restore all</button>
+      </div>
+
+      <main id="cctvGrid" class="w-full flex-1 grid grid-cols-1 lg:grid-cols-2 gap-3 min-w-0">
+
+        <!-- APP CAM 01: REAL RUNNING APP / SCREENSHOT PREVIEW + CLICK-TO-PIN NOTE -->
+        <section id="cam-1" data-cam="1" class="cam-panel bg-[#0E0E11] border border-[#1F1F23] flex flex-col min-w-0">
+          <div class="px-4 py-2.5 border-b border-[#1F1F23] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="tag-white">01</span>
+              <h2 class="font-display text-[20px] text-white">LIVE APP PREVIEW</h2>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-vp="100%" class="vp-btn btn-white min-h-[28px] px-2.5">Desktop</button>
+              <button type="button" data-vp="375px" class="vp-btn btn-line min-h-[28px] px-2.5">375px</button>
+              <button type="button" id="toggleAppPinModeBtn" class="btn-line min-h-[28px] px-2.5" title="Click spot on app preview to pin a UI Note for Antigravity">Pin Note (N)</button>
+              <button type="button" id="copyAppNotesBtn" class="btn-line min-h-[28px] px-2.5">Copy Notes</button>
+              <button type="button" data-action="minimize" data-target="1" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Minimize Preview" title="Minimize">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+              <button type="button" data-action="fullscreen" data-target="1" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Full screen Preview" title="Full screen (Key: 1)">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex-1 p-4 bg-[#09090B] flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between gap-2 text-[12px] font-mono">
+              <span id="appTaskHeader" class="text-white truncate">IDLE — WAITING FOR ANTIGRAVITY APP TASK</span>
+              <span id="appTargetBadge" class="text-[#71717A] shrink-0">No active target</span>
+            </div>
+
+            <div class="w-full flex-1 flex justify-center items-stretch bg-[#050507] border border-[#1F1F23] overflow-auto">
+              <div id="appPreviewFrameWrap" class="relative w-full min-h-[230px] flex items-center justify-center">
+                <div id="appIdlePlaceholder" class="p-6 text-center space-y-2">
+                  <div class="font-mono text-[12px] uppercase tracking-[0.14em] text-[#71717A]">IDLE — NO FAKE MOCKUP</div>
+                  <p class="text-[13px] text-[#A1A1AA] max-w-[38ch] mx-auto">
+                    Give a website, system app, or mobile app task in Antigravity. The real running app or Playwright-verified build renders here live.
+                  </p>
+                </div>
+                <div id="appLiveMediaMount" class="hidden w-full h-full flex items-center justify-center"></div>
+                <div id="appPinOverlay" class="hidden absolute inset-0 cursor-crosshair z-20" title="Click spot to pin a UI Note"></div>
+                <div id="appPinMarkers" class="pointer-events-none absolute inset-0 z-10"></div>
+              </div>
+            </div>
+
+            <div id="appNotesBar" class="hidden border-t border-[#1F1F23] pt-2 space-y-1 text-[12px] font-mono"></div>
+          </div>
+        </section>
+
+        <!-- APP CAM 02: REAL TERMINAL, MODIFIED FILES & SECURITY -->
+        <section id="cam-2" data-cam="2" class="cam-panel bg-[#0E0E11] border border-[#1F1F23] flex flex-col min-w-0">
+          <div class="px-4 py-2.5 border-b border-[#1F1F23] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="tag-white">02</span>
+              <h2 class="font-display text-[20px] text-white">CODE, DIFFS &amp; SHELL</h2>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-cam2tab="logs" class="cam2-tab btn-white min-h-[28px] px-2.5">Terminal</button>
+              <button type="button" data-cam2tab="files" class="cam2-tab btn-line min-h-[28px] px-2.5">Files</button>
+              <button type="button" data-cam2tab="security" class="cam2-tab btn-line min-h-[28px] px-2.5">Security</button>
+              <button type="button" data-action="minimize" data-target="2" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Minimize Code" title="Minimize">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+              <button type="button" data-action="fullscreen" data-target="2" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Full screen Code" title="Full screen (Key: 2)">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex-1 p-4 bg-[#09090B] overflow-auto text-[13px] max-h-[340px]">
+            <div id="cam2-logs" class="cam2-pane font-mono text-[12px]"></div>
+
+            <div id="cam2-files" class="cam2-pane hidden space-y-3">
+              <div id="fileTabsBar" class="flex items-center gap-1.5 flex-wrap"></div>
+              <pre id="fileCodeViewer" class="p-3.5 bg-[#0E0E11] border border-[#1F1F23] font-mono text-[12px] text-[#E4E4E7] overflow-x-auto leading-relaxed"></pre>
+            </div>
+
+            <div id="cam2-security" class="cam2-pane hidden">
+              <div id="appSecurityRows"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- APP CAM 03: 12-LAYER REAL TECH STACK CHECKLIST -->
+        <section id="cam-3" data-cam="3" class="cam-panel bg-[#0E0E11] border border-[#1F1F23] flex flex-col min-w-0">
+          <div class="px-4 py-2.5 border-b border-[#1F1F23] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="tag-white">03</span>
+              <h2 class="font-display text-[20px] text-white">TECH STACK</h2>
+              <span id="checklistProgress" class="text-[12px] font-mono text-[#A1A1AA] tabular ml-1">0 / 12</span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <label for="stackGroupFilter" class="sr-only">Filter stack layers</label>
+              <select id="stackGroupFilter" class="min-h-[28px] px-2 bg-[#09090B] border border-[#27272A] rounded-[2px] text-[12px] text-white">
+                <option value="ALL">All 12 layers</option>
+                <option value="UI">UI, Frontend &amp; 3D</option>
+                <option value="MOBILE">Mobile &amp; Realtime</option>
+                <option value="BACKEND">API, Backend &amp; DB</option>
+                <option value="OPS">Security, AI, QA &amp; Deploy</option>
+              </select>
+              <button type="button" data-action="minimize" data-target="3" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Minimize Stack" title="Minimize">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+              <button type="button" data-action="fullscreen" data-target="3" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Full screen Stack" title="Full screen (Key: 3)">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="checklistContainer" class="flex-1 px-4 py-2 bg-[#09090B] overflow-auto max-h-[340px]"></div>
+        </section>
+
+        <!-- APP CAM 04: 10 APP AGENT POSITIONS & REAL CUSTOMER POV CRITIC -->
+        <section id="cam-4" data-cam="4" class="cam-panel bg-[#0E0E11] border border-[#1F1F23] flex flex-col min-w-0">
+          <div class="px-4 py-2.5 border-b border-[#1F1F23] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="tag-white">04</span>
+              <h2 class="font-display text-[20px] text-white">TEAM &amp; CRITIC</h2>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-mono text-[#71717A] hidden sm:inline">Click role for SOP</span>
+              <button type="button" data-action="minimize" data-target="4" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Minimize Team" title="Minimize">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+              <button type="button" data-action="fullscreen" data-target="4" class="btn-line w-7 h-7 inline-flex items-center justify-center" aria-label="Full screen Team" title="Full screen (Key: 4)">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="px-4 py-2.5 border-b border-[#1F1F23] bg-[#09090B] flex items-center justify-between gap-2 text-[13px]">
+            <div class="flex items-center gap-2">
+              <span id="criticGateDot" class="w-2 h-2 rounded-full bg-[#71717A]"></span>
+              <span id="criticGateText" class="font-medium text-white">IDLE — Waiting for Antigravity app build</span>
+            </div>
+            <span id="criticMetricsText" class="font-mono text-[12px] text-[#71717A] tabular">No DOM audited yet</span>
+          </div>
+
+          <div id="criticRejectionBox" class="hidden px-4 py-3 bg-[#160B0D] border-b border-[#EF4444] space-y-1.5 text-[12px]">
+            <div class="font-semibold text-[#EF4444]">Real Customer POV Critic Rejection</div>
+            <ul id="criticViolationList" class="space-y-1 font-mono text-[#FAFAFA]"></ul>
+          </div>
+
+          <div id="rosterContainer" class="flex-1 px-4 py-2 bg-[#09090B] overflow-auto max-h-[300px]"></div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- =======================================================================
+         BOTTOM ANTIGRAVITY PROMPT COMPOSER (FORMATS REAL TASK + PINNED NOTES)
+         ======================================================================= -->
+    <footer class="w-full bg-[#09090B] border-t border-[#1F1F23] px-3 sm:px-4 py-2.5 flex items-center gap-2">
+      <label for="andromedaPromptInput" class="sr-only">Write task or revision for Antigravity</label>
+      <input
+        id="andromedaPromptInput"
+        type="text"
+        placeholder="Write your real task (or click Pin Note on Cam 01) -> Copy &amp; send in Antigravity chat..."
+        class="flex-1 min-w-0 min-h-[42px] px-3.5 bg-[#0E0E11] border border-[#27272A] rounded-[2px] text-[13px] text-white placeholder:text-[#71717A]"
+      />
+      <button type="button" id="copyAntigravityBtn" class="btn-white min-h-[42px] px-5 shrink-0 inline-flex items-center gap-2" title="Copy structured prompt (with any pinned Cam 01 notes) to paste into Antigravity">
+        <span id="copyBtnLabel">COPY FOR ANTIGRAVITY</span>
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+      </button>
+      <button type="button" id="resetIdleBtn" class="btn-line min-h-[42px] px-3.5 shrink-0" title="Clear display back to honest IDLE state">
+        Reset Idle
+      </button>
+    </footer>
+
+    <!-- =======================================================================
+         MOBILE THUMB-ZONE BOTTOM NAVIGATION (>=46PX HIT TARGETS)
+         ======================================================================= -->
+    <nav id="mobilePocketNav" aria-label="Mobile screen switcher" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#09090B] border-t border-[#27272A] safe-bottom px-1.5 pt-1.5 grid grid-cols-6 gap-1">
+      <button type="button" data-mnav="lobby" class="mnav-btn btn-white min-h-[46px] text-[11px]">LOBBY</button>
+      <button type="button" data-mnav="1" class="mnav-btn btn-line min-h-[46px] text-[11px]">CAM 1</button>
+      <button type="button" data-mnav="2" class="mnav-btn btn-line min-h-[46px] text-[11px]">CAM 2</button>
+      <button type="button" data-mnav="3" class="mnav-btn btn-line min-h-[46px] text-[11px]">CAM 3</button>
+      <button type="button" data-mnav="4" class="mnav-btn btn-line min-h-[46px] text-[11px]">CAM 4</button>
+      <button type="button" data-mnav="all" class="mnav-btn btn-line min-h-[46px] text-[11px]">ALL 4</button>
+    </nav>
+
+  </div>
+
+  <!-- MODAL: PIN A REVIEW NOTE ON CAM 01 PREVIEW (KAPECUT POINT-TO-FIX CONCEPT) -->
+  <dialog id="pinNoteDialog" class="w-full max-w-md bg-[#0E0E11] text-white border border-[#27272A] p-5">
+    <div class="flex items-center justify-between pb-3 border-b border-[#1F1F23]">
+      <h3 class="font-display text-[24px]">PIN NOTE FOR ANTIGRAVITY</h3>
+      <button type="button" id="closePinDialogBtn" class="btn-line min-h-[30px] px-3">Cancel</button>
+    </div>
+    <div class="py-4 space-y-3 text-[13px]">
+      <div id="pinCoordBadge" class="font-mono text-[12px] text-[#A1A1AA]">Spot: x=50%, y=50%</div>
+      <label class="block space-y-1.5">
+        <span class="text-[12px] font-mono text-[#71717A] uppercase">What should the AI agent fix at this exact spot?</span>
+        <input id="pinCommentInput" type="text" placeholder="e.g. Move caption up 24px / align button height" class="w-full min-h-[40px] px-3 bg-[#09090B] border border-[#27272A] text-white text-[13px]" />
+      </label>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="savePinNoteBtn" class="btn-white min-h-[38px] px-4">Save Pin Note</button>
       </div>
     </div>
-    <div class="body" id="b1"></div>
-  </section>
+  </dialog>
 
-  <section id="cam2" aria-labelledby="cam2Title">
-    <div class="cam-head">
-      <h2 id="cam2Title">CAM 02 · CODE &amp; LOGS</h2>
-      <span class="cam-meta" id="m2">—</span>
+  <!-- MODAL: DAILY & ALL-TIME REAL TOKENS + PER-MODEL QUOTAS -->
+  <dialog id="quotaDialog" class="w-full max-w-xl bg-[#0E0E11] text-white border border-[#27272A] p-5">
+    <div class="flex items-center justify-between pb-3 border-b border-[#1F1F23]">
+      <h3 class="font-display text-[24px]">REAL TOKENS &amp; MODEL QUOTAS</h3>
+      <button type="button" id="closeQuotaDialogBtn" class="btn-line min-h-[32px] px-3">Close</button>
     </div>
-    <div class="body" id="b2"></div>
-  </section>
 
-  <section id="cam3" aria-labelledby="cam3Title">
-    <div class="cam-head">
-      <h2 id="cam3Title">CAM 03 · TECH STACK</h2>
-      <span class="cam-meta" id="m3">—</span>
+    <div class="py-4 space-y-5 text-[13px] max-h-[78vh] overflow-y-auto">
+      <div class="grid grid-cols-3 gap-3 pb-4 border-b border-[#1F1F23]">
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-[#71717A]">Today</div>
+          <div id="tokTodayStat" class="text-[20px] font-semibold font-mono tabular text-white mt-0.5">0</div>
+        </div>
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-[#71717A]">All-Time Total</div>
+          <div id="tokTotalStat" class="text-[20px] font-semibold font-mono tabular text-white mt-0.5">0</div>
+        </div>
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-[#71717A]">Saved (RTK)</div>
+          <div id="tokSavedStat" class="text-[20px] font-semibold font-mono tabular text-[#22C55E] mt-0.5">0</div>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 pb-4 border-b border-[#1F1F23]">
+        <div class="flex items-center justify-between">
+          <span class="text-[12px] font-mono uppercase tracking-wider text-[#71717A]">Daily Token History</span>
+          <span class="text-[11px] font-mono text-[#71717A]">Recorded from real tasks</span>
+        </div>
+        <div id="dailyTokenRows" class="space-y-1.5 font-mono text-[12px] tabular"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+          <label class="space-y-1">
+            <span class="block text-[11px] font-mono text-[#71717A]">Day-1 prior Antigravity baseline</span>
+            <input id="baselineTokensInput" type="number" min="0" step="1000" value="0" placeholder="Prior tokens before today" class="w-full min-h-[36px] px-3 bg-[#09090B] border border-[#27272A] text-[12px] font-mono tabular text-white" />
+          </label>
+          <div class="space-y-1">
+            <span class="block text-[11px] font-mono text-[#71717A]">Log external session tokens</span>
+            <div class="flex items-center gap-1.5">
+              <input id="manualAddTokensInput" type="number" min="100" step="500" placeholder="e.g. 12000" class="w-full min-h-[36px] px-3 bg-[#09090B] border border-[#27272A] text-[12px] font-mono tabular text-white" />
+              <button type="button" id="addManualTokensBtn" class="btn-white min-h-[36px] px-3 shrink-0">Add</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="text-[12px] font-mono uppercase tracking-wider text-[#71717A]">Model Quota Limits (%)</div>
+        <div id="modalQuotaControls" class="space-y-3"></div>
+      </div>
     </div>
-    <div class="body" id="b3"></div>
-  </section>
+  </dialog>
 
-  <section id="cam4" aria-labelledby="cam4Title">
-    <div class="cam-head">
-      <h2 id="cam4Title">CAM 04 · QA GATE</h2>
-      <span class="cam-meta" id="m4">—</span>
+  <!-- MODAL: MOBILE PWA & OFFLINE DOWNLOAD -->
+  <dialog id="pwaDialog" class="w-full max-w-md bg-[#0E0E11] text-white border border-[#27272A] p-5">
+    <div class="flex items-center justify-between pb-3 border-b border-[#1F1F23]">
+      <h3 class="font-display text-[24px]">MOBILE &amp; PWA</h3>
+      <button type="button" id="closePwaDialogBtn" class="btn-line min-h-[32px] px-3">Close</button>
     </div>
-    <div class="body" id="b4"></div>
-  </section>
-</main>
+    <div class="py-4 space-y-4 text-[13px]">
+      <p id="installStatus" role="status" tabindex="-1" class="text-[#22C55E] font-mono hidden"></p>
+      <p class="text-[#A1A1AA] leading-relaxed">Install Andromeda on your phone or desktop to watch live Antigravity tasks remotely.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button type="button" id="downloadOfflineAppBtn" class="btn-white min-h-[44px] px-4">Download HTML App</button>
+        <button type="button" id="modalTogglePhoneBtn" class="btn-line min-h-[44px] px-4">Preview Phone UI</button>
+      </div>
+      <div class="border-t border-[#1F1F23] pt-2 text-[12px]">
+        <div class="hairline-row"><span class="text-[#71717A]">Android Chrome</span><span class="text-white">Menu -&gt; Install app</span></div>
+        <div class="hairline-row"><span class="text-[#71717A]">iPhone Safari</span><span class="text-white">Share -&gt; Add to Home Screen</span></div>
+      </div>
+    </div>
+  </dialog>
 
-<script>
-(() => {
-  try { localStorage.removeItem('andromeda_v3'); } catch {}
+  <script>
+    (() => {
+      const todayKey = () => new Date().toISOString().slice(0, 10);
+      const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+      const fmtNum = n => Math.round(Number(n) || 0).toLocaleString('en-US');
+      const fmtCompact = n => {
+        const v = Number(n) || 0;
+        if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(2)}M`;
+        if (v >= 1_000) return `${(v / 1_000).toFixed(1)}k`;
+        return String(v);
+      };
 
-  const EMBED = window.self !== window.top || new URLSearchParams(location.search).has('embed');
-  const $ = id => document.getElementById(id);
-  const el = (tag, cls, text) => {
-    const node = document.createElement(tag);
-    if (cls) node.className = cls;
-    if (text != null) node.textContent = String(text);
-    return node;
-  };
-  const empty = msg => el('div', 'empty', msg);
-  const arr = v => (Array.isArray(v) ? v : []);
-  const normStatus = (v, allowed, fallback) => (allowed.includes(v) ? v : fallback);
+      // Local UI layout state ONLY — ZERO fake/mock project content!
+      const ui = {
+        viewMode: 'lobby', // 'lobby' | 'video' | 'app'
+        lastSuite: 'video',
+        userPinnedView: false,
+        phoneSimMode: false,
+        mobileFocusCam: 1,
+        vidFullscreenCam: null,
+        vidMinimizedCams: new Set(),
+        fullscreenCam: null,
+        minimizedCams: new Set(),
+        stackGroup: 'ALL',
+        selectedVidFile: null,
+        selectedAppFile: null,
+        expandedVidRole: null,
+        expandedAppRole: null,
+        vidPinMode: false,
+        appPinMode: false,
+        pendingPin: null, // { studio, xPct, yPct, timeSec }
+        lastVidPreviewUrl: null,
+        lastAppPreviewUrl: null,
+        sseConnected: false
+      };
 
-  const getJSON = async url => {
-    const sep = url.includes('?') ? '&' : '?';
-    const res = await fetch(url + sep + 't=' + Date.now(), { cache: 'no-store' });
-    if (!res.ok) throw new Error(res.status + ' ' + url);
-    return res.json();
-  };
+      // Blank honest initial snapshot before SSE arrives
+      let live = {
+        status: 'idle',
+        activeStudio: null,
+        task: null,
+        video: {
+          status: 'idle', task: null, engine: null, activeAgent: null, preview: null,
+          scriptBeats: [], filesChanged: {}, terminal: [], pipeline: [], roster: [],
+          critic: { status: 'idle', summary: 'IDLE — Waiting for Antigravity video render', metrics: 'No render audited yet', issues: [] },
+          notes: []
+        },
+        app: {
+          status: 'idle', task: null, target: null, activeAgent: null, preview: null,
+          filesChanged: {}, terminal: [], securityChecks: [], checklist: [], roster: [],
+          critic: { status: 'idle', summary: 'IDLE — Waiting for Antigravity app build', metrics: 'No DOM audited yet', issues: [] },
+          notes: []
+        },
+        tokenLedger: { priorBaseline: 0, savedTotal: 0, daily: {} },
+        models: [
+          { id: 'antigravity', name: 'Antigravity Active Session', daily: 0, weekly: 0 },
+          { id: 'gemini', name: 'Gemini 3.1 Pro', daily: 0, weekly: 0 },
+          { id: 'claude', name: 'Claude Opus / Sonnet', daily: 0, weekly: 0 },
+          { id: 'omniroute', name: 'OmniRoute Fallback', daily: 0, weekly: 0 }
+        ]
+      };
 
-  function safeUrl(entry, base) {
-    try {
-      const rootDir = location.origin + location.pathname.replace(/[^/]*$/, '');
-      const resolved = new URL(String(entry), rootDir + base);
-      if (resolved.protocol !== 'http:' && resolved.protocol !== 'https:') return null;
-      return resolved.href;
-    } catch {
-      return null;
-    }
-  }
+      const isPocket = () => ui.phoneSimMode || window.innerWidth < 768;
 
-  function isSelfUrl(href) {
-    try {
-      const a = new URL(href);
-      const b = new URL(location.href);
-      const normPath = p => p.replace(/index\.html$/i, '').replace(/\/+$/, '/');
-      return a.origin === b.origin && normPath(a.pathname) === normPath(b.pathname);
-    } catch {
-      return false;
-    }
-  }
-
-  function setGate(n, state, stat) {
-    $('g' + n).className = 'dot' + (state ? ' ' + state : '');
-    $('gs' + n).textContent = stat || '—';
-  }
-
-  function formatTime(iso) {
-    if (!iso) return '';
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return String(iso);
-    return d.toLocaleString(undefined, {
-      year: 'numeric',
-      month: 'short',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  }
-
-  function buildSectionList(title, rows, renderRow) {
-    const frag = document.createDocumentFragment();
-    frag.append(el('div', 'sub', title + ' (' + rows.length + ')'));
-    const ul = el('ul');
-    rows.forEach(r => ul.append(renderRow(r)));
-    frag.append(ul);
-    return frag;
-  }
-
-  let list = [];
-  let filter = 'all';
-  let view = 'desktop';
-  let loadToken = 0;
-  let activeSlug = null;
-
-  function renderPreview(p, base) {
-    const b1 = $('b1');
-    const cam1 = $('cam1');
-    const viewCtl = $('viewCtl');
-    const openEntry = $('openEntry');
-    b1.replaceChildren();
-    openEntry.hidden = true;
-    openEntry.removeAttribute('href');
-
-    if (!p || !p.entry) {
-      cam1.classList.remove('mobile');
-      viewCtl.classList.add('hidden');
-      b1.append(empty('WALANG ACTIVE PROJECT'));
-      setGate(1, '', '—');
-      return;
-    }
-
-    const src = safeUrl(p.entry, base);
-    if (!src) {
-      cam1.classList.remove('mobile');
-      viewCtl.classList.add('hidden');
-      b1.append(empty('INVALID ENTRY URL'));
-      setGate(1, 'bad', 'ERROR');
-      return;
-    }
-
-    if (EMBED && isSelfUrl(src)) {
-      cam1.classList.remove('mobile');
-      viewCtl.classList.add('hidden');
-      b1.append(empty('SELF-PREVIEW'));
-      setGate(1, 'ok', 'EMBED');
-      return;
-    }
-
-    const isVideo = p.type === 'video' || /\.(mp4|webm|mov)(\?|$)/i.test(p.entry);
-    openEntry.href = src;
-    openEntry.hidden = false;
-
-    if (isVideo) {
-      cam1.classList.remove('mobile');
-      viewCtl.classList.add('hidden');
-      const video = el('video');
-      video.controls = true;
-      video.preload = 'metadata';
-      video.playsInline = true;
-      video.src = src;
-      video.addEventListener('error', () => {
-        b1.replaceChildren(empty('HINDI MA-LOAD ANG VIDEO'));
-        setGate(1, 'bad', 'ERROR');
-      });
-      b1.append(video);
-      setGate(1, 'ok', 'VIDEO');
-      return;
-    }
-
-    viewCtl.classList.remove('hidden');
-    cam1.classList.toggle('mobile', view === 'mobile');
-    const frame = el('iframe');
-    frame.title = p.title ? String(p.title) : 'Preview';
-    frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    frame.src = src;
-    b1.append(frame);
-    setGate(1, 'ok', 'LIVE');
-  }
-
-  function renderProject(p, base) {
-    $('type').textContent = p && p.type ? String(p.type) : '—';
-    const updated = $('updated');
-    if (p && p.updatedAt) {
-      updated.textContent = formatTime(p.updatedAt);
-      updated.dateTime = String(p.updatedAt);
-    } else {
-      updated.textContent = '';
-      updated.removeAttribute('datetime');
-    }
-
-    renderPreview(p, base);
-
-    const logs = arr(p && p.logs);
-    const files = arr(p && p.files);
-    const stack = arr(p && p.stack);
-    const checks = arr(p && p.checks);
-
-    // CAM 02: CODE & LOGS
-    const b2 = $('b2');
-    b2.replaceChildren();
-    if (!logs.length && !files.length) {
-      b2.append(empty('WALANG LOGS'));
-      $('m2').textContent = '—';
-      setGate(2, '', '—');
-    } else {
-      if (logs.length) {
-        b2.append(buildSectionList('LOGS', logs, item => {
-          const li = el('li');
-          li.append(
-            el('span', 'log-time', item && item.time ? item.time : ''),
-            el('span', 'row-val', item && item.msg ? item.msg : '')
-          );
-          return li;
-        }));
+      // =========================================================================
+      // VIEW & MONITOR LAYOUT CONTROLS
+      // =========================================================================
+      function syncMobileNav() {
+        const tok = ui.viewMode === 'lobby' ? 'lobby' : String(ui.mobileFocusCam);
+        document.querySelectorAll('.mnav-btn').forEach(b => {
+          b.className = `mnav-btn ${b.dataset.mnav === tok ? 'btn-white' : 'btn-line'} min-h-[46px] text-[11px]`;
+        });
       }
-      if (files.length) {
-        b2.append(buildSectionList('FILES', files, item => {
-          const li = el('li');
-          li.append(el('span', 'row-val', item && item.path ? item.path : ''));
-          return li;
-        }));
+
+      function setViewMode(mode, manual = true) {
+        ui.viewMode = mode;
+        if (manual) ui.userPinnedView = true;
+        if (mode === 'video' || mode === 'app') ui.lastSuite = mode;
+
+        document.getElementById('lobbyView').classList.toggle('hidden', mode !== 'lobby');
+        document.getElementById('videoStudioView').classList.toggle('hidden', mode !== 'video');
+        document.getElementById('cctvView').classList.toggle('hidden', mode !== 'app');
+
+        const badge = document.getElementById('headerStudioBadge');
+        const goLobby = document.getElementById('goLobbyBtn');
+        const switchBtn = document.getElementById('switchOtherStudioBtn');
+        const switchLbl = document.getElementById('switchOtherStudioLabel');
+
+        if (mode === 'lobby') {
+          badge.textContent = 'LOBBY';
+          goLobby.classList.add('hidden'); goLobby.classList.remove('inline-flex');
+          switchBtn.classList.add('hidden'); switchBtn.classList.remove('md:inline-flex');
+        } else if (mode === 'video') {
+          badge.textContent = 'VIDEO STUDIO';
+          goLobby.classList.remove('hidden'); goLobby.classList.add('inline-flex');
+          switchBtn.classList.remove('hidden'); switchBtn.classList.add('md:inline-flex');
+          switchLbl.textContent = 'App Studio';
+          updateVidMonitorLayout();
+        } else {
+          badge.textContent = 'APP STUDIO';
+          goLobby.classList.remove('hidden'); goLobby.classList.add('inline-flex');
+          switchBtn.classList.remove('hidden'); switchBtn.classList.add('md:inline-flex');
+          switchLbl.textContent = 'Video Studio';
+          updateMonitorLayout();
+        }
+        syncMobileNav();
       }
-      const stat2 = logs.length + 'L · ' + files.length + 'F';
-      $('m2').textContent = stat2;
-      setGate(2, 'ok', stat2);
-    }
 
-    // CAM 03: TECH STACK
-    const b3 = $('b3');
-    b3.replaceChildren();
-    if (!stack.length) {
-      b3.append(empty('WALANG STACK'));
-      $('m3').textContent = '—';
-      setGate(3, '', '—');
-    } else {
-      const ul = el('ul');
-      let readyCount = 0;
-      let failCount = 0;
-      stack.forEach(item => {
-        const status = normStatus(item && item.status, ['ready', 'pending', 'fail'], 'pending');
-        if (status === 'ready') readyCount += 1;
-        if (status === 'fail') failCount += 1;
-        const li = el('li');
-        li.append(
-          el('span', 'layer-key', item && item.layer ? item.layer : ''),
-          el('span', 'row-val stack-val', item && item.value ? item.value : ''),
-          el('span', 'pill s-' + status, status)
-        );
-        ul.append(li);
+      document.getElementById('brandHomeBtn').addEventListener('click', () => setViewMode('lobby', true));
+      document.getElementById('goLobbyBtn').addEventListener('click', () => setViewMode('lobby', true));
+      document.getElementById('switchOtherStudioBtn').addEventListener('click', () => {
+        setViewMode(ui.viewMode === 'video' ? 'app' : 'video', true);
       });
-      b3.append(ul);
-      const countText = readyCount + '/' + stack.length;
-      $('m3').textContent = countText;
-      if (failCount > 0) setGate(3, 'bad', failCount + ' FAIL');
-      else if (readyCount === stack.length) setGate(3, 'ok', countText);
-      else setGate(3, 'warn', countText);
-    }
-
-    // CAM 04: QA GATE
-    const b4 = $('b4');
-    b4.replaceChildren();
-    if (!checks.length) {
-      b4.append(empty('WALANG QA CHECKS'));
-      $('m4').textContent = '—';
-      setGate(4, '', '—');
-    } else {
-      const normalized = checks.map(c => ({
-        name: c && c.name ? String(c.name) : '',
-        status: c && c.status === 'pass' ? 'pass' : 'fail',
-        note: c && c.note ? String(c.note) : ''
-      }));
-      const fails = normalized.filter(c => c.status !== 'pass');
-      const passes = normalized.filter(c => c.status === 'pass');
-      const ordered = fails.length ? fails.concat(passes) : passes;
-
-      const verdictBar = el('div', 'verdict-bar');
-      verdictBar.append(
-        el('div', 'verdict ' + (fails.length ? 's-fail' : 's-pass'), fails.length ? fails.length + ' FAIL' : 'SIGNED OFF'),
-        el('span', 'verdict-count', passes.length + '/' + normalized.length + ' PASS')
-      );
-
-      const ul = el('ul');
-      ordered.forEach(c => {
-        const li = el('li');
-        const copy = el('div', 'check-copy');
-        copy.append(el('span', 'check-name', c.name));
-        if (c.note) copy.append(el('span', 'check-note', c.note));
-        li.append(el('span', 'pill s-' + c.status, c.status), copy);
-        ul.append(li);
+      document.getElementById('openVideoStudioBtn').addEventListener('click', () => {
+        ui.mobileFocusCam = 1; setViewMode('video', true);
+      });
+      document.getElementById('openAppStudioBtn').addEventListener('click', () => {
+        ui.mobileFocusCam = 1; setViewMode('app', true);
       });
 
-      b4.append(verdictBar, ul);
-      $('m4').textContent = passes.length + '/' + normalized.length;
-      if (fails.length) setGate(4, 'bad', fails.length + ' FAIL');
-      else setGate(4, 'ok', 'PASS');
-    }
-  }
+      function updateVidMonitorLayout() {
+        const grid = document.getElementById('vidGrid');
+        const panels = document.querySelectorAll('.vid-cam-panel');
+        const dock = document.getElementById('vidMinimizedDock');
+        const chips = document.getElementById('vidMinimizedChips');
+        const pocket = isPocket();
 
-  function resetScroll() {
-    window.scrollTo(0, 0);
-    document.querySelectorAll('.body').forEach(node => { node.scrollTop = 0; });
-  }
+        let visible = 0;
+        panels.forEach(p => {
+          const id = +p.dataset.vcam;
+          const hide = pocket
+            ? (ui.mobileFocusCam !== 'all' && +ui.mobileFocusCam !== id)
+            : (ui.vidMinimizedCams.has(id) || (ui.vidFullscreenCam !== null && ui.vidFullscreenCam !== id));
+          p.classList.toggle('hidden', hide);
+          if (!hide) visible++;
+        });
 
-  function syncUrl(slug) {
-    if (EMBED) return;
-    try {
-      const url = new URL(location.href);
-      if (slug) url.searchParams.set('project', slug);
-      else url.searchParams.delete('project');
-      history.replaceState(null, '', url.pathname + url.search + url.hash);
-    } catch {}
-  }
+        grid.className = (pocket || ui.vidFullscreenCam !== null || visible <= 1)
+          ? 'w-full flex-1 grid grid-cols-1 gap-3 min-w-0'
+          : 'w-full flex-1 grid grid-cols-1 lg:grid-cols-2 gap-3 min-w-0';
 
-  async function openProject(slug) {
-    const token = ++loadToken;
-    activeSlug = slug || null;
-    syncUrl(activeSlug);
+        if (!pocket && ui.vidMinimizedCams.size > 0 && ui.vidFullscreenCam === null) {
+          dock.classList.remove('hidden');
+          const names = { 1: '01 Stage', 2: '02 Script/Shell', 3: '03 Pipeline', 4: '04 Agents & QC' };
+          chips.innerHTML = Array.from(ui.vidMinimizedCams).sort().map(id =>
+            `<button type="button" data-vrestore="${id}" class="btn-line min-h-[28px] px-2.5">${names[id]}</button>`
+          ).join('');
+          chips.querySelectorAll('[data-vrestore]').forEach(b => {
+            b.addEventListener('click', () => { ui.vidMinimizedCams.delete(+b.dataset.vrestore); updateVidMonitorLayout(); });
+          });
+        } else {
+          dock.classList.add('hidden');
+        }
+      }
 
-    if (!slug) {
-      renderProject(null, '');
-      resetScroll();
-      return;
-    }
+      function updateMonitorLayout() {
+        const grid = document.getElementById('cctvGrid');
+        const panels = document.querySelectorAll('.cam-panel');
+        const dock = document.getElementById('minimizedDock');
+        const chips = document.getElementById('minimizedChips');
+        const pocket = isPocket();
 
-    const base = 'projects/' + encodeURIComponent(slug) + '/';
-    try {
-      const data = await getJSON(base + 'project.json');
-      if (token !== loadToken) return;
-      renderProject(data, base);
-      resetScroll();
-    } catch {
-      if (token !== loadToken) return;
-      renderProject(null, '');
-      $('b2').replaceChildren(empty('HINDI MABASA ANG PROJECT.JSON'));
-      setGate(2, 'bad', 'ERROR');
-      resetScroll();
-    }
-  }
+        let visible = 0;
+        panels.forEach(p => {
+          const id = +p.dataset.cam;
+          const hide = pocket
+            ? (ui.mobileFocusCam !== 'all' && +ui.mobileFocusCam !== id)
+            : (ui.minimizedCams.has(id) || (ui.fullscreenCam !== null && ui.fullscreenCam !== id));
+          p.classList.toggle('hidden', hide);
+          if (!hide) visible++;
+        });
 
-  function fillPicker(preferred) {
-    const picker = $('picker');
-    picker.replaceChildren();
-    const shown = list.filter(p => {
-      if (filter === 'all') return true;
-      return filter === 'video' ? p.type === 'video' : p.type !== 'video';
-    });
+        grid.className = (pocket || ui.fullscreenCam !== null || visible <= 1)
+          ? 'w-full flex-1 grid grid-cols-1 gap-3 min-w-0'
+          : 'w-full flex-1 grid grid-cols-1 lg:grid-cols-2 gap-3 min-w-0';
 
-    if (!shown.length) {
-      const opt = el('option', '', 'Walang project');
-      opt.value = '';
-      picker.append(opt);
-      picker.disabled = true;
-      openProject(null);
-      return;
-    }
+        if (!pocket && ui.minimizedCams.size > 0 && ui.fullscreenCam === null) {
+          dock.classList.remove('hidden');
+          const names = { 1: '01 Preview', 2: '02 Code/Shell', 3: '03 Stack', 4: '04 Team & Critic' };
+          chips.innerHTML = Array.from(ui.minimizedCams).sort().map(id =>
+            `<button type="button" data-restore="${id}" class="btn-line min-h-[28px] px-2.5">${names[id]}</button>`
+          ).join('');
+          chips.querySelectorAll('[data-restore]').forEach(b => {
+            b.addEventListener('click', () => { ui.minimizedCams.delete(+b.dataset.restore); updateMonitorLayout(); });
+          });
+        } else {
+          dock.classList.add('hidden');
+        }
+      }
 
-    picker.disabled = false;
-    shown.forEach(p => {
-      const opt = el('option', '', p.title || p.slug);
-      opt.value = p.slug;
-      picker.append(opt);
-    });
-
-    const target = shown.some(p => p.slug === preferred) ? preferred : shown[0].slug;
-    picker.value = target;
-    openProject(target);
-  }
-
-  async function loadIndex(preferredSlug) {
-    const refreshBtn = $('refreshBtn');
-    refreshBtn.disabled = true;
-    try {
-      const raw = await getJSON('projects/index.json');
-      list = arr(raw)
-        .filter(item => item && typeof item.slug === 'string' && item.slug.trim())
-        .slice()
-        .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
-    } catch {
-      list = [];
-    } finally {
-      refreshBtn.disabled = false;
-    }
-    fillPicker(preferredSlug);
-  }
-
-  document.querySelectorAll('[data-f]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      filter = btn.dataset.f;
-      document.querySelectorAll('[data-f]').forEach(other => {
-        other.setAttribute('aria-pressed', String(other === btn));
+      document.querySelectorAll('[data-vaction="minimize"]').forEach(b => {
+        b.addEventListener('click', () => {
+          const id = +b.dataset.target;
+          if (ui.vidFullscreenCam === id) ui.vidFullscreenCam = null;
+          ui.vidMinimizedCams.add(id); updateVidMonitorLayout();
+        });
       });
-      fillPicker(activeSlug);
-    });
-  });
-
-  document.querySelectorAll('[data-v]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      view = btn.dataset.v;
-      document.querySelectorAll('[data-v]').forEach(other => {
-        other.setAttribute('aria-pressed', String(other === btn));
+      document.querySelectorAll('[data-vaction="fullscreen"]').forEach(b => {
+        b.addEventListener('click', () => {
+          const id = +b.dataset.target;
+          ui.vidMinimizedCams.delete(id);
+          ui.vidFullscreenCam = ui.vidFullscreenCam === id ? null : id;
+          updateVidMonitorLayout();
+        });
       });
-      $('cam1').classList.toggle('mobile', view === 'mobile');
-    });
-  });
+      document.getElementById('restoreAllVidCamsBtn').addEventListener('click', () => {
+        ui.vidFullscreenCam = null; ui.vidMinimizedCams.clear(); updateVidMonitorLayout();
+      });
 
-  $('picker').addEventListener('change', e => openProject(e.target.value));
-  $('refreshBtn').addEventListener('click', () => loadIndex(activeSlug));
+      document.querySelectorAll('[data-action="minimize"]').forEach(b => {
+        b.addEventListener('click', () => {
+          const id = +b.dataset.target;
+          if (ui.fullscreenCam === id) ui.fullscreenCam = null;
+          ui.minimizedCams.add(id); updateMonitorLayout();
+        });
+      });
+      document.querySelectorAll('[data-action="fullscreen"]').forEach(b => {
+        b.addEventListener('click', () => {
+          const id = +b.dataset.target;
+          ui.minimizedCams.delete(id);
+          ui.fullscreenCam = ui.fullscreenCam === id ? null : id;
+          updateMonitorLayout();
+        });
+      });
+      document.getElementById('restoreAllCamsBtn').addEventListener('click', () => {
+        ui.fullscreenCam = null; ui.minimizedCams.clear(); updateMonitorLayout();
+      });
 
-  const params = new URLSearchParams(location.search);
-  const hashSlug = location.hash.length > 1 && !location.hash.startsWith('#cam') ? decodeURIComponent(location.hash.slice(1)) : null;
-  const initialSlug = params.get('project') || hashSlug;
-  loadIndex(initialSlug);
+      // =========================================================================
+      // RENDER LIVE STATE FROM ANTIGRAVITY (100% HONEST — ZERO MOCKS)
+      // =========================================================================
+      function statusColor(st) {
+        const s = String(st || '').toLowerCase();
+        if (s === 'rejected' || s === 'failed' || s === 'needs fix') return 'text-[#EF4444] font-semibold';
+        if (s === 'working live' || s === 'running' || s === 'in progress') return 'text-white font-semibold';
+        if (s === 'verified' || s === 'done' || s === 'signed off' || s === 'passed' || s === 'active') return 'text-[#22C55E]';
+        return 'text-[#71717A]';
+      }
 
-  if ('serviceWorker' in navigator && !EMBED) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-  }
-})();
-</script>
+      function mountPreview(kind, url, mountEl, idleEl, lastKey) {
+        if (!url) {
+          idleEl.classList.remove('hidden');
+          mountEl.classList.add('hidden');
+          mountEl.innerHTML = '';
+          ui[lastKey] = null;
+          return;
+        }
+        idleEl.classList.add('hidden');
+        mountEl.classList.remove('hidden');
+        if (ui[lastKey] === `${kind}:${url}`) return;
+        ui[lastKey] = `${kind}:${url}`;
+        if (kind === 'video') {
+          mountEl.innerHTML = `<video id="liveVideoPlayer" src="${esc(url)}" controls playsinline class="max-h-[260px] w-auto max-w-full bg-black"></video>`;
+        } else if (kind === 'image') {
+          mountEl.innerHTML = `<img src="${esc(url)}" alt="Live Antigravity render" class="max-h-[260px] w-auto max-w-full object-contain" />`;
+        } else {
+          mountEl.innerHTML = `<iframe src="${esc(url)}" title="Live Antigravity preview" class="w-full min-h-[250px] h-full border-0 bg-white"></iframe>`;
+        }
+      }
+
+      function renderNotes(studioKey, markersEl, barEl) {
+        const notes = live[studioKey]?.notes || [];
+        markersEl.innerHTML = notes.filter(n => !n.resolved).map(n => `
+          <div style="left:${n.xPct}%;top:${n.yPct}%;" class="absolute -translate-x-1/2 -translate-y-1/2 bg-white text-[#09090B] font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-[2px] border border-[#09090B] shadow">
+            ${esc(n.id)}
+          </div>
+        `).join('');
+
+        if (!notes.length) {
+          barEl.classList.add('hidden');
+          barEl.innerHTML = '';
+          return;
+        }
+        barEl.classList.remove('hidden');
+        barEl.innerHTML = notes.map(n => `
+          <div class="flex items-center justify-between gap-2 py-1 border-b border-[#1F1F23] last:border-b-0">
+            <span class="text-white">${esc(n.id)} (${n.xPct}%, ${n.yPct}%${n.timeSec !== null ? ` @ ${n.timeSec}s` : ''}): <span class="text-[#D4D4D8]">${esc(n.comment)}</span></span>
+            <button type="button" data-clearnote="${esc(n.id)}" data-notestudio="${studioKey}" class="btn-line min-h-[22px] px-2 text-[10px]">Done</button>
+          </div>
+        `).join('');
+        barEl.querySelectorAll('[data-clearnote]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            fetch('/api/note', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'resolve', studio: btn.dataset.notestudio, id: btn.dataset.clearnote })
+            }).catch(() => {});
+          });
+        });
+      }
+
+      function renderAll() {
+        // Auto-switch view ONLY when Antigravity starts pushing an active studio task and user hasn't manually pinned another view
+        if (!ui.userPinnedView && live.activeStudio && live.status === 'running') {
+          setViewMode(live.activeStudio, false);
+        }
+
+        // Top Header & Lobby status
+        const dot = document.getElementById('sseStatusDot');
+        const bridgeTag = document.getElementById('lobbyBridgeTag');
+        if (ui.sseConnected) {
+          dot.className = live.status === 'running' ? 'w-2 h-2 rounded-full bg-[#22C55E] animate-pulse' : 'w-2 h-2 rounded-full bg-[#22C55E]';
+          bridgeTag.textContent = 'LIVE SSE CONNECTED';
+          bridgeTag.className = 'tag-white';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-[#71717A]';
+          bridgeTag.textContent = 'OFFLINE / STATIC';
+          bridgeTag.className = 'tag-line';
+        }
+
+        const globalLine = live.task
+          ? `${(live.status || 'running').toUpperCase()} · ${live.activeStudio ? live.activeStudio.toUpperCase() : ''} · ${live.task}`
+          : 'IDLE — WAITING FOR ANTIGRAVITY TASK';
+        document.getElementById('headerLiveTaskStatus').textContent = globalLine;
+        document.getElementById('lobbyGlobalTaskLine').textContent = globalLine;
+
+        // Lobby Cards
+        const v = live.video || {};
+        const a = live.app || {};
+        document.getElementById('lobbyVidStatusBadge').textContent = (v.status || 'idle').toUpperCase();
+        document.getElementById('lobbyVidStatusBadge').className = `text-[12px] font-mono ${statusColor(v.status)}`;
+        document.getElementById('lobbyVidTaskText').textContent = v.task || 'None (Waiting for Antigravity)';
+        document.getElementById('lobbyVidCriticText').textContent = v.critic?.summary || 'IDLE — No render audited yet';
+        document.getElementById('lobbyVidCriticText').className = `font-mono text-[12px] ${statusColor(v.critic?.status)}`;
+
+        document.getElementById('lobbyAppStatusBadge').textContent = (a.status || 'idle').toUpperCase();
+        document.getElementById('lobbyAppStatusBadge').className = `text-[12px] font-mono ${statusColor(a.status)}`;
+        document.getElementById('lobbyAppTaskText').textContent = a.task || 'None (Waiting for Antigravity)';
+        document.getElementById('lobbyAppCriticText').textContent = a.critic?.summary || 'IDLE — No DOM audited yet';
+        document.getElementById('lobbyAppCriticText').className = `font-mono text-[12px] ${statusColor(a.critic?.status)}`;
+
+        // ---------------- VIDEO EDITOR STUDIO ----------------
+        document.getElementById('vidTaskHeader').textContent = v.task || 'IDLE — WAITING FOR ANTIGRAVITY VIDEO TASK';
+        document.getElementById('vidEngineBadge').textContent = v.engine || 'No active engine';
+        mountPreview(v.preview?.kind, v.preview?.url, document.getElementById('vidLiveMediaMount'), document.getElementById('vidIdlePlaceholder'), 'lastVidPreviewUrl');
+        renderNotes('video', document.getElementById('vidPinMarkers'), document.getElementById('vidNotesBar'));
+
+        // Video Cam 02: Terminal, Script, Files
+        const vTerm = document.getElementById('vcam2-terminal');
+        vTerm.innerHTML = (v.terminal && v.terminal.length)
+          ? v.terminal.slice().reverse().map(t => `
+              <div class="hairline-row py-2 items-start">
+                <span class="text-[#71717A] w-16 shrink-0 tabular">${esc(t.ts)}</span>
+                <span class="tag-line mr-1.5">${esc(t.agent)}</span>
+                <span class="text-[#E4E4E7] flex-1 text-left break-all">${esc(t.line)}</span>
+              </div>
+            `).join('')
+          : `<div class="py-8 text-center text-[#71717A]">IDLE — No video terminal output yet.</div>`;
+
+        const vScript = document.getElementById('vcam2-script');
+        vScript.innerHTML = (v.scriptBeats && v.scriptBeats.length)
+          ? v.scriptBeats.map(b => `
+              <div class="hairline-row py-2 items-start">
+                <span class="font-mono text-[11px] text-[#71717A] w-14 shrink-0">${esc(b.t || '')}</span>
+                ${b.cap ? `<span class="tag-line mr-1.5">${esc(b.cap)}</span>` : ''}
+                <span class="text-[#E4E4E7] flex-1 text-left">${esc(b.line || b.text || '')}</span>
+              </div>
+            `).join('')
+          : `<div class="py-8 text-center font-mono text-[12px] text-[#71717A]">IDLE — No script or words.json generated yet.</div>`;
+
+        const vFiles = Object.keys(v.filesChanged || {});
+        if (vFiles.length && (!ui.selectedVidFile || !v.filesChanged[ui.selectedVidFile])) ui.selectedVidFile = vFiles[0];
+        document.getElementById('vidFileTabsBar').innerHTML = vFiles.map(fn =>
+          `<button type="button" data-vfn="${esc(fn)}" class="${ui.selectedVidFile === fn ? 'btn-white' : 'btn-line'} min-h-[26px] px-2.5 font-mono">${esc(fn)}</button>`
+        ).join('');
+        document.getElementById('vidFileViewer').textContent = ui.selectedVidFile ? (v.filesChanged[ui.selectedVidFile] || '') : 'IDLE — No modified video files yet.';
+        document.querySelectorAll('[data-vfn]').forEach(b => {
+          b.addEventListener('click', () => { ui.selectedVidFile = b.dataset.vfn; renderAll(); });
+        });
+
+        // Video Cam 03: Pipeline
+        const vPipe = v.pipeline || [];
+        const vDone = vPipe.filter(p => ['verified', 'done'].includes(String(p.status).toLowerCase())).length;
+        document.getElementById('vidPipelineProgress').textContent = `${vDone} / ${vPipe.length}`;
+        document.getElementById('vidPipelineContainer').innerHTML = vPipe.map(item => `
+          <div class="hairline-row py-2.5 text-[13px]">
+            <span class="font-mono text-[12px] tracking-[0.08em] text-[#71717A] w-32 shrink-0">${esc(item.stage)}</span>
+            <span class="text-[#D4D4D8] flex-1 truncate">${esc(item.detail)}</span>
+            <span class="font-mono text-[12px] shrink-0 ${statusColor(item.status)}">${esc(item.status)}</span>
+          </div>
+        `).join('');
+
+        // Video Cam 04: Critic + 10 Roles with SOP disclosure
+        const vc = v.critic || {};
+        document.getElementById('vidQcDot').className = `w-2 h-2 rounded-full ${vc.status === 'rejected' ? 'bg-[#EF4444]' : (vc.status === 'passed' ? 'bg-[#22C55E]' : 'bg-[#71717A]')}`;
+        document.getElementById('vidQcText').textContent = vc.summary || 'IDLE — Waiting for Antigravity video render';
+        document.getElementById('vidQcMetrics').textContent = vc.metrics || 'No render audited yet';
+        const vRej = document.getElementById('vidRejectionBox');
+        if (vc.issues && vc.issues.length) {
+          vRej.classList.remove('hidden');
+          document.getElementById('vidViolationList').innerHTML = vc.issues.map(i => `<li>• ${esc(i)}</li>`).join('');
+        } else {
+          vRej.classList.add('hidden');
+        }
+
+        document.getElementById('vidRosterContainer').innerHTML = (v.roster || []).map(r => {
+          const open = ui.expandedVidRole === r.id;
+          return `
+            <div class="border-b border-[#1F1F23] last:border-b-0 py-2.5 cursor-pointer vrole-row" data-vrid="${esc(r.id)}">
+              <div class="flex items-center justify-between gap-2 text-[13px]">
+                <span class="${r.id === 'v_critic' || r.state === 'Working live' ? 'text-white font-semibold' : 'text-[#D4D4D8]'} truncate">${esc(r.role)}</span>
+                <span class="font-mono text-[12px] shrink-0 ${statusColor(r.state)}">${esc(r.state)}</span>
+              </div>
+              ${open && r.sop ? `<div class="text-[11px] font-mono text-[#71717A] mt-1">SOP: ${esc(r.sop)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+        document.querySelectorAll('.vrole-row').forEach(row => {
+          row.addEventListener('click', () => {
+            ui.expandedVidRole = ui.expandedVidRole === row.dataset.vrid ? null : row.dataset.vrid;
+            renderAll();
+          });
+        });
+
+        // ---------------- APPLICATION STUDIO ----------------
+        document.getElementById('appTaskHeader').textContent = a.task || 'IDLE — WAITING FOR ANTIGRAVITY APP TASK';
+        document.getElementById('appTargetBadge').textContent = a.target || 'No active target';
+        mountPreview(a.preview?.kind, a.preview?.url, document.getElementById('appLiveMediaMount'), document.getElementById('appIdlePlaceholder'), 'lastAppPreviewUrl');
+        renderNotes('app', document.getElementById('appPinMarkers'), document.getElementById('appNotesBar'));
+
+        // App Cam 02: Terminal, Files, Security
+        document.getElementById('cam2-logs').innerHTML = (a.terminal && a.terminal.length)
+          ? a.terminal.slice().reverse().map(t => `
+              <div class="hairline-row py-2 items-start">
+                <span class="text-[#71717A] w-16 shrink-0 tabular">${esc(t.ts)}</span>
+                <span class="tag-line mr-1.5">${esc(t.agent)}</span>
+                <span class="text-[#E4E4E7] flex-1 text-left break-all">${esc(t.line)}</span>
+              </div>
+            `).join('')
+          : `<div class="py-8 text-center text-[#71717A]">IDLE — No application terminal output yet.</div>`;
+
+        const aFiles = Object.keys(a.filesChanged || {});
+        if (aFiles.length && (!ui.selectedAppFile || !a.filesChanged[ui.selectedAppFile])) ui.selectedAppFile = aFiles[0];
+        document.getElementById('fileTabsBar').innerHTML = aFiles.map(fn =>
+          `<button type="button" data-afn="${esc(fn)}" class="${ui.selectedAppFile === fn ? 'btn-white' : 'btn-line'} min-h-[26px] px-2.5 font-mono">${esc(fn)}</button>`
+        ).join('');
+        document.getElementById('fileCodeViewer').textContent = ui.selectedAppFile ? (a.filesChanged[ui.selectedAppFile] || '') : 'IDLE — No modified application files yet.';
+        document.querySelectorAll('[data-afn]').forEach(b => {
+          b.addEventListener('click', () => { ui.selectedAppFile = b.dataset.afn; renderAll(); });
+        });
+
+        document.getElementById('appSecurityRows').innerHTML = (a.securityChecks && a.securityChecks.length)
+          ? a.securityChecks.map(s => `
+              <div class="hairline-row"><span class="text-[#D4D4D8]">${esc(s.name)}</span><span class="font-mono text-[12px] ${statusColor(s.status)}">${esc(s.status)}</span></div>
+            `).join('')
+          : `<div class="py-8 text-center font-mono text-[12px] text-[#71717A]">IDLE — Security checks populate when Antigravity audits an app.</div>`;
+
+        // App Cam 03: 12-Layer Stack
+        const allLayers = a.checklist || [];
+        const filteredLayers = ui.stackGroup === 'ALL' ? allLayers : allLayers.filter(i => i.group === ui.stackGroup);
+        const aDone = allLayers.filter(i => ['verified', 'done'].includes(String(i.status).toLowerCase())).length;
+        document.getElementById('checklistProgress').textContent = `${aDone} / ${allLayers.length}`;
+        document.getElementById('checklistContainer').innerHTML = filteredLayers.map(item => `
+          <div class="hairline-row py-2.5 text-[13px]">
+            <span class="font-mono text-[12px] tracking-[0.08em] text-[#71717A] w-28 shrink-0">${esc(item.layer)}</span>
+            <span class="text-[#D4D4D8] flex-1 truncate">${esc(item.detail)}</span>
+            <span class="font-mono text-[12px] shrink-0 ${statusColor(item.status)}">${esc(item.status)}</span>
+          </div>
+        `).join('');
+
+        // App Cam 04: Critic + 10 Engineers with SOP disclosure
+        const ac = a.critic || {};
+        document.getElementById('criticGateDot').className = `w-2 h-2 rounded-full ${ac.status === 'rejected' ? 'bg-[#EF4444]' : (ac.status === 'passed' ? 'bg-[#22C55E]' : 'bg-[#71717A]')}`;
+        document.getElementById('criticGateText').textContent = ac.summary || 'IDLE — Waiting for Antigravity app build';
+        document.getElementById('criticMetricsText').textContent = ac.metrics || 'No DOM audited yet';
+        const aRej = document.getElementById('criticRejectionBox');
+        if (ac.issues && ac.issues.length) {
+          aRej.classList.remove('hidden');
+          document.getElementById('criticViolationList').innerHTML = ac.issues.map(i => `<li>• ${esc(i)}</li>`).join('');
+        } else {
+          aRej.classList.add('hidden');
+        }
+
+        document.getElementById('rosterContainer').innerHTML = (a.roster || []).map(r => {
+          const open = ui.expandedAppRole === r.id;
+          return `
+            <div class="border-b border-[#1F1F23] last:border-b-0 py-2.5 cursor-pointer arole-row" data-arid="${esc(r.id)}">
+              <div class="flex items-center justify-between gap-2 text-[13px]">
+                <span class="${r.id === 'a_critic' || r.state === 'Working live' ? 'text-white font-semibold' : 'text-[#D4D4D8]'} truncate">${esc(r.role)}</span>
+                <span class="font-mono text-[12px] shrink-0 ${statusColor(r.state)}">${esc(r.state)}</span>
+              </div>
+              ${open && r.sop ? `<div class="text-[11px] font-mono text-[#71717A] mt-1">SOP: ${esc(r.sop)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+        document.querySelectorAll('.arole-row').forEach(row => {
+          row.addEventListener('click', () => {
+            ui.expandedAppRole = ui.expandedAppRole === row.dataset.arid ? null : row.dataset.arid;
+            renderAll();
+          });
+        });
+
+        renderQuotas();
+      }
+
+      // =========================================================================
+      // TOKENS & QUOTAS LEDGER (REAL PERSISTED VALUES)
+      // =========================================================================
+      function saveTokensAndModels() {
+        if (location.protocol.startsWith('http')) {
+          fetch('/api/state', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tokenLedger: live.tokenLedger, models: live.models })
+          }).catch(() => {});
+        }
+      }
+
+      function renderQuotas() {
+        const k = todayKey();
+        const daily = live.tokenLedger?.daily || {};
+        const todayTok = Number(daily[k]) || 0;
+        const sumDays = Object.values(daily).reduce((acc, v) => acc + (Number(v) || 0), 0);
+        const allTimeTok = (Number(live.tokenLedger?.priorBaseline) || 0) + sumDays;
+
+        const models = live.models || [];
+        const avgD = models.length ? Math.round(models.reduce((a, m) => a + (Number(m.daily) || 0), 0) / models.length) : 0;
+        document.getElementById('hudQuotaSummary').textContent = avgD > 0 ? `${avgD}% · ${fmtCompact(allTimeTok)} tok` : `${fmtCompact(allTimeTok)} tok`;
+        document.getElementById('lobbyTokensText').textContent = `${fmtNum(todayTok)} today · ${fmtNum(allTimeTok)} total`;
+
+        document.getElementById('tokTodayStat').textContent = fmtNum(todayTok);
+        document.getElementById('tokTotalStat').textContent = fmtNum(allTimeTok);
+        document.getElementById('tokSavedStat').textContent = fmtNum(live.tokenLedger?.savedTotal || 0);
+
+        const baseInp = document.getElementById('baselineTokensInput');
+        if (baseInp && document.activeElement !== baseInp) baseInp.value = String(live.tokenLedger?.priorBaseline || 0);
+
+        const dailyBox = document.getElementById('dailyTokenRows');
+        const entries = Object.entries(daily).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 7);
+        if (!entries.length) {
+          dailyBox.innerHTML = `<div class="text-[#71717A] py-2">No token sessions recorded yet.</div>`;
+        } else {
+          const maxDay = Math.max(1, ...entries.map(e => Number(e[1]) || 0));
+          dailyBox.innerHTML = entries.map(([day, val]) => {
+            const pct = Math.max(3, Math.round(((Number(val) || 0) / maxDay) * 100));
+            return `
+              <div class="flex items-center gap-3 py-1 border-b border-[#1F1F23] last:border-b-0">
+                <span class="text-[#A1A1AA] w-28 shrink-0">${esc(day === k ? `${day} (Today)` : day)}</span>
+                <div class="flex-1 h-1.5 bg-[#1F1F23] overflow-hidden"><div class="h-full bg-white" style="width:${pct}%"></div></div>
+                <span class="text-white w-24 text-right shrink-0">${fmtNum(val)}</span>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const qBox = document.getElementById('modalQuotaControls');
+        qBox.innerHTML = models.map((m, idx) => `
+          <div class="pb-3 border-b border-[#1F1F23] last:border-b-0 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="font-medium text-white">${esc(m.name)}</span>
+              <span class="font-mono text-[12px] text-[#A1A1AA] tabular">Daily ${m.daily}% · Weekly ${m.weekly}%</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-[12px] font-mono text-[#71717A]">
+              <label class="flex items-center gap-2"><span>D</span><input type="range" min="0" max="100" value="${m.daily}" data-qi="${idx}" data-qk="daily" class="q-sl flex-1 accent-white" /></label>
+              <label class="flex items-center gap-2"><span>W</span><input type="range" min="0" max="100" value="${m.weekly}" data-qi="${idx}" data-qk="weekly" class="q-sl flex-1 accent-white" /></label>
+            </div>
+          </div>
+        `).join('');
+        qBox.querySelectorAll('.q-sl').forEach(sl => {
+          sl.addEventListener('input', e => {
+            live.models[+e.target.dataset.qi][e.target.dataset.qk] = +e.target.value;
+            renderQuotas();
+            saveTokensAndModels();
+          });
+        });
+      }
+
+      document.getElementById('baselineTokensInput').addEventListener('change', e => {
+        live.tokenLedger.priorBaseline = Math.max(0, Number(e.target.value) || 0);
+        renderQuotas();
+        saveTokensAndModels();
+      });
+
+      document.getElementById('addManualTokensBtn').addEventListener('click', () => {
+        const inp = document.getElementById('manualAddTokensInput');
+        const val = Math.max(0, Math.round(Number(inp.value) || 0));
+        if (!val) return;
+        const k = todayKey();
+        live.tokenLedger.daily[k] = (live.tokenLedger.daily[k] || 0) + val;
+        inp.value = '';
+        renderQuotas();
+        saveTokensAndModels();
+      });
+
+      // =========================================================================
+      // CLICK-TO-PIN NOTE (KAPECUT POINT-TO-FIX UX CONCEPT)
+      // =========================================================================
+      const pinDialog = document.getElementById('pinNoteDialog');
+      function togglePinMode(studioKey) {
+        if (studioKey === 'video') {
+          ui.vidPinMode = !ui.vidPinMode;
+          document.getElementById('vidPinOverlay').classList.toggle('hidden', !ui.vidPinMode);
+          document.getElementById('toggleVidPinModeBtn').className = `${ui.vidPinMode ? 'btn-white' : 'btn-line'} min-h-[28px] px-2.5`;
+        } else {
+          ui.appPinMode = !ui.appPinMode;
+          document.getElementById('appPinOverlay').classList.toggle('hidden', !ui.appPinMode);
+          document.getElementById('toggleAppPinModeBtn').className = `${ui.appPinMode ? 'btn-white' : 'btn-line'} min-h-[28px] px-2.5`;
+        }
+      }
+
+      document.getElementById('toggleVidPinModeBtn').addEventListener('click', () => togglePinMode('video'));
+      document.getElementById('toggleAppPinModeBtn').addEventListener('click', () => togglePinMode('app'));
+
+      function handleOverlayClick(e, studioKey) {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const xPct = Math.round(((e.clientX - rect.left) / Math.max(1, rect.width)) * 1000) / 10;
+        const yPct = Math.round(((e.clientY - rect.top) / Math.max(1, rect.height)) * 1000) / 10;
+        let timeSec = null;
+        if (studioKey === 'video') {
+          const vidEl = document.getElementById('liveVideoPlayer');
+          if (vidEl && !Number.isNaN(vidEl.currentTime)) timeSec = Math.round(vidEl.currentTime * 100) / 100;
+        }
+        ui.pendingPin = { studio: studioKey, xPct, yPct, timeSec };
+        document.getElementById('pinCoordBadge').textContent = `Spot: x=${xPct}%, y=${yPct}%${timeSec !== null ? ` @ ${timeSec}s` : ''}`;
+        document.getElementById('pinCommentInput').value = '';
+        pinDialog.showModal();
+        document.getElementById('pinCommentInput').focus();
+      }
+
+      document.getElementById('vidPinOverlay').addEventListener('click', e => handleOverlayClick(e, 'video'));
+      document.getElementById('appPinOverlay').addEventListener('click', e => handleOverlayClick(e, 'app'));
+      document.getElementById('closePinDialogBtn').addEventListener('click', () => pinDialog.close());
+
+      document.getElementById('savePinNoteBtn').addEventListener('click', async () => {
+        const comment = document.getElementById('pinCommentInput').value.trim();
+        if (!comment || !ui.pendingPin) return;
+        const payload = { ...ui.pendingPin, comment };
+        pinDialog.close();
+        if (payload.studio === 'video' && ui.vidPinMode) togglePinMode('video');
+        if (payload.studio === 'app' && ui.appPinMode) togglePinMode('app');
+        if (location.protocol.startsWith('http')) {
+          await fetch('/api/note', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).catch(() => {});
+        } else {
+          live[payload.studio].notes.push({ id: `N${live[payload.studio].notes.length + 1}`, ...payload, resolved: false });
+          renderAll();
+        }
+      });
+
+      function buildNotesPrompt(studioKey) {
+        const activeNotes = (live[studioKey]?.notes || []).filter(n => !n.resolved);
+        const userText = document.getElementById('andromedaPromptInput').value.trim();
+        const lines = [];
+        const label = studioKey === 'video' ? 'VIDEO EDITOR STUDIO' : 'APPLICATION STUDIO';
+        if (userText) lines.push(`[Andromeda ${label}] Task: ${userText}`);
+        if (activeNotes.length) {
+          lines.push(`[Andromeda ${label} Pinned Frame/UI Notes]:`);
+          activeNotes.forEach(n => {
+            lines.push(`- ${n.id} at (x=${n.xPct}%, y=${n.yPct}%${n.timeSec !== null ? `, t=${n.timeSec}s` : ''}): ${n.comment}`);
+          });
+        }
+        lines.push('Stream every real step, file diff, preview asset, and Critic audit live to Andromeda (/api/event).');
+        return lines.join('\n');
+      }
+
+      async function copyPromptToClipboard(studioKey, btnEl) {
+        const text = buildNotesPrompt(studioKey);
+        const prev = btnEl.textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          btnEl.textContent = 'COPIED';
+        } catch {
+          document.getElementById('andromedaPromptInput').value = text.replace(/\n/g, ' | ');
+          btnEl.textContent = 'READY';
+        }
+        setTimeout(() => { btnEl.textContent = prev; }, 1400);
+      }
+
+      document.getElementById('copyVidNotesBtn').addEventListener('click', e => copyPromptToClipboard('video', e.currentTarget));
+      document.getElementById('copyAppNotesBtn').addEventListener('click', e => copyPromptToClipboard('app', e.currentTarget));
+      document.getElementById('copyAntigravityBtn').addEventListener('click', () => {
+        const suite = ui.viewMode === 'lobby' ? (live.activeStudio || 'video') : ui.viewMode;
+        copyPromptToClipboard(suite, document.getElementById('copyBtnLabel'));
+      });
+
+      document.getElementById('resetIdleBtn').addEventListener('click', () => {
+        ui.userPinnedView = false;
+        if (location.protocol.startsWith('http')) {
+          fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'reset' }) }).catch(() => {});
+        }
+      });
+
+      // =========================================================================
+      // TABS, VIEWPORT TOGGLES & KEYBOARD SHORTCUTS
+      // =========================================================================
+      document.querySelectorAll('.vcam2-tab').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('.vcam2-tab').forEach(x => {
+            x.className = `vcam2-tab ${x === b ? 'btn-white' : 'btn-line'} min-h-[28px] px-2.5`;
+          });
+          document.querySelectorAll('.vcam2-pane').forEach(p => p.classList.add('hidden'));
+          document.getElementById(`vcam2-${b.dataset.vcam2tab}`).classList.remove('hidden');
+        });
+      });
+
+      document.querySelectorAll('.cam2-tab').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('.cam2-tab').forEach(x => {
+            x.className = `cam2-tab ${x === b ? 'btn-white' : 'btn-line'} min-h-[28px] px-2.5`;
+          });
+          document.querySelectorAll('.cam2-pane').forEach(p => p.classList.add('hidden'));
+          document.getElementById(`cam2-${b.dataset.cam2tab}`).classList.remove('hidden');
+        });
+      });
+
+      document.querySelectorAll('.vp-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('.vp-btn').forEach(x => {
+            x.className = `vp-btn ${x === b ? 'btn-white' : 'btn-line'} min-h-[28px] px-2.5`;
+          });
+          document.getElementById('appPreviewFrameWrap').style.width = b.dataset.vp;
+        });
+      });
+
+      document.getElementById('stackGroupFilter').addEventListener('change', e => {
+        ui.stackGroup = e.target.value;
+        renderAll();
+      });
+
+      window.addEventListener('keydown', e => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+        if (e.key.toLowerCase() === 'l') {
+          setViewMode(ui.viewMode === 'lobby' ? ui.lastSuite : 'lobby', true);
+        } else if (e.key.toLowerCase() === 'n') {
+          if (ui.viewMode === 'video') togglePinMode('video');
+          else if (ui.viewMode === 'app') togglePinMode('app');
+        } else if (e.key === '0' || e.key === 'Escape') {
+          if (ui.viewMode === 'video') { ui.vidFullscreenCam = null; ui.vidMinimizedCams.clear(); updateVidMonitorLayout(); }
+          else if (ui.viewMode === 'app') { ui.fullscreenCam = null; ui.minimizedCams.clear(); updateMonitorLayout(); }
+        } else if (['1', '2', '3', '4'].includes(e.key)) {
+          const id = +e.key;
+          if (ui.viewMode === 'lobby') setViewMode(ui.lastSuite, true);
+          if (ui.viewMode === 'video') {
+            ui.vidMinimizedCams.delete(id);
+            ui.vidFullscreenCam = ui.vidFullscreenCam === id ? null : id;
+            updateVidMonitorLayout();
+          } else {
+            ui.minimizedCams.delete(id);
+            ui.fullscreenCam = ui.fullscreenCam === id ? null : id;
+            updateMonitorLayout();
+          }
+        }
+      });
+
+      // Mobile Pocket Nav & Phone Sim
+      document.querySelectorAll('.mnav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.mnav;
+          if (t === 'lobby') setViewMode('lobby', true);
+          else {
+            ui.mobileFocusCam = t === 'all' ? 'all' : +t;
+            if (ui.viewMode === 'lobby') setViewMode(live.activeStudio || ui.lastSuite, true);
+            else if (ui.viewMode === 'video') updateVidMonitorLayout();
+            else updateMonitorLayout();
+            syncMobileNav();
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      function togglePhoneSim() {
+        ui.phoneSimMode = !ui.phoneSimMode;
+        const shell = document.getElementById('studioShell');
+        const nav = document.getElementById('mobilePocketNav');
+        const btn = document.getElementById('togglePhoneSimBtn');
+        shell.classList.toggle('pocket-sim', ui.phoneSimMode);
+        if (ui.phoneSimMode) {
+          shell.classList.add('pb-[64px]');
+          nav.classList.remove('md:hidden');
+          nav.style.maxWidth = '394px';
+          nav.style.margin = '0 auto';
+          btn.textContent = 'Desktop';
+        } else {
+          nav.classList.add('md:hidden');
+          nav.style.maxWidth = '';
+          nav.style.margin = '';
+          btn.textContent = 'Phone';
+        }
+        updateVidMonitorLayout();
+        updateMonitorLayout();
+        syncMobileNav();
+      }
+      document.getElementById('togglePhoneSimBtn').addEventListener('click', togglePhoneSim);
+
+      // Modals & PWA
+      const qDialog = document.getElementById('quotaDialog');
+      document.getElementById('openQuotaBtn').addEventListener('click', () => qDialog.showModal());
+      document.getElementById('lobbyOpenQuotasBtn').addEventListener('click', () => qDialog.showModal());
+      document.getElementById('closeQuotaDialogBtn').addEventListener('click', () => qDialog.close());
+      qDialog.addEventListener('click', e => { if (e.target === qDialog) qDialog.close(); });
+
+      const pwaDialog = document.getElementById('pwaDialog');
+      document.getElementById('openPwaModalBtn').addEventListener('click', () => pwaDialog.showModal());
+      document.getElementById('closePwaDialogBtn').addEventListener('click', () => pwaDialog.close());
+      pwaDialog.addEventListener('click', e => { if (e.target === pwaDialog) pwaDialog.close(); });
+
+      document.getElementById('modalTogglePhoneBtn').addEventListener('click', () => {
+        pwaDialog.close();
+        if (!ui.phoneSimMode) togglePhoneSim();
+      });
+
+      document.getElementById('downloadOfflineAppBtn').addEventListener('click', () => {
+        const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'Andromeda-Live-Studio.html';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      });
+
+      const installBtn = document.getElementById('installAppBtn');
+      const installStatus = document.getElementById('installStatus');
+      const supportsWebInstall = typeof Navigator !== 'undefined' && typeof Navigator.prototype?.install === 'function';
+      let deferredPrompt;
+      if (supportsWebInstall) { installBtn.hidden = false; installBtn.classList.add('inline-flex'); }
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault(); deferredPrompt = e;
+        if (!supportsWebInstall) { installBtn.hidden = false; installBtn.classList.add('inline-flex'); }
+      });
+      installBtn.addEventListener('click', async () => {
+        if (installBtn.getAttribute('aria-disabled') === 'true') return;
+        installBtn.setAttribute('aria-disabled', 'true');
+        installStatus.classList.remove('hidden');
+        try {
+          if (supportsWebInstall) {
+            await navigator.install();
+            installStatus.textContent = 'Installed.'; installStatus.focus(); installBtn.hidden = true;
+          } else if (deferredPrompt) {
+            const p = deferredPrompt; deferredPrompt = undefined;
+            await p.prompt();
+            const { outcome } = await p.userChoice;
+            installStatus.textContent = outcome === 'accepted' ? 'Installed.' : 'Canceled.';
+            if (!deferredPrompt) { installStatus.focus(); installBtn.hidden = true; }
+          }
+        } catch { installStatus.textContent = 'Canceled.'; }
+        finally { installBtn.removeAttribute('aria-disabled'); }
+      });
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      // =========================================================================
+      // CONNECT LIVE SERVER-SENT EVENTS (/api/stream)
+      // =========================================================================
+      function connectLiveBridge() {
+        if (!location.protocol.startsWith('http')) {
+          renderAll();
+          return;
+        }
+        fetch('/api/state').then(r => r.ok ? r.json() : null).then(snap => {
+          if (snap && snap.version === '4.0-live') { live = snap; renderAll(); }
+        }).catch(() => {});
+
+        const es = new EventSource('/api/stream');
+        es.onopen = () => { ui.sseConnected = true; renderAll(); };
+        es.onmessage = ev => {
+          try {
+            const next = JSON.parse(ev.data);
+            if (next && next.version === '4.0-live') {
+              live = next;
+              ui.sseConnected = true;
+              renderAll();
+            }
+          } catch {}
+        };
+        es.onerror = () => { ui.sseConnected = false; renderAll(); };
+      }
+
+      setViewMode('lobby', false);
+      renderAll();
+      connectLiveBridge();
+      window.addEventListener('resize', () => {
+        updateVidMonitorLayout();
+        updateMonitorLayout();
+        syncMobileNav();
+      });
+    })();
+  </script>
 </body>
 </html>
