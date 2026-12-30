@@ -6,3 +6,7 @@ __pycache__/
 *.zip
 *.wav
 *.mp4
+.env
+.env.local
+andromeda-studio/collector/.env
+.agents/queue/
