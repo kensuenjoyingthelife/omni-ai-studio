@@ -42,3 +42,15 @@ label { display: grid; gap: 8px; }
 .studio { display: grid; gap: 16px; align-content: start; }
 .studio .panel { min-height: 160px; }
 @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+
+.feed-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow: auto; }
+.feed-item { padding: 10px 12px; background: #0A0A0A; border: 1px solid #2E2E2E; border-radius: 6px; font-size: 14px; }
+.feed-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.feed-kind { color: #8AB4F8; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; font-weight: 600; }
+.feed-meta { color: #ABABAB; font-size: 12px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.feed-file { color: #F5F5F5; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; margin-bottom: 2px; word-break: break-all; }
+.feed-msg { color: #D4D4D8; font-size: 14px; }
+.feed-diff { margin: 8px 0 0; padding: 8px; background: #111113; border: 1px solid #242429; border-radius: 4px; font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace; color: #86EFAC; overflow-x: auto; white-space: pre-wrap; }
+.stack-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #242429; }
+.stack-item:last-child { border-bottom: 0; }
+.pill-ok { color: #4ADE80; border: 1px solid #4ADE80; border-radius: 4px; padding: 2px 6px; font: 600 11px/1 ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; }
