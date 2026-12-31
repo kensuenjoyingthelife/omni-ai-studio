@@ -176,6 +176,34 @@ ipcMain.handle('connections:test', () => {
   return probeConnections(ws.folder || defaultFolder);
 });
 
+ipcMain.handle('notes:list', () => {
+  const folder = collector.getState().folder || defaultFolder;
+  const file = path.join(folder, 'notes.json');
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return []; }
+});
+
+ipcMain.handle('notes:save', (_e, note) => {
+  const text = String(note?.text || '').trim();
+  if (!text) return { error: 'Enter a note before saving.' };
+  const folder = collector.getState().folder || defaultFolder;
+  const file = path.join(folder, 'notes.json');
+  let list = [];
+  try { list = JSON.parse(fs.readFileSync(file, 'utf8')); } catch {}
+  if (!Array.isArray(list)) list = [];
+  const item = {
+    id: crypto.randomUUID(),
+    x: Number(note?.x ?? 50),
+    y: Number(note?.y ?? 50),
+    viewport: String(note?.viewport || 'desktop'),
+    text,
+    status: 'queued',
+    time: new Date().toISOString()
+  };
+  list.unshift(item);
+  fs.writeFileSync(file, JSON.stringify(list, null, 2), 'utf8');
+  return { ok: true, note: item, notes: list };
+});
+
 ipcMain.handle('clipboard:write', (_e, text) => {
   clipboard.writeText(String(text || ''));
   return { ok: true };

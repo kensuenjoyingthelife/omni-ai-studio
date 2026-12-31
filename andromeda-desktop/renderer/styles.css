@@ -67,3 +67,10 @@ label { display: grid; gap: 8px; }
 .pill-fail { color: #F87171; border: 1px solid #F87171; border-radius: 4px; padding: 2px 8px; font: 600 12px/1.2 ui-monospace, Menlo, Consolas, monospace; }
 .prob-err { color: #FCA5A5; }
 .copy-ai-btn { margin-top: 8px; align-self: flex-start; min-height: 36px; padding: 0 12px; font-size: 13px; }
+
+#targetDevice { width: auto; flex: 0 0 auto; max-width: 220px; }
+.office-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.desk-card { background: #151515; border: 1px solid #2E2E2E; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.desk-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.note-box { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.note-box input { min-height: 44px; background: #0A0A0A; border: 1px solid #2E2E2E; border-radius: 6px; color: #F5F5F5; padding: 0 12px; }

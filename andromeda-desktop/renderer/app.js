@@ -13,7 +13,10 @@ const state = {
   events: [],
   plan: null,
   problems: [],
-  connections: []
+  connections: [],
+  notes: [],
+  office: false,
+  notifEnabled: false
 };
 
 const VIEWS = {
@@ -22,6 +25,7 @@ const VIEWS = {
   video: { title: 'Video Studio', panels: [['Preview', 'No preview available'], ['Scene Code and Activity', 'No activity yet'], ['Timeline and Assets', 'No scenes yet'], ['Quality and Export', 'No checks yet']] },
   quality: { title: 'Quality Review', panels: [['Checks', 'No checks yet'], ['Releases', 'No releases yet']] },
   problems: { title: 'Problems', panels: [['Active Problems', 'No problems detected']] },
+  history: { title: 'History', panels: [['Session History', 'No history yet']] },
   connections: { title: 'Connections', panels: [['AI Tools and Adapters', 'Select Test connection to check tools on this computer']] }
 };
 
@@ -184,17 +188,110 @@ function renderConnectionsBody(emptyText) {
   return wrap;
 }
 
+function renderPreviewBody(emptyText) {
+  const wrap = el('div', 'plan-body');
+  const actions = el('div', 'plan-actions');
+  const pinBtn = el('button', '', 'Pin Note');
+  pinBtn.type = 'button';
+  const copyBtn = el('button', '', 'Copy Prompt');
+  copyBtn.type = 'button';
+  copyBtn.disabled = state.notes.length === 0;
+  copyBtn.addEventListener('click', async () => {
+    const prompt = state.notes.map((n, i) => `${i + 1}. [${n.viewport} x:${n.x}% y:${n.y}%] ${n.text}`).join('\n');
+    await window.andromeda.copyText(prompt);
+    copyBtn.textContent = 'Copied';
+    setTimeout(() => { copyBtn.textContent = 'Copy Prompt'; }, 1500);
+  });
+  actions.append(pinBtn, copyBtn);
+  wrap.append(actions);
+
+  const noteBox = el('div', 'note-box');
+  noteBox.hidden = true;
+  const noteInput = el('input', '');
+  noteInput.type = 'text';
+  noteInput.placeholder = 'Describe what needs to be fixed...';
+  const noteBtns = el('div', 'plan-actions');
+  const saveBtn = el('button', 'primary', 'Save');
+  saveBtn.type = 'button';
+  const cancelBtn = el('button', '', 'Cancel');
+  cancelBtn.type = 'button';
+  saveBtn.addEventListener('click', async () => {
+    const res = await window.andromeda.saveNote({ x: 50, y: 50, viewport: 'desktop', text: noteInput.value });
+    if (res.error) { $('#notice').textContent = res.error; return; }
+    $('#notice').textContent = '';
+    state.notes = res.notes || [];
+    noteInput.value = '';
+    noteBox.hidden = true;
+    render();
+  });
+  cancelBtn.addEventListener('click', () => { noteBox.hidden = true; });
+  noteBtns.append(saveBtn, cancelBtn);
+  noteBox.append(noteInput, noteBtns);
+  pinBtn.addEventListener('click', () => { noteBox.hidden = !noteBox.hidden; });
+  wrap.append(noteBox);
+
+  if (state.notes.length) {
+    const ul = el('ul', 'feed-list');
+    for (const n of state.notes.slice(0, 10)) {
+      const li = el('li', 'feed-item');
+      li.append(el('div', 'feed-meta', `${n.viewport} (${n.x}%, ${n.y}%) · ${n.status}`), el('div', 'feed-msg', n.text));
+      ul.append(li);
+    }
+    wrap.append(ul);
+  } else {
+    wrap.append(el('div', 'empty', emptyText));
+  }
+  return wrap;
+}
+
+function renderHistoryBody(emptyText) {
+  const items = [];
+  if (state.plan) items.push({ kind: `Plan v${state.plan.version}`, msg: `${state.plan.request} (${state.plan.status})`, time: '' });
+  for (const ev of state.events.slice(0, 15)) items.push({ kind: ev.kind, msg: ev.message, time: ev.time });
+  if (!items.length) return el('div', 'empty', emptyText);
+  const ul = el('ul', 'feed-list');
+  for (const it of items) {
+    const li = el('li', 'feed-item');
+    li.append(el('div', 'feed-kind', it.kind), el('div', 'feed-msg', it.msg));
+    ul.append(li);
+  }
+  return ul;
+}
+
+function renderOfficeView() {
+  const wrap = el('div', 'office-grid');
+  const desks = [
+    { name: 'PM / Orchestrator', status: state.plan ? 'Active' : 'Idle', last: state.plan ? `Plan v${state.plan.version} (${state.plan.status})` : 'Waiting for request' },
+    { name: 'Engineering', status: state.events.length ? 'Active' : 'Idle', last: state.events[0]?.message || 'No activity yet' },
+    { name: 'QA', status: state.problems.length ? 'Failed' : 'Idle', last: state.problems[0]?.title || 'No checks yet' },
+    { name: 'Unknown', status: state.events.some((e) => e.agent === 'Unknown') ? 'Active' : 'Idle', last: state.events.find((e) => e.agent === 'Unknown')?.file || 'No unattributed edits' }
+  ];
+  for (const d of desks) {
+    const card = el('section', 'desk-card');
+    const head = el('div', 'desk-head');
+    const pillCls = d.status === 'Active' ? 'pill-ok' : (d.status === 'Failed' ? 'pill-fail' : 'feed-meta');
+    head.append(el('strong', '', d.name), el('span', pillCls, d.status));
+    card.append(head, el('div', 'feed-meta', d.last));
+    wrap.append(card);
+  }
+  return wrap;
+}
+
 function panel([name, empty]) {
   const box = el('section', 'card panel');
   box.append(el('h2', '', name));
   if (state.view === 'plan' && !state.split) {
     box.append(renderPlanPanel(name, empty));
+  } else if (name === 'Preview') {
+    box.append(renderPreviewBody(empty));
   } else if (name === 'Code and Activity' || name === 'Scene Code and Activity') {
     box.append(renderActivityBody(empty));
   } else if (name === 'Team and Tasks') {
     box.append(renderStackBody(empty));
   } else if (name === 'Active Problems') {
     box.append(renderProblemsBody(empty));
+  } else if (name === 'Session History') {
+    box.append(renderHistoryBody(empty));
   } else if (name === 'AI Tools and Adapters') {
     box.append(renderConnectionsBody(empty));
   } else {
@@ -204,24 +301,29 @@ function panel([name, empty]) {
 }
 
 function render() {
-  $('#title').textContent = state.split ? 'Application and Video' : VIEWS[state.view].title;
+  $('#title').textContent = state.office ? 'Office View' : (state.split ? 'Application and Video' : VIEWS[state.view].title);
   $('#split').setAttribute('aria-pressed', String(state.split));
+  $('#officeBtn').setAttribute('aria-pressed', String(state.office));
   document.querySelectorAll('[data-view]').forEach((b) =>
-    b.toggleAttribute('aria-current', false) || (!state.split && b.dataset.view === state.view && b.setAttribute('aria-current', 'page')));
+    b.toggleAttribute('aria-current', false) || (!state.split && !state.office && b.dataset.view === state.view && b.setAttribute('aria-current', 'page')));
 
   const badge = $('#probCount');
   badge.textContent = String(state.problems.length);
   badge.hidden = state.problems.length === 0;
 
-  const grid = el('div', 'grid');
-  if (state.split) {
-    for (const id of ['app', 'video']) {
-      const column = el('div', 'studio');
-      column.append(el('h2', '', VIEWS[id].title), ...VIEWS[id].panels.slice(0, 2).map(panel));
-      grid.append(column);
-    }
-  } else grid.append(...VIEWS[state.view].panels.map(panel));
-  $('#content').replaceChildren(grid);
+  if (state.office) {
+    $('#content').replaceChildren(renderOfficeView());
+  } else {
+    const grid = el('div', 'grid');
+    if (state.split) {
+      for (const id of ['app', 'video']) {
+        const column = el('div', 'studio');
+        column.append(el('h2', '', VIEWS[id].title), ...VIEWS[id].panels.slice(0, 2).map(panel));
+        grid.append(column);
+      }
+    } else grid.append(...VIEWS[state.view].panels.map(panel));
+    $('#content').replaceChildren(grid);
+  }
 
   const select = $('#project');
   if (state.local && state.folder) {
@@ -369,9 +471,23 @@ $('#localBtn2').addEventListener('click', enterLocalMode);
 $('#logout').addEventListener('click', () => logout());
 $('#refresh').addEventListener('click', refresh);
 $('#project').addEventListener('change', (e) => { state.selected = e.target.value; });
-$('#split').addEventListener('click', () => { state.split = !state.split; render(); });
+$('#split').addEventListener('click', () => { state.split = !state.split; state.office = false; render(); });
+$('#officeBtn').addEventListener('click', () => { state.office = !state.office; state.split = false; render(); });
+$('#notifBtn').addEventListener('click', async () => {
+  if (!('Notification' in window)) { $('#notifBtn').textContent = 'Notifications: Unsupported'; return; }
+  if (Notification.permission === 'denied') { $('#notifBtn').textContent = 'Notifications: Blocked'; return; }
+  if (!state.notifEnabled) {
+    const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+    state.notifEnabled = perm === 'granted';
+    $('#notifBtn').textContent = perm === 'granted' ? 'Notifications: On' : 'Notifications: Blocked';
+  } else {
+    state.notifEnabled = false;
+    $('#notifBtn').textContent = 'Notifications: Off';
+  }
+  $('#notifBtn').setAttribute('aria-pressed', String(state.notifEnabled));
+});
 document.querySelectorAll('[data-view]').forEach((b) =>
-  b.addEventListener('click', () => { state.view = b.dataset.view; state.split = false; render(); }));
+  b.addEventListener('click', () => { state.view = b.dataset.view; state.split = false; state.office = false; render(); }));
 
 if (window.andromeda?.onEvent) {
   window.andromeda.onEvent((ev) => {
