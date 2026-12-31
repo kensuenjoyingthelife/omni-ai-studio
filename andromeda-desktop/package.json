@@ -1,0 +1,43 @@
+{
+  "name": "andromeda-studio",
+  "productName": "Andromeda",
+  "version": "0.1.0",
+  "private": true,
+  "author": "KHENT ANDREI G. TENCHAVEZ",
+  "description": "Desktop app to watch and control Antigravity work — Developed by KHENT ANDREI G. TENCHAVEZ",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.khentandrei.andromeda",
+    "productName": "Andromeda",
+    "copyright": "Developed by KHENT ANDREI G. TENCHAVEZ",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "collector.js",
+      "connections.js",
+      "mcp-server.js",
+      "video-export.js",
+      "renderer/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "renderer/app-512.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Andromeda-Setup-${version}.${ext}"
+    }
+  }
+}

@@ -10,10 +10,17 @@ Whenever the user requests ANY project in this workspace, **NEVER invent fake/mo
    - **Photorealistic AI Cinema / B-Roll / Soul ID Lock**: `omni-master-router` -> `higgsfield-studio`.
 2. **Websites, Mobile Apps (iOS/Android/PWA) & Enterprise System Apps (`APPLICATION STUDIO`)**:
    - `omni-master-router` -> `modern-web-guidance` (first) + `ui-ux-pro-max` + `design-taste-frontend` + `impeccable` (`distill` + `craft-floor`) + `unslop`.
-3. **Andromeda v4.0 Zero-Mock Live Sync Protocol (`agy-push.mjs` -> `live_state.json` + SSE `/api/stream`)**:
-   - **NEVER create fake demo projects** (e.g., no fake coffee shops, no hardcoded logs/cursors). When no task is active, Andromeda stays in **`IDLE — WAITING FOR ANTIGRAVITY TASK`**.
-   - On every real user task, push live events via `node andromeda-studio/agy-push.mjs '<json>'`:
-     1. **Start**: `{ "studio": "video"|"app", "status": "running", "task": "...", "activeAgent": "..." }`
-     2. **Progress**: stream real `terminalLine`, real `filesChanged` / `readFiles`, real `preview` (relative `./projects/<slug>/...` or local file path), and verified `checklistUpdates`.
-     3. **Hard-Gate Critic**: run real Playwright DOM/WCAG checks (for Apps) or FFprobe/LUFS + frame contact-sheet checks (for Videos) and push real `critic` results before marking `"status": "done"`.
-     4. **Remote Phone/Vercel Sync**: commit updated `andromeda-studio/live_state.json` + real deliverable assets in `andromeda-studio/projects/<slug>/` and push to GitHub `main` so both local SSE (`http://localhost:4173`) and Vercel (`https://andromeda-studio-delta.vercel.app/`) show the exact real output.
+3. **Andromeda live sync (replaces the old `live_state.json` + push-to-`main` rule)**:
+   - **Never push to `main`.** Work on `review/<slug>`. A release needs the owner's `Approve Release`.
+   - **Never commit logs, diffs, `live_state.json`, `.env`, keys, or private data.** Events go through the hooks in `.agents/` to Supabase.
+   - **Never create fake or demo data.** No data means an empty state.
+   - MP4 files do not go in git. Keep them on the PC; upload only files of 50 MB or less to the private `videos` bucket. Do not lower quality to fit.
+
+4. **Before changing any file**:
+   - Restate the request, show a before/after flowchart and a mockup of changed screens, suggest a better option if there is one, then wait for `Approve Plan`.
+   - All UI text is simple formal English. Talk to the owner in Taglish.
+   - `Approve Plan` allows building. `Approve Release` allows merging to `main`. One never counts as the other.
+
+5. **Proof**:
+   - A command is successful only with a result event, no denied action, and the expected change. Exit code 0 alone is not proof.
+   - `PASS` only with evidence; otherwise `NOT TESTED`.
