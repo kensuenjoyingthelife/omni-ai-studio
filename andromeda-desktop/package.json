@@ -1,0 +1,11 @@
+{
+  "name": "andromeda-studio",
+  "productName": "Andromeda",
+  "version": "0.1.0",
+  "private": true,
+  "author": "KHENT ANDREI G. TENCHAVEZ",
+  "description": "Desktop app to watch and control Antigravity work",
+  "main": "main.js",
+  "scripts": { "start": "electron ." },
+  "devDependencies": { "electron": "^45.0.0" }
+}

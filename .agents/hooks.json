@@ -1,0 +1,13 @@
+{
+  "andromeda": {
+    "PreToolUse": [
+      { "matcher": "run_command|write_file|edit_file", "hooks": [ { "type": "command", "command": "node ./andromeda-hook.mjs PreToolUse", "timeout": 15 } ] }
+    ],
+    "PostToolUse": [
+      { "matcher": "*", "hooks": [ { "type": "command", "command": "node ./andromeda-hook.mjs PostToolUse", "timeout": 10 } ] }
+    ],
+    "PreInvocation": [ { "type": "command", "command": "node ./andromeda-hook.mjs PreInvocation", "timeout": 10 } ],
+    "PostInvocation": [ { "type": "command", "command": "node ./andromeda-hook.mjs PostInvocation", "timeout": 10 } ],
+    "Stop": [ { "type": "command", "command": "node ./andromeda-hook.mjs Stop", "timeout": 10 } ]
+  }
+}

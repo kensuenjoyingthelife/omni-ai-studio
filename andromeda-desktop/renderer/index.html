@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://*.supabase.co">
+<title>Andromeda</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="gate" class="gate" hidden>
+  <form id="setup" class="card form" hidden>
+    <h1>Andromeda</h1>
+    <p class="muted">Connect this computer to your Supabase project.</p>
+    <label>Project URL<input name="url" required placeholder="https://yourproject.supabase.co"></label>
+    <label>Publishable (anon) key<input name="key" required></label>
+    <p class="error" role="alert"></p>
+    <button class="primary">Save</button>
+    <button type="button" id="localBtn" class="link">Continue in Local Mode</button>
+  </form>
+  <form id="login" class="card form" hidden>
+    <h1>Andromeda</h1>
+    <p class="muted">Log in to see your projects.</p>
+    <label>Email<input name="email" type="email" required></label>
+    <label>Password<input name="password" type="password" required></label>
+    <p class="error" role="alert"></p>
+    <button class="primary">Log in</button>
+    <button type="button" id="change" class="link">Change project connection</button>
+    <button type="button" id="localBtn2" class="link">Continue in Local Mode</button>
+  </form>
+  <p class="credit">Developed by<strong>KHENT ANDREI G.<br>TENCHAVEZ</strong></p>
+</main>
+
+<div id="app" class="app" hidden>
+  <nav class="side">
+    <div class="brand">Andromeda</div>
+    <button data-view="plan">Plan</button>
+    <button data-view="app">Application Studio</button>
+    <button data-view="video">Video Studio</button>
+    <button data-view="quality">Quality Review</button>
+    <div class="side-end"><span id="device" class="muted"></span><button id="logout">Log out</button><p class="credit">Developed by<strong>KHENT ANDREI G.<br>TENCHAVEZ</strong></p></div>
+  </nav>
+  <div class="work">
+    <header class="top">
+      <label class="project">Project<select id="project"></select></label>
+      <div class="next"><span class="muted">Your next step</span><strong id="next"></strong></div>
+      <button id="split" aria-pressed="false">Split View</button>
+      <button id="refresh">Refresh</button>
+    </header>
+    <p id="notice" class="error" role="alert"></p>
+    <h1 id="title"></h1>
+    <div id="content"></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
