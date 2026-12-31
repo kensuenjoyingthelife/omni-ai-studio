@@ -70,7 +70,7 @@ function detectStack(folder) {
   return stack;
 }
 
-function createCollector({ onEvent }) {
+function createCollector({ onEvent, onWorkspaceChange }) {
   let watchedFolder = null;
   let fsWatcher = null;
   let hookTimer = null;
@@ -98,9 +98,23 @@ function createCollector({ onEvent }) {
       const full = path.join(HOOK_QUEUE_DIR, file);
       try {
         const raw = JSON.parse(fs.readFileSync(full, 'utf8'));
-        const toolName = raw.input?.toolCall?.name || '';
-        const args = raw.input?.toolCall?.args || {};
+        const inp = raw.input || {};
+        const hookFolder = (Array.isArray(inp.workspacePaths) && inp.workspacePaths[0]) || inp.cwd || null;
+        if (hookFolder && fs.existsSync(hookFolder)) {
+          const resolved = path.resolve(hookFolder);
+          if (resolved !== watchedFolder) {
+            watchFolder(resolved);
+            if (typeof onWorkspaceChange === 'function') onWorkspaceChange(getState());
+          }
+        }
+        const toolName = inp.toolCall?.name || '';
+        const args = inp.toolCall?.args || {};
         const target = args.TargetFile || args.Path || args.AbsolutePath || null;
+        const editTools = new Set(['edit_file', 'write_file', 'write_to_file', 'replace_file_content', 'multi_replace_file_content']);
+        let diff = '';
+        if (raw.event === 'PostToolUse' && editTools.has(toolName) && target && !isSensitive(target) && watchedFolder) {
+          diff = getGitDiff(watchedFolder, target);
+        }
         pushEvent({
           id: raw.id || file,
           time: raw.time || new Date().toISOString(),
@@ -108,7 +122,7 @@ function createCollector({ onEvent }) {
           kind: toolName ? `${raw.event}:${toolName}` : (raw.event || 'hook'),
           file: target ? (isSensitive(target) ? '[REDACTED]' : String(target)) : null,
           message: redact(args.CommandLine || args.Description || toolName || raw.event || 'Hook event').slice(0, 300),
-          diff: ''
+          diff
         });
         fs.unlinkSync(full);
       } catch {

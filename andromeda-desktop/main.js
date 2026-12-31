@@ -7,6 +7,7 @@ const { execFile } = require('node:child_process');
 const { createCollector } = require('./collector');
 const { probeConnections } = require('./connections');
 const { exportMp4 } = require('./video-export');
+const { installGlobalHook } = require('./global-hook');
 
 const configFile = () => path.join(app.getPath('userData'), 'config.json');
 
@@ -251,6 +252,7 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  installGlobalHook();
   const saved = readConfig();
   collector.start(saved.folder || defaultFolder);
   createWindow();

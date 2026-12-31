@@ -46,15 +46,27 @@ function testMcpServer() {
   }
 }
 
+const { getGlobalHookStatus } = require('./global-hook');
+
 function probeConnections(workspaceFolder) {
   const agyBin = findBin('agy');
   const claudeBin = findBin('claude');
   const codeBin = findBin('code');
   const hasHooks = Boolean(workspaceFolder && fs.existsSync(path.join(workspaceFolder, '.agents', 'hooks.json')));
   const hasAgentsMd = Boolean(workspaceFolder && fs.existsSync(path.join(workspaceFolder, 'AGENTS.md')));
+  const globalHook = getGlobalHookStatus();
   const mcp = testMcpServer();
 
   return [
+    {
+      name: 'Global Antigravity Hook',
+      level: 'Level 4 (All Folders Auto-Detect)',
+      detected: globalHook.installed,
+      status: globalHook.installed ? 'pass' : 'fail',
+      note: globalHook.installed
+        ? `Installed at ${globalHook.hooksFile}`
+        : `Not installed at ${globalHook.hooksFile}`
+    },
     {
       name: 'Antigravity',
       level: hasHooks ? 'Level 4 (Hooks + File Watcher)' : 'Level 1 (File Watcher)',

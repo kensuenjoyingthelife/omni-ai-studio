@@ -190,6 +190,23 @@ function renderConnectionsBody(emptyText) {
 
 function renderPreviewBody(emptyText) {
   const wrap = el('div', 'plan-body');
+  const urlRow = el('div', 'change-box');
+  const urlInput = el('input', '');
+  urlInput.type = 'text';
+  urlInput.placeholder = 'http://localhost:3000 (live dev server URL)';
+  urlInput.value = state.previewUrl || '';
+  const loadBtn = el('button', 'primary', 'Load');
+  loadBtn.type = 'button';
+  loadBtn.addEventListener('click', () => {
+    const u = urlInput.value.trim();
+    if (u && !/^https?:\/\//i.test(u)) { $('#notice').textContent = 'Enter a URL starting with http:// or https://'; return; }
+    $('#notice').textContent = '';
+    state.previewUrl = u;
+    render();
+  });
+  urlRow.append(urlInput, loadBtn);
+  wrap.append(urlRow);
+
   const actions = el('div', 'plan-actions');
   const pinBtn = el('button', '', 'Pin Note');
   pinBtn.type = 'button';
@@ -230,7 +247,17 @@ function renderPreviewBody(emptyText) {
   pinBtn.addEventListener('click', () => { noteBox.hidden = !noteBox.hidden; });
   wrap.append(noteBox);
 
-  if (state.notes.length) {
+  if (state.previewUrl) {
+    const frame = el('iframe', '');
+    frame.title = 'Live Preview';
+    frame.src = state.previewUrl;
+    frame.style.width = '100%';
+    frame.style.height = '320px';
+    frame.style.border = '1px solid #2E2E2E';
+    frame.style.borderRadius = '6px';
+    frame.style.background = '#0A0A0A';
+    wrap.append(frame);
+  } else if (state.notes.length) {
     const ul = el('ul', 'feed-list');
     for (const n of state.notes.slice(0, 10)) {
       const li = el('li', 'feed-item');
@@ -582,6 +609,14 @@ if (window.andromeda?.onEvent) {
   window.andromeda.onEvent((ev) => {
     state.events.unshift(ev);
     if (state.events.length > 50) state.events.length = 50;
+    render();
+  });
+}
+
+if (window.andromeda?.onWorkspaceChange) {
+  window.andromeda.onWorkspaceChange((ws) => {
+    state.folder = ws.folder || state.folder;
+    state.stack = Array.isArray(ws.stack) ? ws.stack : state.stack;
     render();
   });
 }
