@@ -277,11 +277,100 @@ function renderOfficeView() {
   return wrap;
 }
 
-function panel([name, empty]) {
+function renderVideoPreviewBody() {
+  const wrap = el('div', 'plan-body');
+  const canvas = el('canvas', '');
+  canvas.width = 480;
+  canvas.height = 270;
+  canvas.style.width = '100%';
+  canvas.style.border = '1px solid #2E2E2E';
+  canvas.style.borderRadius = '6px';
+  canvas.style.background = '#0A0A0A';
+
+  let frame = state.videoFrame || 0;
+  const totalFrames = 300; // 10s @ 30fps
+  const ctx = canvas.getContext('2d');
+
+  function drawFrame(f) {
+    ctx.fillStyle = '#0A0A0A';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = '#2E2E2E';
+    ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+    ctx.fillStyle = '#8AB4F8';
+    const progress = f / totalFrames;
+    ctx.fillRect(24, canvas.height - 32, Math.round((canvas.width - 48) * progress), 8);
+    ctx.fillStyle = '#F5F5F5';
+    ctx.font = '600 18px system-ui, sans-serif';
+    ctx.fillText('Andromeda Video Canvas', 24, 52);
+    ctx.fillStyle = '#ABABAB';
+    ctx.font = '14px ui-monospace, monospace';
+    ctx.fillText(`Frame ${f} / ${totalFrames}  (${(f / 30).toFixed(2)}s / 10.00s)`, 24, 80);
+  }
+  drawFrame(frame);
+
+  const statusLine = el('div', 'feed-meta', `Frame ${frame} / ${totalFrames} · 30fps`);
+  const controls = el('div', 'plan-actions');
+  const playBtn = el('button', 'primary', 'Play');
+  playBtn.type = 'button';
+  const prevBtn = el('button', '', '-1f');
+  prevBtn.type = 'button';
+  const nextBtn = el('button', '', '+1f');
+  nextBtn.type = 'button';
+  const exp720 = el('button', '', 'Export 720p');
+  exp720.type = 'button';
+  const exp1080 = el('button', '', 'Export 1080p');
+  exp1080.type = 'button';
+
+  let timer = null;
+  playBtn.addEventListener('click', () => {
+    if (timer) { clearInterval(timer); timer = null; playBtn.textContent = 'Play'; return; }
+    playBtn.textContent = 'Pause';
+    timer = setInterval(() => {
+      frame = (frame + 1) % totalFrames;
+      state.videoFrame = frame;
+      drawFrame(frame);
+      statusLine.textContent = `Frame ${frame} / ${totalFrames} · 30fps`;
+    }, 33);
+  });
+  prevBtn.addEventListener('click', () => {
+    frame = Math.max(0, frame - 1);
+    state.videoFrame = frame;
+    drawFrame(frame);
+    statusLine.textContent = `Frame ${frame} / ${totalFrames} · 30fps`;
+  });
+  nextBtn.addEventListener('click', () => {
+    frame = Math.min(totalFrames, frame + 1);
+    state.videoFrame = frame;
+    drawFrame(frame);
+    statusLine.textContent = `Frame ${frame} / ${totalFrames} · 30fps`;
+  });
+
+  async function runExport(resLabel, btn) {
+    btn.disabled = true;
+    statusLine.textContent = `Exporting ${resLabel} H.264 MP4...`;
+    const res = await window.andromeda.exportVideo({ resolution: resLabel, durationSec: 10 });
+    btn.disabled = false;
+    if (!res.ok) {
+      statusLine.textContent = `Export failed: ${res.error}`;
+      return;
+    }
+    statusLine.textContent = `Exported ${resLabel} (${(res.sizeBytes / 1024).toFixed(1)} KB) -> ${res.outputPath}`;
+  }
+  exp720.addEventListener('click', () => runExport('720p', exp720));
+  exp1080.addEventListener('click', () => runExport('1080p', exp1080));
+
+  controls.append(playBtn, prevBtn, nextBtn, exp720, exp1080);
+  wrap.append(canvas, controls, statusLine);
+  return wrap;
+}
+
+function panel([name, empty], studioId) {
   const box = el('section', 'card panel');
   box.append(el('h2', '', name));
   if (state.view === 'plan' && !state.split) {
     box.append(renderPlanPanel(name, empty));
+  } else if (name === 'Preview' && (studioId === 'video' || (!state.split && state.view === 'video'))) {
+    box.append(renderVideoPreviewBody());
   } else if (name === 'Preview') {
     box.append(renderPreviewBody(empty));
   } else if (name === 'Code and Activity' || name === 'Scene Code and Activity') {
@@ -503,6 +592,7 @@ async function start() {
   const params = new URLSearchParams(location.search);
   const v = params.get('view');
   if (v && VIEWS[v]) state.view = v;
+  if (params.get('split') === '1') state.split = true;
   if (params.get('local') === '1') {
     await enterLocalMode();
     if (state.view === 'connections' && window.andromeda?.testConnections) {

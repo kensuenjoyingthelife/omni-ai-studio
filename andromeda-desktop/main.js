@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 const { execFile } = require('node:child_process');
 const { createCollector } = require('./collector');
 const { probeConnections } = require('./connections');
+const { exportMp4 } = require('./video-export');
 
 const configFile = () => path.join(app.getPath('userData'), 'config.json');
 
@@ -204,6 +205,8 @@ ipcMain.handle('notes:save', (_e, note) => {
   return { ok: true, note: item, notes: list };
 });
 
+ipcMain.handle('video:export', (_e, opts) => exportMp4(opts || {}));
+
 ipcMain.handle('clipboard:write', (_e, text) => {
   clipboard.writeText(String(text || ''));
   return { ok: true };
@@ -223,8 +226,10 @@ function createWindow() {
   const viewArg = process.argv.find((a) => a.startsWith('--view='));
   const phase3Test = process.argv.includes('--phase3-test');
   const startLocal = process.argv.includes('--local');
+  const startSplit = process.argv.includes('--split');
   const query = {};
   if (startLocal) query.local = '1';
+  if (startSplit) query.split = '1';
   if (viewArg) query.view = viewArg.slice('--view='.length);
   if (phase3Test) query.phase3test = '1';
 

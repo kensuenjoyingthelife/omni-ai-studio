@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('andromeda', {
   testConnections: () => ipcRenderer.invoke('connections:test'),
   listNotes: () => ipcRenderer.invoke('notes:list'),
   saveNote: (note) => ipcRenderer.invoke('notes:save', note),
+  exportVideo: (opts) => ipcRenderer.invoke('video:export', opts),
   copyText: (text) => ipcRenderer.invoke('clipboard:write', text),
   onEvent: (cb) => {
     const handler = (_e, ev) => cb(ev);
