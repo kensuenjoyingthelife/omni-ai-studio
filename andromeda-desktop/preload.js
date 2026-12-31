@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('andromeda', {
   approvePlan: (version) => ipcRenderer.invoke('plan:approve', version),
   requestPlanChanges: (payload) => ipcRenderer.invoke('plan:change', payload),
   runCheck: (cmd) => ipcRenderer.invoke('check:run', cmd),
+  testConnections: () => ipcRenderer.invoke('connections:test'),
   copyText: (text) => ipcRenderer.invoke('clipboard:write', text),
   onEvent: (cb) => {
     const handler = (_e, ev) => cb(ev);

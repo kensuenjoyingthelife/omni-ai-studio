@@ -12,7 +12,8 @@ const state = {
   stack: [],
   events: [],
   plan: null,
-  problems: []
+  problems: [],
+  connections: []
 };
 
 const VIEWS = {
@@ -20,7 +21,8 @@ const VIEWS = {
   app: { title: 'Application Studio', panels: [['Preview', 'No preview available'], ['Code and Activity', 'No activity yet'], ['Team and Tasks', 'No stack detected'], ['Quality Check', 'No checks yet']] },
   video: { title: 'Video Studio', panels: [['Preview', 'No preview available'], ['Scene Code and Activity', 'No activity yet'], ['Timeline and Assets', 'No scenes yet'], ['Quality and Export', 'No checks yet']] },
   quality: { title: 'Quality Review', panels: [['Checks', 'No checks yet'], ['Releases', 'No releases yet']] },
-  problems: { title: 'Problems', panels: [['Active Problems', 'No problems detected']] }
+  problems: { title: 'Problems', panels: [['Active Problems', 'No problems detected']] },
+  connections: { title: 'Connections', panels: [['AI Tools and Adapters', 'Select Test connection to check tools on this computer']] }
 };
 
 function el(tag, className, text) {
@@ -150,6 +152,38 @@ function renderProblemsBody(emptyText) {
   return list;
 }
 
+function renderConnectionsBody(emptyText) {
+  const wrap = el('div', 'plan-body');
+  const testBtn = el('button', 'primary', 'Test connection');
+  testBtn.type = 'button';
+  testBtn.style.alignSelf = 'flex-start';
+  testBtn.addEventListener('click', async () => {
+    testBtn.disabled = true;
+    testBtn.textContent = 'Testing...';
+    state.connections = await window.andromeda.testConnections();
+    render();
+  });
+  wrap.append(testBtn);
+
+  if (!state.connections.length) {
+    wrap.append(el('div', 'empty', emptyText));
+    return wrap;
+  }
+
+  const list = el('ul', 'feed-list');
+  for (const c of state.connections) {
+    const li = el('li', 'feed-item');
+    const head = el('div', 'feed-head');
+    const pillCls = c.status === 'pass' ? 'pill-ok' : (c.status === 'fail' ? 'pill-fail' : 'feed-meta');
+    const label = c.status === 'pass' ? 'PASS' : (c.status === 'fail' ? 'FAIL' : 'NOT TESTED');
+    head.append(el('strong', '', c.name), el('span', pillCls, label));
+    li.append(head, el('div', 'feed-meta', c.level), el('div', 'feed-msg', c.note));
+    list.append(li);
+  }
+  wrap.append(list);
+  return wrap;
+}
+
 function panel([name, empty]) {
   const box = el('section', 'card panel');
   box.append(el('h2', '', name));
@@ -161,6 +195,8 @@ function panel([name, empty]) {
     box.append(renderStackBody(empty));
   } else if (name === 'Active Problems') {
     box.append(renderProblemsBody(empty));
+  } else if (name === 'AI Tools and Adapters') {
+    box.append(renderConnectionsBody(empty));
   } else {
     box.append(el('div', 'empty', empty));
   }
@@ -344,6 +380,10 @@ async function start() {
   if (v && VIEWS[v]) state.view = v;
   if (params.get('local') === '1') {
     await enterLocalMode();
+    if (state.view === 'connections' && window.andromeda?.testConnections) {
+      state.connections = await window.andromeda.testConnections();
+      render();
+    }
     if (params.get('phase3test') === '1') {
       const q = await window.andromeda.sendPrompt('What is the active project folder?');
       if (q.reply) { $('#cmdReply').textContent = q.reply; $('#cmdReply').hidden = false; }

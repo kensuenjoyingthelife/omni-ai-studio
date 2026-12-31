@@ -5,6 +5,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFile } = require('node:child_process');
 const { createCollector } = require('./collector');
+const { probeConnections } = require('./connections');
 
 const configFile = () => path.join(app.getPath('userData'), 'config.json');
 
@@ -124,7 +125,7 @@ ipcMain.handle('check:run', (_e, script) => new Promise((resolve) => {
   const ws = collector.getState();
   const cwd = ws.folder || defaultFolder;
   const code = String(script || 'process.exit(1)');
-  execFile(process.execPath, ['-e', code], { cwd, timeout: 5000 }, (err, stdout, stderr) => {
+  execFile(process.execPath, ['-e', code], { cwd, timeout: 5000, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } }, (err, stdout, stderr) => {
     if (err) {
       const prob = recordProblem({
         title: `Check failed (exit code ${err.code ?? 1})`,
@@ -139,6 +140,11 @@ ipcMain.handle('check:run', (_e, script) => new Promise((resolve) => {
     resolve({ ok: true, stdout: String(stdout || '').trim(), problems: problems.slice() });
   });
 }));
+
+ipcMain.handle('connections:test', () => {
+  const ws = collector.getState();
+  return probeConnections(ws.folder || defaultFolder);
+});
 
 ipcMain.handle('clipboard:write', (_e, text) => {
   clipboard.writeText(String(text || ''));
