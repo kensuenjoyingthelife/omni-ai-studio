@@ -18,5 +18,10 @@ contextBridge.exposeInMainWorld('andromeda', {
     const handler = (_e, ev) => cb(ev);
     ipcRenderer.on('collector:event', handler);
     return () => ipcRenderer.removeListener('collector:event', handler);
+  },
+  onWorkspaceChange: (cb) => {
+    const handler = (_e, ws) => cb(ws);
+    ipcRenderer.on('collector:workspace', handler);
+    return () => ipcRenderer.removeListener('collector:workspace', handler);
   }
 });
