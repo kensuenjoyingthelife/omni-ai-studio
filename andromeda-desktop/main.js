@@ -63,9 +63,30 @@ const collector = createCollector({
   }
 });
 
-ipcMain.handle('config:get', () => ({ ...readConfig(), device: os.hostname() }));
+function getDeviceInfo() {
+  const cfg = readConfig();
+  let deviceId = cfg.deviceId;
+  if (!deviceId) {
+    deviceId = crypto.randomUUID();
+    try { fs.writeFileSync(configFile(), JSON.stringify({ ...cfg, deviceId })); } catch {}
+  }
+  return { id: deviceId, name: os.hostname(), platform: process.platform };
+}
+
+function shouldExecuteOnDevice(targetDevice, localDeviceId) {
+  if (!targetDevice) return true;
+  return String(targetDevice) === String(localDeviceId);
+}
+
+ipcMain.handle('config:get', () => {
+  const dev = getDeviceInfo();
+  return { ...readConfig(), device: dev.name, deviceId: dev.id, platform: dev.platform };
+});
 ipcMain.handle('config:save', (_e, input) => saveConfig(input));
-ipcMain.handle('workspace:get', () => ({ ...collector.getState(), plan: currentPlan, problems: problems.slice() }));
+ipcMain.handle('workspace:get', () => {
+  const dev = getDeviceInfo();
+  return { ...collector.getState(), plan: currentPlan, problems: problems.slice(), device: dev, devices: [dev] };
+});
 ipcMain.handle('workspace:choose', async () => {
   if (!mainWin) return { ...collector.getState(), plan: currentPlan, problems: problems.slice() };
   const res = await dialog.showOpenDialog(mainWin, { properties: ['openDirectory'] });
@@ -76,7 +97,16 @@ ipcMain.handle('workspace:choose', async () => {
   return { ...collector.watchFolder(folder), plan: currentPlan, problems: problems.slice() };
 });
 
-ipcMain.handle('prompt:send', (_e, rawText) => {
+ipcMain.handle('prompt:send', (_e, payload) => {
+  const rawText = typeof payload === 'string' ? payload : payload?.text;
+  const targetDevice = typeof payload === 'object' && payload ? payload.targetDevice : null;
+  const dev = getDeviceInfo();
+  if (targetDevice && !shouldExecuteOnDevice(targetDevice, dev.id)) {
+    return {
+      kind: 'queued_remote',
+      reply: `Command targeted for another device (${targetDevice}). This device (${dev.name}) will not run it.`
+    };
+  }
   const text = String(rawText || '').trim();
   if (!text) return { error: 'Enter a prompt first.' };
   const kind = classifyPrompt(text);
@@ -85,7 +115,7 @@ ipcMain.handle('prompt:send', (_e, rawText) => {
   if (kind === 'question') {
     return {
       kind: 'question',
-      reply: `Question received (no files changed). Active folder: ${ws.folder || 'none'}. Detected stack items: ${ws.stack.length}.`
+      reply: `Question received on ${dev.name} (no files changed). Active folder: ${ws.folder || 'none'}. Detected stack items: ${ws.stack.length}.`
     };
   }
 

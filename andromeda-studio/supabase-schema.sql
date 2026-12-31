@@ -109,3 +109,16 @@ begin
     end if;
   end loop;
 end $$;
+
+-- Phase 5: Multi-device sync (PC & laptop)
+create table if not exists public.devices (
+  id text primary key,
+  name text not null,
+  platform text,
+  status text not null default 'online',
+  last_seen timestamptz not null default now()
+);
+alter table public.commands add column if not exists target_device text references public.devices(id);
+alter table public.devices enable row level security;
+drop policy if exists "owner_read_devices" on public.devices;
+create policy "owner_read_devices" on public.devices for select using (auth.uid() in (select user_id from public.app_owners));

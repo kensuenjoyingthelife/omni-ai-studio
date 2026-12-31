@@ -234,6 +234,14 @@ function render() {
     select.value = state.selected || state.projects[0]?.id || '';
   }
 
+  const devSelect = $('#targetDevice');
+  if (devSelect) {
+    const devId = state.config.deviceId || 'local';
+    const devName = state.config.device || 'This computer';
+    devSelect.replaceChildren(new Option(`Run on: ${devName}`, devId));
+    devSelect.value = devId;
+  }
+
   if (state.problems.length) {
     $('#next').textContent = `${state.problems.length} problem${state.problems.length === 1 ? '' : 's'} to review`;
   } else if (state.plan && state.plan.status === 'pending') {
@@ -319,11 +327,12 @@ $('#cmdForm').addEventListener('submit', async (e) => {
   const text = $('#cmdInput').value.trim();
   if (!text) return;
   $('#notice').textContent = '';
-  const res = await window.andromeda.sendPrompt(text);
+  const targetDevice = $('#targetDevice')?.value || null;
+  const res = await window.andromeda.sendPrompt({ text, targetDevice });
   if (res.error) { $('#notice').textContent = res.error; return; }
   $('#cmdInput').value = '';
   $('#cmdSend').disabled = true;
-  if (res.kind === 'question') {
+  if (res.kind === 'question' || res.kind === 'queued_remote') {
     $('#cmdReply').textContent = res.reply;
     $('#cmdReply').hidden = false;
     return;
