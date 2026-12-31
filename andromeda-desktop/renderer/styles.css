@@ -54,3 +54,16 @@ label { display: grid; gap: 8px; }
 .stack-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #242429; }
 .stack-item:last-child { border-bottom: 0; }
 .pill-ok { color: #4ADE80; border: 1px solid #4ADE80; border-radius: 4px; padding: 2px 6px; font: 600 11px/1 ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; }
+
+.cmd-bar { display: flex; gap: 10px; margin: 16px 0 8px; }
+.cmd-bar input { flex: 1; min-height: 44px; background: #151515; border: 1px solid #2E2E2E; border-radius: 6px; color: #F5F5F5; padding: 0 14px; font-size: 15px; }
+.cmd-reply { margin: 0 0 12px; padding: 10px 14px; background: #151515; border: 1px solid #2E2E2E; border-radius: 6px; color: #D4D4D8; font-size: 14px; }
+.nav-badge { margin-left: auto; background: #EF4444; color: #FFFFFF; border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 700; }
+.plan-body { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; color: #E4E4E7; }
+.plan-quote { margin: 0; padding: 10px 12px; background: #0A0A0A; border: 1px solid #2E2E2E; border-radius: 6px; }
+.plan-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.change-box { display: flex; gap: 8px; margin-top: 6px; }
+.change-box input { flex: 1; min-height: 44px; background: #0A0A0A; border: 1px solid #2E2E2E; border-radius: 6px; color: #F5F5F5; padding: 0 12px; }
+.pill-fail { color: #F87171; border: 1px solid #F87171; border-radius: 4px; padding: 2px 8px; font: 600 12px/1.2 ui-monospace, Menlo, Consolas, monospace; }
+.prob-err { color: #FCA5A5; }
+.copy-ai-btn { margin-top: 8px; align-self: flex-start; min-height: 36px; padding: 0 12px; font-size: 13px; }

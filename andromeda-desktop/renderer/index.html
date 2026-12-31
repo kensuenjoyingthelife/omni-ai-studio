@@ -37,6 +37,7 @@
     <button data-view="app">Application Studio</button>
     <button data-view="video">Video Studio</button>
     <button data-view="quality">Quality Review</button>
+    <button data-view="problems">Problems <span id="probCount" class="nav-badge" hidden>0</span></button>
     <div class="side-end"><span id="device" class="muted"></span><button id="logout">Log out</button><p class="credit">Developed by<strong>KHENT ANDREI G.<br>TENCHAVEZ</strong></p></div>
   </nav>
   <div class="work">
@@ -46,6 +47,11 @@
       <button id="split" aria-pressed="false">Split View</button>
       <button id="refresh">Refresh</button>
     </header>
+    <form id="cmdForm" class="cmd-bar">
+      <input id="cmdInput" type="text" placeholder="Ask a question or describe what to build..." autocomplete="off">
+      <button type="submit" id="cmdSend" class="primary" disabled>Send</button>
+    </form>
+    <p id="cmdReply" class="cmd-reply" hidden></p>
     <p id="notice" class="error" role="alert"></p>
     <h1 id="title"></h1>
     <div id="content"></div>

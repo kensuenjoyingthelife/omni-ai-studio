@@ -1,4 +1,4 @@
-// Phase 2: connection, login, Local Mode, live file watcher & hook events.
+// Phase 3: Command Box (QUESTION/PLAN/EXECUTE), Plan Screen + Approvals, Problems screen, live events.
 const $ = (s) => document.querySelector(s);
 const state = {
   config: {},
@@ -10,14 +10,17 @@ const state = {
   split: false,
   folder: '',
   stack: [],
-  events: []
+  events: [],
+  plan: null,
+  problems: []
 };
 
 const VIEWS = {
   plan: { title: 'Plan', panels: [['Your request', 'No request yet'], ['Understanding', 'No plan yet'], ['Flowchart', 'No flowchart yet'], ['Screen preview', 'No mockup yet']] },
   app: { title: 'Application Studio', panels: [['Preview', 'No preview available'], ['Code and Activity', 'No activity yet'], ['Team and Tasks', 'No stack detected'], ['Quality Check', 'No checks yet']] },
   video: { title: 'Video Studio', panels: [['Preview', 'No preview available'], ['Scene Code and Activity', 'No activity yet'], ['Timeline and Assets', 'No scenes yet'], ['Quality and Export', 'No checks yet']] },
-  quality: { title: 'Quality Review', panels: [['Checks', 'No checks yet'], ['Releases', 'No releases yet']] }
+  quality: { title: 'Quality Review', panels: [['Checks', 'No checks yet'], ['Releases', 'No releases yet']] },
+  problems: { title: 'Problems', panels: [['Active Problems', 'No problems detected']] }
 };
 
 function el(tag, className, text) {
@@ -25,6 +28,63 @@ function el(tag, className, text) {
   if (className) node.className = className;
   if (text != null && text !== '') node.textContent = String(text);
   return node;
+}
+
+function renderPlanPanel(name, emptyText) {
+  const p = state.plan;
+  if (!p) return el('div', 'empty', emptyText);
+
+  if (name === 'Your request') {
+    const wrap = el('div', 'plan-body');
+    wrap.append(
+      el('div', 'feed-meta', `Plan v${p.version} · ${p.status.toUpperCase()}`),
+      el('p', 'plan-quote', p.request)
+    );
+    const actions = el('div', 'plan-actions');
+    const approveBtn = el('button', 'primary', 'Approve Plan');
+    approveBtn.type = 'button';
+    approveBtn.disabled = p.status === 'approved';
+    approveBtn.addEventListener('click', async () => {
+      const res = await window.andromeda.approvePlan(p.version);
+      if (res.error) { $('#notice').textContent = res.error; return; }
+      state.plan = res.plan;
+      render();
+    });
+
+    const changeBtn = el('button', '', 'Request Changes');
+    changeBtn.type = 'button';
+    changeBtn.addEventListener('click', () => {
+      const box = wrap.querySelector('.change-box');
+      if (box) box.hidden = !box.hidden;
+    });
+
+    actions.append(approveBtn, changeBtn);
+    wrap.append(actions);
+
+    const changeBox = el('div', 'change-box');
+    changeBox.hidden = true;
+    const input = el('input', '');
+    input.type = 'text';
+    input.placeholder = 'Enter what should be changed (required)';
+    const submitChange = el('button', 'primary', 'Send Change');
+    submitChange.type = 'button';
+    submitChange.addEventListener('click', async () => {
+      const res = await window.andromeda.requestPlanChanges({ comment: input.value });
+      if (res.error) { $('#notice').textContent = res.error; return; }
+      $('#notice').textContent = '';
+      state.plan = res.plan;
+      render();
+    });
+    changeBox.append(input, submitChange);
+    wrap.append(changeBox);
+    if (p.comment) wrap.append(el('div', 'feed-meta', `Requested change: ${p.comment}`));
+    return wrap;
+  }
+
+  if (name === 'Understanding') return el('div', 'plan-body', p.understanding);
+  if (name === 'Flowchart') return el('pre', 'feed-diff', p.flowchart);
+  if (name === 'Screen preview') return el('div', 'plan-body', p.mockup);
+  return el('div', 'empty', emptyText);
 }
 
 function renderActivityBody(emptyText) {
@@ -41,10 +101,7 @@ function renderActivityBody(emptyText) {
     li.append(head);
     if (ev.file) li.append(el('div', 'feed-file', ev.file));
     if (ev.message) li.append(el('div', 'feed-msg', ev.message));
-    if (ev.diff) {
-      const pre = el('pre', 'feed-diff', ev.diff.slice(0, 600));
-      li.append(pre);
-    }
+    if (ev.diff) li.append(el('pre', 'feed-diff', ev.diff.slice(0, 600)));
     list.append(li);
   }
   return list;
@@ -65,13 +122,45 @@ function renderStackBody(emptyText) {
   return list;
 }
 
+function renderProblemsBody(emptyText) {
+  if (!state.problems.length) return el('div', 'empty', emptyText);
+  const list = el('ul', 'feed-list');
+  for (const prob of state.problems) {
+    const li = el('li', 'feed-item problem-item');
+    const head = el('div', 'feed-head');
+    const t = prob.time ? new Date(prob.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
+    head.append(el('span', 'pill-fail', prob.title), el('span', 'feed-meta', t));
+    li.append(head);
+    li.append(el('div', 'feed-file', `Where: ${prob.where}`));
+    if (prob.error) li.append(el('pre', 'feed-diff prob-err', prob.error));
+    if (prob.cause) li.append(el('div', 'feed-msg', `Cause (verified): ${prob.cause}`));
+    if (prob.possibleCause) li.append(el('div', 'feed-meta', `Possible cause: ${prob.possibleCause}`));
+    li.append(el('div', 'feed-meta', `Next step: ${prob.nextStep}`));
+    const copyBtn = el('button', 'copy-ai-btn', 'Copy for AI');
+    copyBtn.type = 'button';
+    copyBtn.addEventListener('click', async () => {
+      const txt = `Problem: ${prob.title}\nWhere: ${prob.where}\nError: ${prob.error}\nCause: ${prob.cause || prob.possibleCause || 'Unknown'}`;
+      await window.andromeda.copyText(txt);
+      copyBtn.textContent = 'Copied';
+      setTimeout(() => { copyBtn.textContent = 'Copy for AI'; }, 1500);
+    });
+    li.append(copyBtn);
+    list.append(li);
+  }
+  return list;
+}
+
 function panel([name, empty]) {
   const box = el('section', 'card panel');
   box.append(el('h2', '', name));
-  if (name === 'Code and Activity' || name === 'Scene Code and Activity') {
+  if (state.view === 'plan' && !state.split) {
+    box.append(renderPlanPanel(name, empty));
+  } else if (name === 'Code and Activity' || name === 'Scene Code and Activity') {
     box.append(renderActivityBody(empty));
   } else if (name === 'Team and Tasks') {
     box.append(renderStackBody(empty));
+  } else if (name === 'Active Problems') {
+    box.append(renderProblemsBody(empty));
   } else {
     box.append(el('div', 'empty', empty));
   }
@@ -83,6 +172,10 @@ function render() {
   $('#split').setAttribute('aria-pressed', String(state.split));
   document.querySelectorAll('[data-view]').forEach((b) =>
     b.toggleAttribute('aria-current', false) || (!state.split && b.dataset.view === state.view && b.setAttribute('aria-current', 'page')));
+
+  const badge = $('#probCount');
+  badge.textContent = String(state.problems.length);
+  badge.hidden = state.problems.length === 0;
 
   const grid = el('div', 'grid');
   if (state.split) {
@@ -105,9 +198,15 @@ function render() {
     select.value = state.selected || state.projects[0]?.id || '';
   }
 
-  $('#next').textContent = state.events.length
-    ? `Watching live (${state.events.length} event${state.events.length === 1 ? '' : 's'})`
-    : (state.local ? 'Edit a file in your project folder to see live activity' : (state.projects.length ? 'Select a view to inspect live work' : 'No project yet'));
+  if (state.problems.length) {
+    $('#next').textContent = `${state.problems.length} problem${state.problems.length === 1 ? '' : 's'} to review`;
+  } else if (state.plan && state.plan.status === 'pending') {
+    $('#next').textContent = `Review Plan v${state.plan.version} and select Approve Plan`;
+  } else if (state.events.length) {
+    $('#next').textContent = `Watching live (${state.events.length} event${state.events.length === 1 ? '' : 's'})`;
+  } else {
+    $('#next').textContent = state.local ? 'Ask a question or enter a request above' : 'No project yet';
+  }
 }
 
 function show(screen) {
@@ -133,6 +232,8 @@ async function loadWorkspace() {
   state.folder = ws.folder || '';
   state.stack = Array.isArray(ws.stack) ? ws.stack : [];
   state.events = Array.isArray(ws.events) ? ws.events : [];
+  state.plan = ws.plan || null;
+  state.problems = Array.isArray(ws.problems) ? ws.problems : [];
 }
 
 async function enterLocalMode() {
@@ -172,6 +273,31 @@ async function refresh() {
   }
   render();
 }
+
+$('#cmdInput').addEventListener('input', (e) => {
+  $('#cmdSend').disabled = !e.target.value.trim();
+});
+
+$('#cmdForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const text = $('#cmdInput').value.trim();
+  if (!text) return;
+  $('#notice').textContent = '';
+  const res = await window.andromeda.sendPrompt(text);
+  if (res.error) { $('#notice').textContent = res.error; return; }
+  $('#cmdInput').value = '';
+  $('#cmdSend').disabled = true;
+  if (res.kind === 'question') {
+    $('#cmdReply').textContent = res.reply;
+    $('#cmdReply').hidden = false;
+    return;
+  }
+  $('#cmdReply').hidden = true;
+  state.plan = res.plan;
+  state.view = 'plan';
+  state.split = false;
+  render();
+});
 
 $('#setup').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -218,6 +344,14 @@ async function start() {
   if (v && VIEWS[v]) state.view = v;
   if (params.get('local') === '1') {
     await enterLocalMode();
+    if (params.get('phase3test') === '1') {
+      const q = await window.andromeda.sendPrompt('What is the active project folder?');
+      if (q.reply) { $('#cmdReply').textContent = q.reply; $('#cmdReply').hidden = false; }
+      const chk = await window.andromeda.runCheck('console.error("Intentional Phase 3 test error: missing config"); process.exit(1);');
+      state.problems = chk.problems || [];
+      state.view = 'problems';
+      render();
+    }
     return;
   }
   show(state.config.url ? 'login' : 'setup');
