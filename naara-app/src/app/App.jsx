@@ -41,24 +41,6 @@ import {
   sendEvent,
 } from '../lib/api';
 
-const RELATIONSHIP_LABELS = [
-  'Mama',
-  'Papa',
-  'Anak',
-  'Asawa',
-  'Boyfriend',
-  'Girlfriend',
-  'Kapatid',
-  'Friend',
-  'Apo',
-  'Lolo',
-  'Lola',
-  'Tita',
-  'Tito',
-  'Cousin',
-  'Other',
-];
-
 const PLACE_KINDS = [
   { id: 'home', label: 'Home' },
   { id: 'work', label: 'Work' },
@@ -110,10 +92,18 @@ export default function App() {
   const [historySheetOpen, setHistorySheetOpen] = useState(false);
   const [permissionSheetOpen, setPermissionSheetOpen] = useState(false);
   const [selectedLabel, setSelectedLabel] = useState(() =>
-    loadJson('naara_label', 'Mama')
+    loadJson('naara_label', '')
   );
   const [places, setPlaces] = useState(() => loadJson('naara_places', []));
   const [messages, setMessages] = useState(() => loadJson('naara_messages', []));
+  const [events, setEvents] = useState(() => loadJson('naara_events', []));
+  const [avatarUrl, setAvatarUrl] = useState(() => loadJson('naara_avatar', ''));
+  const [searchQuery, setSearchQuery] = useState('');
+  const [destination, setDestination] = useState('');
+  const [isOnline, setIsOnline] = useState(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [placeName, setPlaceName] = useState('');
   const [placeKind, setPlaceKind] = useState('pin');
   const [chatInput, setChatInput] = useState('');
@@ -123,7 +113,19 @@ export default function App() {
 
   const mapInstanceRef = useRef(null);
   const holdTimerRef = useRef(null);
-  const t = MESSAGES[lang];
+  const t = MESSAGES[lang] || MESSAGES.en;
+
+  const logEvent = (type, label) => {
+    const now = new Date();
+    const entry = {
+      id: Date.now().toString(),
+      type,
+      label,
+      time: now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+      date: now.toLocaleDateString([], { month: 'short', day: 'numeric' }),
+    };
+    setEvents((prev) => [entry, ...prev].slice(0, 50));
+  };
 
   useEffect(() => {
     localStorage.setItem('naara_view', JSON.stringify(view));
@@ -152,6 +154,22 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('naara_messages', JSON.stringify(messages));
   }, [messages]);
+  useEffect(() => {
+    localStorage.setItem('naara_events', JSON.stringify(events));
+  }, [events]);
+  useEffect(() => {
+    localStorage.setItem('naara_avatar', JSON.stringify(avatarUrl));
+  }, [avatarUrl]);
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isSupabaseConfigured) return;
