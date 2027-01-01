@@ -29,7 +29,7 @@ import {
   Toast,
   EmptyState,
   FloatingNav,
-  CenteredSosButton,
+  AppHeader,
 } from '../components/ui';
 import { MESSAGES } from '../i18n/messages';
 import LiveMap, { DEFAULT_CENTER } from '../features/map/LiveMap';
@@ -477,6 +477,14 @@ export default function App() {
   return (
     <div className="app-shell">
       <div className="safe-top" />
+      <AppHeader
+        right={
+          <StatusPill
+            label={!isOnline ? 'Offline' : sharingPaused ? 'Paused' : 'Live'}
+            tone={!isOnline ? 'sos' : sharingPaused ? 'neutral' : 'orange'}
+          />
+        }
+      />
       <Toast message={toast} onDismiss={() => setToast('')} />
 
       {tab === 'map' && (
@@ -850,16 +858,101 @@ export default function App() {
         </main>
       )}
 
+      {tab === 'sos' && (
+        <main className="screen with-nav">
+          <TopBar
+            title="SOS"
+            right={
+              <StatusPill label={sosSent ? 'SOS Prepared' : 'Ready'} tone="sos" />
+            }
+          />
+          <div className="card card-sos" style={{ textAlign: 'center' }}>
+            <img
+              src="/mascot/sos.jpg"
+              alt="Emergency SOS mascot"
+              style={{ width: 96, height: 96, objectFit: 'contain', margin: '0 auto' }}
+            />
+            <p className="t-sec">{t.sosHint}</p>
+
+            <button
+              type="button"
+              className="sos-hero-btn"
+              onMouseDown={startHoldSos}
+              onMouseUp={cancelHoldSos}
+              onMouseLeave={cancelHoldSos}
+              onTouchStart={startHoldSos}
+              onTouchEnd={cancelHoldSos}
+            >
+              <strong>{sosHolding ? 'HOLD...' : sosSent ? 'SENT' : 'SOS'}</strong>
+              <span>{sosHolding ? 'KEEP HOLDING (6s)' : 'HOLD 6 SECONDS'}</span>
+            </button>
+
+            <p className="t-small">{t.sosOfflineNote}</p>
+
+            <div className="grid-3">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => {
+                  if (profilePhone.trim()) {
+                    window.location.href = `tel:${profilePhone.trim()}`;
+                  } else {
+                    setToast('Add a phone number in PROFILE first.');
+                  }
+                }}
+              >
+                <Phone size={16} />
+                Call
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => {
+                  const lat = userCoords?.lat ?? DEFAULT_CENTER[1];
+                  const lng = userCoords?.lng ?? DEFAULT_CENTER[0];
+                  window.open(
+                    `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`,
+                    '_blank',
+                    'noopener,noreferrer'
+                  );
+                }}
+              >
+                <NavigationArrow size={16} />
+                Map
+              </button>
+              <button
+                type="button"
+                className="btn btn-sos-solid"
+                onClick={() => {
+                  setSosSent(false);
+                  logEvent('seen', 'SOS acknowledged');
+                  setToast('Marked as seen.');
+                }}
+              >
+                <CheckCircle size={16} />
+                Seen
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => {
+                setSosSent(false);
+                logEvent('safe', 'Marked as safe');
+                setToast('Marked as safe.');
+              }}
+            >
+              <ShieldCheck size={18} />
+              I&apos;m Safe
+            </button>
+          </div>
+        </main>
+      )}
+
       {/* Floating Pill Nav (with centered SOS tab) */}
       <div className="bottom-chrome">
-        <FloatingNav
-          active={tab}
-          onChange={setTab}
-          onSos={() => {
-            setSosSent(false);
-            setSosOpen(true);
-          }}
-        />
+        <FloatingNav active={tab} onChange={setTab} />
       </div>
 
       {/* SOS Bottom Sheet */}

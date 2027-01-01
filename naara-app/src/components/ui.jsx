@@ -166,7 +166,23 @@ export function EmptyState({ icon, title, description, action }) {
   );
 }
 
-export function FloatingNav({ active, onChange, onSos }) {
+export function AppHeader({ right }) {
+  return (
+    <header className="app-header">
+      <div className="app-header-brand">
+        <img
+          src="/assets/icon-192.png"
+          alt="Naa Ra logo"
+          className="app-header-logo"
+        />
+        <span className="app-header-title">Naa Ra</span>
+      </div>
+      {right}
+    </header>
+  );
+}
+
+export function FloatingNav({ active, onChange }) {
   const items = [
     { id: 'map', label: 'MAP', Icon: MapPin },
     { id: 'family', label: 'CIRCLE', Icon: UsersThree },
@@ -178,7 +194,7 @@ export function FloatingNav({ active, onChange, onSos }) {
   return (
     <nav className="floating-nav" aria-label="Primary navigation">
       {items.map(({ id, label, Icon, isSos }) => {
-        const isActive = !isSos && active === id;
+        const isActive = active === id;
         return (
           <button
             key={id}
@@ -186,7 +202,7 @@ export function FloatingNav({ active, onChange, onSos }) {
             className={`nav-tab ${isSos ? 'nav-tab-sos' : ''} ${
               isActive ? 'active' : ''
             }`}
-            onClick={() => (isSos ? onSos?.() : onChange(id))}
+            onClick={() => onChange(id)}
             aria-current={isActive ? 'page' : undefined}
           >
             <Icon
