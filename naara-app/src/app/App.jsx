@@ -201,6 +201,24 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (view !== 'app' || sharingPaused || !navigator.geolocation) return;
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        setUserCoords({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          accuracy: Math.round(pos.coords.accuracy),
+        });
+      },
+      () => {
+        // Permission denied or unavailable; user can tap Recenter later
+      },
+      { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+    );
+    return () => navigator.geolocation.clearWatch(watchId);
+  }, [view, sharingPaused]);
+
+  useEffect(() => {
     if (!toast) return;
     const id = setTimeout(() => setToast(''), 3200);
     return () => clearTimeout(id);
