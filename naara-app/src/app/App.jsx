@@ -98,6 +98,7 @@ export default function App() {
   const [sharingPaused, setSharingPaused] = useState(false);
   const [sosOpen, setSosOpen] = useState(false);
   const [sosHolding, setSosHolding] = useState(false);
+  const [sosCountdown, setSosCountdown] = useState(6);
   const [sosSent, setSosSent] = useState(false);
   const [placeSheetOpen, setPlaceSheetOpen] = useState(false);
   const [labelSheetOpen, setLabelSheetOpen] = useState(false);
@@ -365,20 +366,31 @@ export default function App() {
 
   const startHoldSos = () => {
     setSosHolding(true);
-    holdTimerRef.current = setTimeout(() => {
-      setSosHolding(false);
-      setSosSent(true);
-      logEvent('sos', 'SOS prepared');
-      setToast('SOS prepared. Connect Supabase and SMS fallback to alert circle.');
-    }, 6000);
+    setSosCountdown(6);
+    let remaining = 6;
+    if (holdTimerRef.current) clearInterval(holdTimerRef.current);
+    holdTimerRef.current = setInterval(() => {
+      remaining -= 1;
+      setSosCountdown(remaining);
+      if (remaining <= 0) {
+        clearInterval(holdTimerRef.current);
+        holdTimerRef.current = null;
+        setSosHolding(false);
+        setSosCountdown(6);
+        setSosSent(true);
+        logEvent('sos', 'SOS prepared');
+        setToast('SOS prepared. Connect Supabase and SMS fallback to alert circle.');
+      }
+    }, 1000);
   };
 
   const cancelHoldSos = () => {
     if (holdTimerRef.current) {
-      clearTimeout(holdTimerRef.current);
+      clearInterval(holdTimerRef.current);
       holdTimerRef.current = null;
     }
     setSosHolding(false);
+    setSosCountdown(6);
   };
 
   const handleCopyCode = async () => {
@@ -1087,8 +1099,12 @@ export default function App() {
               onTouchStart={startHoldSos}
               onTouchEnd={cancelHoldSos}
             >
-              <strong>{sosHolding ? 'HOLD...' : sosSent ? 'SENT' : 'SOS'}</strong>
-              <span>{sosHolding ? 'KEEP HOLDING (6s)' : 'HOLD 6 SECONDS'}</span>
+              <strong>
+                {sosHolding ? sosCountdown : sosSent ? 'SENT' : 'SOS'}
+              </strong>
+              <span>
+                {sosHolding ? 'CANCEL? RELEASE' : 'HOLD 6 SECONDS'}
+              </span>
             </button>
 
             <p className="t-small">{t.sosOfflineNote}</p>
