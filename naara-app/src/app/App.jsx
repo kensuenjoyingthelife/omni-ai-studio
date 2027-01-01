@@ -122,6 +122,7 @@ export default function App() {
   );
   const [placeName, setPlaceName] = useState('');
   const [placeKind, setPlaceKind] = useState('pin');
+  const [placeRadius, setPlaceRadius] = useState(150);
   const [chatInput, setChatInput] = useState('');
   const [toast, setToast] = useState('');
   const [undoPlace, setUndoPlace] = useState(null);
@@ -980,8 +981,24 @@ export default function App() {
           </div>
 
           {pinMode && (
-            <div className="pill pill-orange" style={{ justifyContent: 'center' }}>
-              Tap the exact spot on the map to pin a Purok or Place
+            <div className="row-between" style={{ gap: 8 }}>
+              <span className="pill pill-orange" style={{ flex: 1, justifyContent: 'center' }}>
+                Tap map or move reticle to spot
+              </span>
+              <button
+                type="button"
+                className="btn btn-primary"
+                style={{ width: 'auto', minHeight: 36, padding: '6px 14px', fontSize: 13 }}
+                onClick={() => {
+                  const center = mapInstanceRef.current?.getCenter();
+                  if (center) {
+                    setPendingPinCoords({ lat: center.lat, lng: center.lng });
+                  }
+                  setPlaceSheetOpen(true);
+                }}
+              >
+                Pin Center Spot
+              </button>
             </div>
           )}
 
@@ -1732,6 +1749,7 @@ export default function App() {
         <input
           type="text"
           className="field"
+          autoFocus
           placeholder="e.g. Purok 2, Barangay Hall, Home"
           value={placeName}
           maxLength={40}
@@ -1742,6 +1760,7 @@ export default function App() {
             <button
               key={k.id}
               type="button"
+              aria-pressed={placeKind === k.id}
               className={`pill ${placeKind === k.id ? 'pill-orange' : ''}`}
               style={{ cursor: 'pointer' }}
               onClick={() => setPlaceKind(k.id)}
@@ -1749,6 +1768,24 @@ export default function App() {
               {k.label}
             </button>
           ))}
+        </div>
+        <div className="stack-12" style={{ gap: 6 }}>
+          <div className="row-between">
+            <span className="t-small">Alert radius</span>
+            <strong className="t-small" style={{ color: 'var(--brand-dark)' }}>
+              {placeRadius} m
+            </strong>
+          </div>
+          <input
+            type="range"
+            min={50}
+            max={1000}
+            step={50}
+            value={placeRadius}
+            onChange={(e) => setPlaceRadius(Number(e.target.value))}
+            aria-label="Alert radius in meters"
+            style={{ width: '100%', accentColor: 'var(--brand-dark)' }}
+          />
         </div>
         <p className="t-small">
           {pendingPinCoords
@@ -1777,6 +1814,7 @@ export default function App() {
         <input
           type="text"
           className="field"
+          autoFocus
           placeholder="Optional nickname"
           maxLength={20}
           value={selectedLabel}
