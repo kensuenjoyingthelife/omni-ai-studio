@@ -6,6 +6,7 @@ import {
   UserCircle,
   X,
   CaretLeft,
+  Siren,
 } from '@phosphor-icons/react';
 
 export function TopBar({ title, onBack, right }) {
@@ -202,8 +203,9 @@ export function CenteredSosButton({ onOpen }) {
       onClick={onOpen}
       aria-label="Open Emergency SOS"
     >
+      <Siren size={20} weight="fill" color="var(--sos)" aria-hidden="true" />
       <strong>SOS</strong>
-      <span>HOLD 3s</span>
+      <span>Hold 3s</span>
     </button>
   );
 }

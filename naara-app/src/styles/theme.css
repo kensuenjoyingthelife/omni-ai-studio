@@ -424,41 +424,41 @@ input:focus-visible {
   pointer-events: auto;
 }
 
-/* Centered Solo SOS Button */
+/* Centered Solo SOS Button (compact pill, red icon, clear label) */
 .sos-solo-btn {
-  width: 74px;
-  height: 74px;
-  border-radius: 50%;
-  background: var(--sos);
-  color: #FFFFFF;
-  border: 5px solid var(--sos-ring);
-  display: flex;
-  flex-direction: column;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: var(--sos);
+  border: 1.5px solid #F5C2C9;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   cursor: pointer;
-  box-shadow: 0 8px 22px rgba(200, 16, 46, 0.30);
-  transition: transform 0.1s ease;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.10);
+  transition: transform 0.1s ease, background 0.12s ease;
   user-select: none;
   -webkit-user-select: none;
 }
 
 .sos-solo-btn strong {
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   line-height: 1;
 }
 
 .sos-solo-btn span {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-sec);
 }
 
 .sos-solo-btn:active {
-  transform: scale(0.95);
+  transform: scale(0.96);
+  background: var(--sos-tint);
 }
 
 .sos-hero-btn {
