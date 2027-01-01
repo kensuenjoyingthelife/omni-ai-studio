@@ -1,10 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   Plus,
   Crosshair,
   CornersOut,
   MapPinLine,
-  UsersThree,
   ChatCircleText,
   CheckCircle,
   ShieldCheck,
@@ -20,6 +19,8 @@ import {
   ArrowsClockwise,
   Bell,
   ClockCounterClockwise,
+  MagnifyingGlass,
+  Camera,
 } from '@phosphor-icons/react';
 import {
   TopBar,
@@ -32,14 +33,11 @@ import {
   AppHeader,
 } from '../components/ui';
 import { MESSAGES } from '../i18n/messages';
-import LiveMap, { DEFAULT_CENTER, fitMapToMembers } from '../features/map/LiveMap';
+import { DEFAULT_CENTER, fitMapToMembers } from '../features/map/LiveMap';
 import { isSupabaseConfigured } from '../lib/supabase';
-import {
-  getSession,
-  signInWithGoogle,
-  signOut as apiSignOut,
-  sendEvent,
-} from '../lib/api';
+import { getSession, signInWithGoogle, signOut as apiSignOut } from '../lib/api';
+
+const LiveMap = lazy(() => import('../features/map/LiveMap'));
 
 const PLACE_KINDS = [
   { id: 'home', label: 'Home' },
@@ -54,10 +52,10 @@ const TANGUB_PREVIEW_MEMBERS = [
   { id: 't2', name: 'Ben', nickname: 'Ben', lat: 8.0638, lng: 123.7486 },
   { id: 't3', name: 'Clara', nickname: 'Clara', lat: 8.0592, lng: 123.7539 },
   { id: 't4', name: 'Dino', nickname: 'Dino', lat: 8.0664, lng: 123.7555 },
-  { id: 't5', name: 'Ella', nickname: 'Ella', lat: 8.0574, lng: 123.7470 },
-  { id: 't6', name: 'Faye', nickname: 'Faye', lat: 8.0690, lng: 123.7448 },
+  { id: 't5', name: 'Ella', nickname: 'Ella', lat: 8.0574, lng: 123.747 },
+  { id: 't6', name: 'Faye', nickname: 'Faye', lat: 8.069, lng: 123.7448 },
   { id: 't7', name: 'Gino', nickname: 'Gino', lat: 8.0549, lng: 123.7582 },
-  { id: 't8', name: 'Hana', nickname: 'Hana', lat: 8.0712, lng: 123.7520 },
+  { id: 't8', name: 'Hana', nickname: 'Hana', lat: 8.0712, lng: 123.752 },
   { id: 't9', name: 'Ian', nickname: 'Ian', lat: 8.0525, lng: 123.7425 },
   { id: 't10', name: 'Jules', nickname: 'Jules', lat: 8.0628, lng: 123.7604 },
 ];
@@ -95,30 +93,31 @@ export default function App() {
   const [profilePhone, setProfilePhone] = useState(() =>
     loadJson('naara_profile_phone', '')
   );
+  const [avatarUrl, setAvatarUrl] = useState(() => loadJson('naara_avatar', ''));
   const [sharingPaused, setSharingPaused] = useState(false);
-  const [sosOpen, setSosOpen] = useState(false);
   const [sosHolding, setSosHolding] = useState(false);
   const [sosCountdown, setSosCountdown] = useState(6);
   const [sosSent, setSosSent] = useState(false);
+
   const [placeSheetOpen, setPlaceSheetOpen] = useState(false);
   const [labelSheetOpen, setLabelSheetOpen] = useState(false);
   const [guideSheetOpen, setGuideSheetOpen] = useState(false);
   const [alertsSheetOpen, setAlertsSheetOpen] = useState(false);
   const [historySheetOpen, setHistorySheetOpen] = useState(false);
   const [permissionSheetOpen, setPermissionSheetOpen] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+
   const [selectedLabel, setSelectedLabel] = useState(() =>
     loadJson('naara_label', '')
   );
   const [places, setPlaces] = useState(() => loadJson('naara_places', []));
   const [messages, setMessages] = useState(() => loadJson('naara_messages', []));
   const [events, setEvents] = useState(() => loadJson('naara_events', []));
-  const [avatarUrl, setAvatarUrl] = useState(() => loadJson('naara_avatar', ''));
   const [searchQuery, setSearchQuery] = useState('');
-  const [destination, setDestination] = useState('');
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
-  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [placeName, setPlaceName] = useState('');
   const [placeKind, setPlaceKind] = useState('pin');
   const [chatInput, setChatInput] = useState('');
@@ -130,10 +129,14 @@ export default function App() {
   const [pinMode, setPinMode] = useState(false);
   const [pendingPinCoords, setPendingPinCoords] = useState(null);
   const [routeGeoJson, setRouteGeoJson] = useState(null);
+  const [routeMode, setRouteMode] = useState('driving'); // driving | walking
+  const [selectedMember, setSelectedMember] = useState(null);
   const [selectedRoute, setSelectedRoute] = useState(null);
 
   const mapInstanceRef = useRef(null);
   const holdTimerRef = useRef(null);
+  const chatEndRef = useRef(null);
+  const fileInputRef = useRef(null);
   const t = MESSAGES[lang] || MESSAGES.en;
 
   const logEvent = (type, label) => {
@@ -181,6 +184,7 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('naara_avatar', JSON.stringify(avatarUrl));
   }, [avatarUrl]);
+
   useEffect(() => {
     const onOnline = () => setIsOnline(true);
     const onOffline = () => setIsOnline(false);
@@ -211,9 +215,7 @@ export default function App() {
           accuracy: Math.round(pos.coords.accuracy),
         });
       },
-      () => {
-        // Permission denied or unavailable; user can tap Recenter later
-      },
+      () => {},
       { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
     );
     return () => navigator.geolocation.clearWatch(watchId);
@@ -221,9 +223,15 @@ export default function App() {
 
   useEffect(() => {
     if (!toast) return;
-    const id = setTimeout(() => setToast(''), 3200);
+    const id = setTimeout(() => setToast(''), 3400);
     return () => clearTimeout(id);
   }, [toast]);
+
+  useEffect(() => {
+    if (tab === 'chat') {
+      chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages, tab]);
 
   const handleRecenter = () => {
     if (!navigator.geolocation) {
@@ -245,13 +253,15 @@ export default function App() {
         setToast(`Centered on your GPS (±${coords.accuracy} m).`);
       },
       () => {
-        setToast('Location permission denied or unavailable.');
+        setPermissionSheetOpen(true);
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
   };
 
-  const handleSelectMember = async (member) => {
+  const computeRoute = async (member, mode = routeMode) => {
+    if (!member) return;
+    const hasGps = Boolean(userCoords);
     const startLng = userCoords?.lng ?? DEFAULT_CENTER[0];
     const startLat = userCoords?.lat ?? DEFAULT_CENTER[1];
     const endLng = member.lng;
@@ -266,24 +276,28 @@ export default function App() {
     };
 
     try {
-      const url = `https://router.project-osrm.org/route/v1/driving/${startLng},${startLat};${endLng},${endLat}?overview=full&geometries=geojson`;
+      const profile = mode === 'walking' ? 'foot' : 'driving';
+      const url = `https://router.project-osrm.org/route/v1/${profile}/${startLng},${startLat};${endLng},${endLat}?overview=full&geometries=geojson`;
       const res = await fetch(url);
       const data = await res.json();
       const route = data?.routes?.[0];
       if (route?.geometry) {
         setRouteGeoJson(route.geometry);
         const distM = Math.round(route.distance);
-        const distLabel = distM >= 1000 ? `${(distM / 1000).toFixed(1)} km` : `${distM} m`;
+        const distLabel =
+          distM >= 1000 ? `${(distM / 1000).toFixed(1)} km` : `${distM} m`;
         const minLabel = Math.max(1, Math.round(route.duration / 60));
         setSelectedRoute({
           name: member.nickname || member.name,
           distance: distLabel,
           duration: `${minLabel} min`,
+          originLabel: hasGps ? 'From your GPS' : 'From Tangub center',
           lat: endLat,
           lng: endLng,
         });
-        fitMapToMembers(mapInstanceRef.current, { lat: startLat, lng: startLng }, [member]);
-        setToast(`Route to ${member.nickname || member.name}: ${distLabel} · ${minLabel} min`);
+        fitMapToMembers(mapInstanceRef.current, { lat: startLat, lng: startLng }, [
+          member,
+        ]);
         return;
       }
     } catch {
@@ -295,16 +309,34 @@ export default function App() {
       name: member.nickname || member.name,
       distance: 'Direct line',
       duration: 'No road data',
+      originLabel: hasGps ? 'From your GPS' : 'From Tangub center',
       lat: endLat,
       lng: endLng,
     });
-    fitMapToMembers(mapInstanceRef.current, { lat: startLat, lng: startLng }, [member]);
-    setToast(`Showing path to ${member.nickname || member.name}.`);
+    fitMapToMembers(mapInstanceRef.current, { lat: startLat, lng: startLng }, [
+      member,
+    ]);
+  };
+
+  const handleSelectMember = (member) => {
+    setSelectedMember(member);
+    computeRoute(member, routeMode);
+  };
+
+  const handleSwitchRouteMode = (nextMode) => {
+    setRouteMode(nextMode);
+    if (selectedMember) {
+      computeRoute(selectedMember, nextMode);
+    }
   };
 
   const handleFitEveryone = () => {
     const activeMembers = showTestPins ? TANGUB_PREVIEW_MEMBERS : [];
-    const fitted = fitMapToMembers(mapInstanceRef.current, userCoords, activeMembers);
+    const fitted = fitMapToMembers(
+      mapInstanceRef.current,
+      userCoords,
+      activeMembers
+    );
     setToast(
       fitted
         ? `Showing ${activeMembers.length + (userCoords ? 1 : 0)} pins on the map.`
@@ -319,8 +351,10 @@ export default function App() {
       return;
     }
     const center = mapInstanceRef.current?.getCenter();
-    const targetLat = pendingPinCoords?.lat ?? (center ? center.lat : DEFAULT_CENTER[1]);
-    const targetLng = pendingPinCoords?.lng ?? (center ? center.lng : DEFAULT_CENTER[0]);
+    const targetLat =
+      pendingPinCoords?.lat ?? (center ? center.lat : DEFAULT_CENTER[1]);
+    const targetLng =
+      pendingPinCoords?.lng ?? (center ? center.lng : DEFAULT_CENTER[0]);
     const newPlace = {
       id: Date.now().toString(),
       name: clean,
@@ -358,27 +392,54 @@ export default function App() {
         sender: profileName.trim() || 'You',
         body,
         time,
-        status: 'Local queue',
+        status: isOnline ? 'Sent' : 'Offline queue',
       },
     ]);
     setChatInput('');
   };
 
+  const handleAvatarUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const size = 160;
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        setAvatarUrl(canvas.toDataURL('image/jpeg', 0.78));
+        setToast('Profile photo updated.');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
   const startHoldSos = () => {
     setSosHolding(true);
     setSosCountdown(6);
+    if (navigator.vibrate) navigator.vibrate(40);
     let remaining = 6;
     if (holdTimerRef.current) clearInterval(holdTimerRef.current);
     holdTimerRef.current = setInterval(() => {
       remaining -= 1;
       setSosCountdown(remaining);
+      if (navigator.vibrate) navigator.vibrate(25);
       if (remaining <= 0) {
         clearInterval(holdTimerRef.current);
         holdTimerRef.current = null;
         setSosHolding(false);
         setSosCountdown(6);
         setSosSent(true);
-        logEvent('sos', 'SOS prepared');
+        if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+        logEvent('sos', 'SOS alert prepared');
         setToast('SOS prepared. Connect Supabase and SMS fallback to alert circle.');
       }
     }, 1000);
@@ -402,18 +463,35 @@ export default function App() {
     }
   };
 
-  const handleClearAndLogout = () => {
+  const handleClearAndLogout = async () => {
+    await apiSignOut();
     localStorage.clear();
     setPlaces([]);
     setMessages([]);
+    setEvents([]);
     setCircleName('');
     setProfileName('');
     setProfilePhone('');
+    setAvatarUrl('');
     setUserCoords(null);
+    setRouteGeoJson(null);
+    setSelectedRoute(null);
+    setLogoutConfirmOpen(false);
     setView('login');
     setTab('map');
     setToast('Signed out and local cache cleared.');
   };
+
+  const activeMembers = showTestPins ? TANGUB_PREVIEW_MEMBERS : [];
+  const q = searchQuery.trim().toLowerCase();
+  const matchingPlaces = q
+    ? places.filter((p) => p.name.toLowerCase().includes(q))
+    : [];
+  const matchingMembers = q
+    ? activeMembers.filter((m) =>
+        (m.nickname || m.name).toLowerCase().includes(q)
+      )
+    : [];
 
   if (view === 'login') {
     return (
@@ -564,7 +642,7 @@ export default function App() {
             <input
               type="text"
               className="field"
-              placeholder="e.g. Tenchavez Family"
+              placeholder="e.g. Our Circle"
               value={circleName}
               maxLength={40}
               onChange={(e) => setCircleName(e.target.value)}
@@ -574,7 +652,7 @@ export default function App() {
               className="btn btn-secondary"
               onClick={() => {
                 if (!circleName.trim()) {
-                  setToast('Enter a name for your Family Circle.');
+                  setToast('Enter a name for your circle.');
                   return;
                 }
                 setView('app');
@@ -582,7 +660,7 @@ export default function App() {
                 setToast(`Opened ${circleName.trim()}.`);
               }}
             >
-              Open Family Map
+              Open Map
             </button>
           </div>
         </main>
@@ -613,6 +691,28 @@ export default function App() {
       />
       <Toast message={toast} onDismiss={() => setToast('')} />
 
+      {!isOnline && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            padding: '8px 16px',
+            background: 'var(--sos-tint)',
+            borderBottom: '1px solid #F5C2C9',
+          }}
+        >
+          <img
+            src="/mascot/offline.jpg"
+            alt="Offline"
+            style={{ width: 32, height: 32, borderRadius: 8, objectFit: 'contain' }}
+          />
+          <span className="t-small" style={{ color: 'var(--sos)', fontWeight: 600 }}>
+            Offline · showing saved places, chat, and map cache
+          </span>
+        </div>
+      )}
+
       {tab === 'map' && (
         <main className="screen with-nav">
           <TopBar
@@ -641,8 +741,81 @@ export default function App() {
             }
           />
 
+          <div style={{ position: 'relative' }}>
+            <MagnifyingGlass
+              size={18}
+              color="var(--text-sec)"
+              style={{
+                position: 'absolute',
+                left: 14,
+                top: '50%',
+                transform: 'translateY(-50%)',
+                pointerEvents: 'none',
+              }}
+            />
+            <input
+              type="search"
+              className="field"
+              style={{ paddingLeft: 40, minHeight: 42, borderRadius: 999 }}
+              placeholder="Search saved places or circle members"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+
+          {(matchingPlaces.length > 0 || matchingMembers.length > 0) && (
+            <div className="card" style={{ padding: 10, gap: 6 }}>
+              {matchingMembers.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  className="list-row"
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    width: '100%',
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                    minHeight: 42,
+                  }}
+                  onClick={() => {
+                    handleSelectMember(m);
+                    setSearchQuery('');
+                  }}
+                >
+                  <span style={{ fontWeight: 600 }}>{m.nickname || m.name}</span>
+                  <span className="t-small">Route</span>
+                </button>
+              ))}
+              {matchingPlaces.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className="list-row"
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    width: '100%',
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                    minHeight: 42,
+                  }}
+                  onClick={() => {
+                    mapInstanceRef.current?.flyTo({
+                      center: [p.lng, p.lat],
+                      zoom: 17,
+                    });
+                    setSearchQuery('');
+                  }}
+                >
+                  <span style={{ fontWeight: 600 }}>{p.name}</span>
+                  <span className="t-small">{p.kind.toUpperCase()}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
           <div style={{ display: 'flex', gap: 8, overflowX: 'auto' }}>
-            <span className="pill pill-orange">Everyone</span>
             <button
               type="button"
               className={`pill ${map3d ? 'pill-orange' : ''}`}
@@ -695,23 +868,51 @@ export default function App() {
           )}
 
           {selectedRoute && (
-            <div
-              className="card"
-              style={{ padding: '10px 14px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
-            >
-              <div>
-                <div style={{ fontWeight: 700, fontSize: 14 }}>
-                  Way to {selectedRoute.name}
+            <div className="card" style={{ padding: '12px 14px', gap: 10 }}>
+              <div className="row-between">
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: 15 }}>
+                    Way to {selectedRoute.name}
+                  </div>
+                  <div className="t-small">
+                    {selectedRoute.distance} · {selectedRoute.duration} ·{' '}
+                    {selectedRoute.originLabel}
+                  </div>
                 </div>
-                <div className="t-small">
-                  {selectedRoute.distance} · {selectedRoute.duration}
-                </div>
-              </div>
-              <div style={{ display: 'flex', gap: 6 }}>
                 <button
                   type="button"
-                  className="pill pill-orange"
+                  className="pill"
                   style={{ cursor: 'pointer' }}
+                  onClick={() => {
+                    setRouteGeoJson(null);
+                    setSelectedRoute(null);
+                    setSelectedMember(null);
+                  }}
+                >
+                  Clear
+                </button>
+              </div>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className={`pill ${routeMode === 'driving' ? 'pill-orange' : ''}`}
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => handleSwitchRouteMode('driving')}
+                >
+                  Drive
+                </button>
+                <button
+                  type="button"
+                  className={`pill ${routeMode === 'walking' ? 'pill-orange' : ''}`}
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => handleSwitchRouteMode('walking')}
+                >
+                  Walk
+                </button>
+                <button
+                  type="button"
+                  className="pill"
+                  style={{ cursor: 'pointer', marginLeft: 'auto' }}
                   onClick={() =>
                     window.open(
                       `https://www.openstreetmap.org/directions?to=${selectedRoute.lat},${selectedRoute.lng}`,
@@ -720,42 +921,52 @@ export default function App() {
                     )
                   }
                 >
-                  Open
-                </button>
-                <button
-                  type="button"
-                  className="pill"
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => {
-                    setRouteGeoJson(null);
-                    setSelectedRoute(null);
-                  }}
-                >
-                  Clear
+                  Open Maps
                 </button>
               </div>
             </div>
           )}
 
           <div style={{ position: 'relative', minHeight: 380 }}>
-            <LiveMap
-              is3d={map3d}
-              mapStyle={mapStyle}
-              places={places}
-              members={showTestPins ? TANGUB_PREVIEW_MEMBERS : []}
-              userCoords={userCoords}
-              routeGeoJson={routeGeoJson}
-              pinMode={pinMode}
-              onMapClick={(coords) => {
-                if (!pinMode) return;
-                setPendingPinCoords(coords);
-                setPlaceSheetOpen(true);
-              }}
-              onSelectMember={handleSelectMember}
-              onReady={(map) => {
-                mapInstanceRef.current = map;
-              }}
-            />
+            <Suspense
+              fallback={
+                <div
+                  className="card"
+                  style={{
+                    minHeight: 380,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <img
+                    src="/mascot/loading.jpg"
+                    alt="Loading map"
+                    style={{ width: 84, height: 84, objectFit: 'contain' }}
+                  />
+                  <span className="t-sec">Loading live map...</span>
+                </div>
+              }
+            >
+              <LiveMap
+                is3d={map3d}
+                mapStyle={mapStyle}
+                places={places}
+                members={activeMembers}
+                userCoords={userCoords}
+                routeGeoJson={routeGeoJson}
+                routeMode={routeMode}
+                pinMode={pinMode}
+                onMapClick={(coords) => {
+                  if (!pinMode) return;
+                  setPendingPinCoords(coords);
+                  setPlaceSheetOpen(true);
+                }}
+                onSelectMember={handleSelectMember}
+                onReady={(map) => {
+                  mapInstanceRef.current = map;
+                }}
+              />
+            </Suspense>
             <div
               style={{
                 display: 'flex',
@@ -804,7 +1015,7 @@ export default function App() {
                 type="button"
                 className="round-btn"
                 style={{ width: 40, height: 40 }}
-                aria-label="Fit Misamis Occidental"
+                aria-label="Fit everyone"
                 onClick={handleFitEveryone}
               >
                 <CornersOut size={18} />
@@ -822,7 +1033,10 @@ export default function App() {
                 type="button"
                 className="round-btn"
                 aria-label="Add place"
-                onClick={() => setPlaceSheetOpen(true)}
+                onClick={() => {
+                  setPinMode(true);
+                  setToast('Tap anywhere on the map to drop your pin.');
+                }}
               >
                 <Plus size={20} weight="bold" />
               </button>
@@ -832,12 +1046,30 @@ export default function App() {
             ) : (
               places.map((p) => (
                 <div key={p.id} className="list-row">
-                  <div>
-                    <div style={{ fontWeight: 600 }}>{p.name}</div>
-                    <div className="t-small">
-                      {p.kind.toUpperCase()} · {p.lat.toFixed(5)}, {p.lng.toFixed(5)}
+                  <button
+                    type="button"
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                      flex: 1,
+                    }}
+                    onClick={() =>
+                      mapInstanceRef.current?.flyTo({
+                        center: [p.lng, p.lat],
+                        zoom: 17,
+                      })
+                    }
+                  >
+                    <div style={{ fontWeight: 600, color: 'var(--text)' }}>
+                      {p.name}
                     </div>
-                  </div>
+                    <div className="t-small">
+                      {p.kind.toUpperCase()} · {p.lat.toFixed(5)},{' '}
+                      {p.lng.toFixed(5)}
+                    </div>
+                  </button>
                   <button
                     type="button"
                     className="round-btn"
@@ -913,184 +1145,6 @@ export default function App() {
         </main>
       )}
 
-      {tab === 'chat' && (
-        <main className="screen with-nav" style={{ justifyContent: 'space-between' }}>
-          <div className="stack-12">
-            <TopBar title="CHAT" right={<StatusPill label="Offline Ready" />} />
-            {messages.length === 0 ? (
-              <EmptyState
-                icon={<ChatCircleText size={40} color="var(--brand)" />}
-                title="No Messages Yet"
-                description={t.emptyChat}
-              />
-            ) : (
-              <div className="stack-12">
-                {messages.map((m) => (
-                  <div
-                    key={m.id}
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'flex-end',
-                    }}
-                  >
-                    <div className="chat-bubble chat-me">{m.body}</div>
-                    <span className="t-small" style={{ marginTop: 2 }}>
-                      {m.time} · {m.status}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="row-center">
-            <input
-              type="text"
-              className="field"
-              placeholder="Write a message..."
-              value={chatInput}
-              onChange={(e) => setChatInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleSendMessage();
-              }}
-            />
-            <button
-              type="button"
-              className="round-btn"
-              style={{
-                background: 'var(--brand-dark)',
-                color: '#FFFFFF',
-                border: 'none',
-              }}
-              aria-label="Send message"
-              onClick={handleSendMessage}
-            >
-              <PaperPlaneTilt size={20} weight="fill" />
-            </button>
-          </div>
-        </main>
-      )}
-
-      {tab === 'profile' && (
-        <main className="screen with-nav">
-          <TopBar title="PROFILE" />
-
-          <div className="card">
-            <div className="row-center">
-              <div className="avatar" style={{ width: 52, height: 52 }}>
-                {(profileName.trim() || 'NA').slice(0, 2).toUpperCase()}
-              </div>
-              <div style={{ flex: 1 }}>
-                <input
-                  type="text"
-                  className="field"
-                  placeholder="Your display name"
-                  value={profileName}
-                  onChange={(e) => setProfileName(e.target.value)}
-                />
-              </div>
-            </div>
-            <input
-              type="tel"
-              className="field"
-              placeholder="Optional phone number for SMS SOS"
-              value={profilePhone}
-              onChange={(e) => setProfilePhone(e.target.value)}
-            />
-          </div>
-
-          <div className="card">
-            <div className="list-row">
-              <div className="row-center">
-                {sharingPaused ? (
-                  <PauseCircle size={22} color="var(--text-sec)" />
-                ) : (
-                  <PlayCircle size={22} color="var(--brand)" />
-                )}
-                <div>
-                  <div style={{ fontWeight: 600 }}>Location Sharing</div>
-                  <div className="t-small">
-                    {sharingPaused ? 'Paused · circle notified' : 'Live when connected'}
-                  </div>
-                </div>
-              </div>
-              <button
-                type="button"
-                className={`pill ${sharingPaused ? '' : 'pill-orange'}`}
-                style={{ cursor: 'pointer' }}
-                onClick={() => setSharingPaused((p) => !p)}
-              >
-                {sharingPaused ? 'Resume' : 'Pause'}
-              </button>
-            </div>
-
-            <div className="list-row">
-              <div style={{ fontWeight: 600 }}>Language</div>
-              <div style={{ display: 'flex', gap: 6 }}>
-                {[
-                  { id: 'en', label: 'EN' },
-                  { id: 'tl', label: 'TL' },
-                  { id: 'ceb', label: 'CEB' },
-                ].map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`pill ${lang === item.id ? 'pill-orange' : ''}`}
-                    style={{ cursor: 'pointer' }}
-                    onClick={() => setLang(item.id)}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <button
-              type="button"
-              className="list-row"
-              style={{
-                background: 'none',
-                border: 'none',
-                width: '100%',
-                textAlign: 'left',
-                cursor: 'pointer',
-              }}
-              onClick={() => setGuideSheetOpen(true)}
-            >
-              <div className="row-center">
-                <BookOpen size={20} color="var(--text-sec)" />
-                <div style={{ fontWeight: 600, color: 'var(--text)' }}>
-                  Install &amp; Battery Guide
-                </div>
-              </div>
-              <span className="t-small">Open</span>
-            </button>
-          </div>
-
-          <div className="card">
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={handleClearAndLogout}
-            >
-              <SignOut size={18} />
-              Log out
-            </button>
-            <button
-              type="button"
-              className="btn btn-destructive"
-              onClick={() =>
-                setToast('Account deletion requires the Supabase Edge Function.')
-              }
-            >
-              <Trash size={18} />
-              Delete Account
-            </button>
-          </div>
-        </main>
-      )}
-
       {tab === 'sos' && (
         <main className="screen with-nav">
           <TopBar
@@ -1103,13 +1157,18 @@ export default function App() {
             <img
               src="/mascot/sos.jpg"
               alt="Emergency SOS mascot"
-              style={{ width: 96, height: 96, objectFit: 'contain', margin: '0 auto' }}
+              style={{ width: 92, height: 92, objectFit: 'contain', margin: '0 auto' }}
             />
             <p className="t-sec">{t.sosHint}</p>
 
             <button
               type="button"
               className="sos-hero-btn"
+              style={{
+                borderColor: sosHolding ? '#C8102E' : 'var(--sos-ring)',
+                transform: sosHolding ? 'scale(0.96)' : 'scale(1)',
+                transition: 'transform 0.15s ease, border-color 0.2s ease',
+              }}
               onMouseDown={startHoldSos}
               onMouseUp={cancelHoldSos}
               onMouseLeave={cancelHoldSos}
@@ -1119,9 +1178,7 @@ export default function App() {
               <strong>
                 {sosHolding ? sosCountdown : sosSent ? 'SENT' : 'SOS'}
               </strong>
-              <span>
-                {sosHolding ? 'CANCEL? RELEASE' : 'HOLD 6 SECONDS'}
-              </span>
+              <span>{sosHolding ? 'CANCEL? RELEASE' : 'HOLD 6 SECONDS'}</span>
             </button>
 
             <p className="t-small">{t.sosOfflineNote}</p>
@@ -1187,109 +1244,260 @@ export default function App() {
         </main>
       )}
 
+      {tab === 'chat' && (
+        <main className="screen with-nav" style={{ justifyContent: 'space-between' }}>
+          <div className="stack-12">
+            <TopBar
+              title="CHAT"
+              right={
+                <StatusPill
+                  label={isOnline ? 'Online' : 'Offline Queue'}
+                  tone={isOnline ? 'orange' : 'sos'}
+                />
+              }
+            />
+            {messages.length === 0 ? (
+              <EmptyState
+                icon={<ChatCircleText size={40} color="var(--brand)" />}
+                title="No Messages Yet"
+                description={t.emptyChat}
+              />
+            ) : (
+              <div className="stack-12">
+                <div className="t-small" style={{ textAlign: 'center' }}>
+                  Today
+                </div>
+                {messages.map((m) => (
+                  <div
+                    key={m.id}
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'flex-end',
+                    }}
+                  >
+                    <div className="chat-bubble chat-me">{m.body}</div>
+                    <span className="t-small" style={{ marginTop: 2 }}>
+                      {m.time} · {m.status}
+                    </span>
+                  </div>
+                ))}
+                <div ref={chatEndRef} />
+              </div>
+            )}
+          </div>
+
+          <div className="row-center">
+            <input
+              type="text"
+              className="field"
+              placeholder="Write a message..."
+              value={chatInput}
+              onChange={(e) => setChatInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleSendMessage();
+              }}
+            />
+            <button
+              type="button"
+              className="round-btn"
+              style={{
+                background: 'var(--brand-dark)',
+                color: '#FFFFFF',
+                border: 'none',
+              }}
+              aria-label="Send message"
+              onClick={handleSendMessage}
+            >
+              <PaperPlaneTilt size={20} weight="fill" />
+            </button>
+          </div>
+        </main>
+      )}
+
+      {tab === 'profile' && (
+        <main className="screen with-nav">
+          <TopBar title="PROFILE" />
+
+          <div className="card">
+            <div className="row-center">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                aria-label="Upload profile photo"
+                style={{
+                  position: 'relative',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  padding: 0,
+                }}
+              >
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt="Profile avatar"
+                    style={{
+                      width: 56,
+                      height: 56,
+                      borderRadius: '50%',
+                      objectFit: 'cover',
+                      border: '2px solid var(--brand)',
+                    }}
+                  />
+                ) : (
+                  <div className="avatar" style={{ width: 56, height: 56 }}>
+                    {(profileName.trim() || 'NA').slice(0, 2).toUpperCase()}
+                  </div>
+                )}
+                <span
+                  style={{
+                    position: 'absolute',
+                    right: -2,
+                    bottom: -2,
+                    width: 22,
+                    height: 22,
+                    borderRadius: '50%',
+                    background: 'var(--brand-dark)',
+                    color: '#FFFFFF',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Camera size={12} weight="fill" />
+                </span>
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                style={{ display: 'none' }}
+                onChange={handleAvatarUpload}
+              />
+              <div style={{ flex: 1 }}>
+                <input
+                  type="text"
+                  className="field"
+                  placeholder="Your display name"
+                  value={profileName}
+                  onChange={(e) => setProfileName(e.target.value)}
+                />
+              </div>
+            </div>
+            <input
+              type="tel"
+              className="field"
+              placeholder="Optional phone number for SMS SOS"
+              value={profilePhone}
+              onChange={(e) => setProfilePhone(e.target.value)}
+            />
+          </div>
+
+          <div className="card">
+            <div className="list-row">
+              <div className="row-center">
+                {sharingPaused ? (
+                  <PauseCircle size={22} color="var(--text-sec)" />
+                ) : (
+                  <PlayCircle size={22} color="var(--brand)" />
+                )}
+                <div>
+                  <div style={{ fontWeight: 600 }}>Location Sharing</div>
+                  <div className="t-small">
+                    {sharingPaused
+                      ? 'Paused · circle notified'
+                      : 'Live when connected'}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                className={`pill ${sharingPaused ? '' : 'pill-orange'}`}
+                style={{ cursor: 'pointer' }}
+                onClick={() => setSharingPaused((p) => !p)}
+              >
+                {sharingPaused ? 'Resume' : 'Pause'}
+              </button>
+            </div>
+
+            <div className="list-row">
+              <div style={{ fontWeight: 600 }}>Language</div>
+              <div style={{ display: 'flex', gap: 6 }}>
+                {[
+                  { id: 'en', label: 'EN' },
+                  { id: 'tl', label: 'TL' },
+                  { id: 'ceb', label: 'CEB' },
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`pill ${lang === item.id ? 'pill-orange' : ''}`}
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => setLang(item.id)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="list-row"
+              style={{
+                background: 'none',
+                border: 'none',
+                width: '100%',
+                textAlign: 'left',
+                cursor: 'pointer',
+              }}
+              onClick={() => setGuideSheetOpen(true)}
+            >
+              <div className="row-center">
+                <BookOpen size={20} color="var(--text-sec)" />
+                <div style={{ fontWeight: 600, color: 'var(--text)' }}>
+                  Install &amp; Battery Guide
+                </div>
+              </div>
+              <span className="t-small">Open</span>
+            </button>
+          </div>
+
+          <div className="card">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setLogoutConfirmOpen(true)}
+            >
+              <SignOut size={18} />
+              Log out
+            </button>
+            <button
+              type="button"
+              className="btn btn-destructive"
+              onClick={() => setDeleteConfirmOpen(true)}
+            >
+              <Trash size={18} />
+              Delete Account
+            </button>
+          </div>
+        </main>
+      )}
+
       {/* Floating Pill Nav (with centered SOS tab) */}
       <div className="bottom-chrome">
         <FloatingNav active={tab} onChange={setTab} />
       </div>
 
-      {/* SOS Bottom Sheet */}
-      <BottomSheet
-        open={sosOpen}
-        title="Emergency SOS"
-        onClose={() => {
-          cancelHoldSos();
-          setSosOpen(false);
-        }}
-      >
-        <div style={{ textAlign: 'center' }} className="stack-12">
-          <img
-            src="/mascot/sos.jpg"
-            alt="Emergency SOS mascot"
-            style={{ width: 88, height: 88, objectFit: 'contain', margin: '0 auto' }}
-          />
-          <StatusPill label={sosSent ? 'SOS Prepared' : 'Ready'} tone="sos" />
-          <p className="t-sec">{t.sosHint}</p>
-
-          <button
-            type="button"
-            className="sos-hero-btn"
-            onMouseDown={startHoldSos}
-            onMouseUp={cancelHoldSos}
-            onMouseLeave={cancelHoldSos}
-            onTouchStart={startHoldSos}
-            onTouchEnd={cancelHoldSos}
-          >
-            <strong>{sosHolding ? 'HOLD...' : sosSent ? 'SENT' : 'SOS'}</strong>
-            <span>{sosHolding ? 'KEEP HOLDING (6s)' : 'HOLD 6 SECONDS'}</span>
-          </button>
-
-          <p className="t-small">{t.sosOfflineNote}</p>
-
-          <div className="grid-3">
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => {
-                if (profilePhone.trim()) {
-                  window.location.href = `tel:${profilePhone.trim()}`;
-                } else {
-                  setToast('Add a family phone number in PROFILE first.');
-                }
-              }}
-            >
-              <Phone size={16} />
-              Call
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => {
-                const lat = userCoords?.lat ?? DEFAULT_CENTER[1];
-                const lng = userCoords?.lng ?? DEFAULT_CENTER[0];
-                window.open(
-                  `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`,
-                  '_blank',
-                  'noopener,noreferrer'
-                );
-              }}
-            >
-              <NavigationArrow size={16} />
-              Map
-            </button>
-            <button
-              type="button"
-              className="btn btn-sos-solid"
-              onClick={() => {
-                setSosSent(false);
-                setSosOpen(false);
-                setToast('Marked as seen.');
-              }}
-            >
-              <CheckCircle size={16} />
-              Seen
-            </button>
-          </div>
-
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => {
-              setSosSent(false);
-              setSosOpen(false);
-              setToast('Marked as safe.');
-            }}
-          >
-            <ShieldCheck size={18} />
-            I&apos;m Safe
-          </button>
-        </div>
-      </BottomSheet>
-
-      {/* Add Place / Purok Sheet */}
+      {/* Add Place / Purok Top Card */}
       <BottomSheet
         open={placeSheetOpen}
         title="Pin Place or Purok"
-        onClose={() => setPlaceSheetOpen(false)}
+        onClose={() => {
+          setPlaceSheetOpen(false);
+          setPinMode(false);
+        }}
       >
         <input
           type="text"
@@ -1313,7 +1521,9 @@ export default function App() {
           ))}
         </div>
         <p className="t-small">
-          Pins the label at the current center of the map.
+          {pendingPinCoords
+            ? `Exact spot: ${pendingPinCoords.lat.toFixed(5)}, ${pendingPinCoords.lng.toFixed(5)}`
+            : 'Pins the label at the current center of the map.'}
         </p>
         <button
           type="button"
@@ -1325,7 +1535,7 @@ export default function App() {
         </button>
       </BottomSheet>
 
-      {/* Optional Nickname Sheet */}
+      {/* Optional Nickname Top Card */}
       <BottomSheet
         open={labelSheetOpen}
         title="Nickname (Optional)"
@@ -1371,7 +1581,7 @@ export default function App() {
         </div>
       </BottomSheet>
 
-      {/* Install & Battery Guide Sheet */}
+      {/* Install & Battery Guide Top Card */}
       <BottomSheet
         open={guideSheetOpen}
         title="Install & Battery Guide"
@@ -1398,39 +1608,77 @@ export default function App() {
         </div>
       </BottomSheet>
 
-      {/* Alerts Sheet */}
+      {/* Alerts Top Card (Real Logged Events) */}
       <BottomSheet
         open={alertsSheetOpen}
         title="Alerts"
         onClose={() => setAlertsSheetOpen(false)}
       >
-        <div style={{ textAlign: 'center' }} className="stack-12">
-          <Bell size={36} color="var(--brand)" style={{ margin: '0 auto' }} />
-          <div className="t-section">No Alerts Yet</div>
-          <p className="t-sec">
-            SOS, I&apos;m Safe, arrive, and leave alerts from your Family Circle will appear here.
-          </p>
-        </div>
+        {events.length === 0 ? (
+          <div style={{ textAlign: 'center' }} className="stack-12">
+            <Bell size={36} color="var(--brand)" style={{ margin: '0 auto' }} />
+            <div className="t-section">No Alerts Yet</div>
+            <p className="t-sec">
+              SOS, I&apos;m Safe, arrive, and leave alerts will appear here.
+            </p>
+          </div>
+        ) : (
+          <div>
+            {events.map((ev) => (
+              <div key={ev.id} className="list-row">
+                <div>
+                  <div style={{ fontWeight: 600 }}>{ev.label}</div>
+                  <div className="t-small">
+                    {ev.date} · {ev.time}
+                  </div>
+                </div>
+                <StatusPill
+                  label={ev.type.toUpperCase()}
+                  tone={ev.type === 'sos' ? 'sos' : 'orange'}
+                />
+              </div>
+            ))}
+          </div>
+        )}
       </BottomSheet>
 
-      {/* 7-Day History Sheet */}
+      {/* 7-Day History Top Card (Real Logged Events) */}
       <BottomSheet
         open={historySheetOpen}
         title="7-Day History"
         onClose={() => setHistorySheetOpen(false)}
       >
-        <div style={{ textAlign: 'center' }} className="stack-12">
-          <ClockCounterClockwise
-            size={36}
-            color="var(--brand)"
-            style={{ margin: '0 auto' }}
-          />
-          <div className="t-section">No Recent Activity</div>
-          <p className="t-sec">{t.historyNote}</p>
-        </div>
+        {events.length === 0 ? (
+          <div style={{ textAlign: 'center' }} className="stack-12">
+            <ClockCounterClockwise
+              size={36}
+              color="var(--brand)"
+              style={{ margin: '0 auto' }}
+            />
+            <div className="t-section">No Recent Activity</div>
+            <p className="t-sec">{t.historyNote}</p>
+          </div>
+        ) : (
+          <div>
+            <p className="t-small" style={{ marginBottom: 8 }}>
+              {t.historyNote}
+            </p>
+            {events.map((ev) => (
+              <div key={ev.id} className="list-row">
+                <div>
+                  <div style={{ fontWeight: 600 }}>{ev.label}</div>
+                  <div className="t-small">
+                    {ev.date} · {ev.time}
+                  </div>
+                </div>
+                <span className="t-small">{ev.type}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </BottomSheet>
 
-      {/* Location Permission Explanation Sheet */}
+      {/* Location Permission Explanation Top Card */}
       <BottomSheet
         open={permissionSheetOpen}
         title="Location Permission"
@@ -1443,7 +1691,7 @@ export default function App() {
             style={{ width: 88, height: 88, objectFit: 'contain', margin: '0 auto' }}
           />
           <p className="t-sec">
-            NAA RA only shares your location with approved Family Circle members after your consent. You can pause or stop sharing anytime.
+            NAA RA only shares your location with approved circle members after your consent. You can pause or stop sharing anytime.
           </p>
           <button
             type="button"
@@ -1455,6 +1703,77 @@ export default function App() {
           >
             Allow &amp; Center Map
           </button>
+        </div>
+      </BottomSheet>
+
+      {/* Log Out Confirmation Top Card */}
+      <BottomSheet
+        open={logoutConfirmOpen}
+        title="Log out?"
+        onClose={() => setLogoutConfirmOpen(false)}
+      >
+        <div className="stack-12" style={{ textAlign: 'center' }}>
+          <img
+            src="/mascot/goodbye.jpg"
+            alt="Log out confirmation"
+            style={{ width: 84, height: 84, objectFit: 'contain', margin: '0 auto' }}
+          />
+          <p className="t-sec">
+            Logging out clears your local cache and stops live sharing on this device.
+          </p>
+          <div className="grid-2">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setLogoutConfirmOpen(false)}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleClearAndLogout}
+            >
+              Log out
+            </button>
+          </div>
+        </div>
+      </BottomSheet>
+
+      {/* Delete Account Confirmation Top Card */}
+      <BottomSheet
+        open={deleteConfirmOpen}
+        title="Delete Account?"
+        onClose={() => setDeleteConfirmOpen(false)}
+      >
+        <div className="stack-12" style={{ textAlign: 'center' }}>
+          <img
+            src="/mascot/confirm.jpg"
+            alt="Delete account confirmation"
+            style={{ width: 84, height: 84, objectFit: 'contain', margin: '0 auto' }}
+          />
+          <p className="t-sec">
+            This permanently deletes your profile and history once the Supabase Edge Function is connected.
+          </p>
+          <div className="grid-2">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setDeleteConfirmOpen(false)}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="btn btn-sos-solid"
+              onClick={() => {
+                setDeleteConfirmOpen(false);
+                setToast('Account deletion requires the Supabase Edge Function.');
+              }}
+            >
+              Delete
+            </button>
+          </div>
         </div>
       </BottomSheet>
 

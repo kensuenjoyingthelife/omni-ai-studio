@@ -222,18 +222,3 @@ export function FloatingNav({ active, onChange }) {
     </nav>
   );
 }
-
-export function CenteredSosButton({ onOpen }) {
-  return (
-    <button
-      type="button"
-      className="sos-solo-btn"
-      onClick={onOpen}
-      aria-label="Open Emergency SOS"
-    >
-      <Siren size={20} weight="fill" color="var(--sos)" aria-hidden="true" />
-      <strong>SOS</strong>
-      <span>Hold 3s</span>
-    </button>
-  );
-}

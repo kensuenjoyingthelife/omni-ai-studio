@@ -109,6 +109,7 @@ export default function LiveMap({
   members = [],
   userCoords = null,
   routeGeoJson = null,
+  routeMode = 'driving',
   pinMode = false,
   onMapClick,
   onSelectMember,
@@ -206,7 +207,10 @@ export default function LiveMap({
         type: 'line',
         source: 'naara-route',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
-        paint: { 'line-color': '#FD5E01', 'line-width': 5 },
+        paint:
+          routeMode === 'walking'
+            ? { 'line-color': '#FD5E01', 'line-width': 5, 'line-dasharray': [0.5, 2] }
+            : { 'line-color': '#FD5E01', 'line-width': 5 },
       });
     };
 
@@ -215,7 +219,7 @@ export default function LiveMap({
     } else {
       map.once('style.load', applyRoute);
     }
-  }, [routeGeoJson, mapStyle]);
+  }, [routeGeoJson, routeMode, mapStyle]);
 
   useEffect(() => {
     const map = mapRef.current;
