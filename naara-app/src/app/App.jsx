@@ -372,13 +372,16 @@ export default function App() {
     if (editingPlaceId) {
       setPlaces((prev) =>
         prev.map((p) =>
-          p.id === editingPlaceId ? { ...p, name: clean, kind: placeKind } : p
+          p.id === editingPlaceId
+            ? { ...p, name: clean, kind: placeKind, radius_m: placeRadius }
+            : p
         )
       );
       setEditingPlaceId(null);
       setPlaceName('');
+      setPlaceRadius(150);
       setPlaceSheetOpen(false);
-      setToast(`Updated "${clean}".`);
+      setToast(`Updated "${clean}" (${placeRadius} m radius).`);
       return;
     }
     const center = mapInstanceRef.current?.getCenter();
@@ -392,14 +395,15 @@ export default function App() {
       kind: placeKind,
       lat: targetLat,
       lng: targetLng,
-      radius_m: 150,
+      radius_m: placeRadius,
     };
     setPlaces((prev) => [newPlace, ...prev]);
     setPlaceName('');
+    setPlaceRadius(150);
     setPendingPinCoords(null);
     setPinMode(false);
     setPlaceSheetOpen(false);
-    logEvent('pin', `Pinned "${clean}"`);
+    logEvent('pin', `Pinned "${clean}" (${placeRadius} m)`);
     setToast(`Pinned "${clean}" (${targetLat.toFixed(5)}, ${targetLng.toFixed(5)}).`);
   };
 
@@ -1198,7 +1202,20 @@ export default function App() {
               </button>
             </div>
             {places.length === 0 ? (
-              <p className="t-sec">{t.emptyPlaces}</p>
+              <div className="stack-12" style={{ gap: 10 }}>
+                <p className="t-sec">{t.emptyPlaces}</p>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => {
+                    setPinMode(true);
+                    setToast('Tap map or move reticle to spot.');
+                  }}
+                >
+                  <MapPinLine size={18} />
+                  Pin a Place
+                </button>
+              </div>
             ) : (
               places.map((p) => (
                 <div key={p.id} className="list-row">
@@ -1740,10 +1757,13 @@ export default function App() {
       {/* Add Place / Purok Top Card */}
       <BottomSheet
         open={placeSheetOpen}
-        title="Pin Place or Purok"
+        title={editingPlaceId ? 'Edit Place' : 'Pin Place or Purok'}
         onClose={() => {
           setPlaceSheetOpen(false);
           setPinMode(false);
+          setEditingPlaceId(null);
+          setPlaceName('');
+          setPlaceRadius(150);
         }}
       >
         <input
