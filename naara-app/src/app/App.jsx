@@ -619,14 +619,33 @@ export default function App() {
             >
               {myInviteCode.slice(0, 3)} {myInviteCode.slice(3)}
             </div>
-            <div className="grid-2">
+            <div className="grid-3">
               <button
                 type="button"
                 className="btn btn-secondary"
                 onClick={handleCopyCode}
               >
-                <Copy size={18} />
+                <Copy size={16} />
                 Copy
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={async () => {
+                  const text = `Join my Naa Ra circle using invite code: ${myInviteCode}`;
+                  if (navigator.share) {
+                    try {
+                      await navigator.share({ title: 'Naa Ra Invite', text });
+                    } catch {
+                      // User canceled share sheet
+                    }
+                  } else {
+                    await handleCopyCode();
+                  }
+                }}
+              >
+                <NavigationArrow size={16} />
+                Share
               </button>
               <button
                 type="button"
@@ -636,8 +655,8 @@ export default function App() {
                   setToast('Generated new 6-digit invite code.');
                 }}
               >
-                <ArrowsClockwise size={18} />
-                New code
+                <ArrowsClockwise size={16} />
+                New
               </button>
             </div>
           </div>
@@ -1066,6 +1085,36 @@ export default function App() {
                 }}
               />
             </Suspense>
+            {pinMode && (
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '50%',
+                  transform: 'translate(-50%, -50%)',
+                  width: 34,
+                  height: 34,
+                  borderRadius: '50%',
+                  border: '2.5px solid #FF6B00',
+                  boxShadow: '0 0 12px rgba(255, 107, 0, 0.7)',
+                  pointerEvents: 'none',
+                  zIndex: 6,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <span
+                  style={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: '50%',
+                    background: '#FF6B00',
+                  }}
+                />
+              </div>
+            )}
             <div className="map-layer-dock" aria-label="Map layers">
               {[
                 { id: 'satellite', label: 'Satellite' },
@@ -1296,6 +1345,29 @@ export default function App() {
               <span>{sosHolding ? 'CANCEL? RELEASE' : 'HOLD 6 SECONDS'}</span>
             </button>
 
+            <span className="t-small" aria-live="polite" role="status">
+              {sosHolding
+                ? `Sending SOS in ${sosCountdown} seconds. Release to cancel.`
+                : sosSent
+                ? 'SOS is prepared.'
+                : ''}
+            </span>
+
+            {sosSent && (
+              <button
+                type="button"
+                className="btn btn-destructive"
+                onClick={() => {
+                  setSosSent(false);
+                  cancelHoldSos();
+                  logEvent('cancel', 'SOS canceled');
+                  setToast('SOS canceled.');
+                }}
+              >
+                Cancel SOS
+              </button>
+            )}
+
             <p className="t-small">{t.sosOfflineNote}</p>
 
             <div className="grid-3">
@@ -1365,10 +1437,25 @@ export default function App() {
             <TopBar
               title="CHAT"
               right={
-                <StatusPill
-                  label={isOnline ? 'Online' : 'Offline Queue'}
-                  tone={isOnline ? 'orange' : 'sos'}
-                />
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  {messages.length > 0 && (
+                    <button
+                      type="button"
+                      className="pill"
+                      style={{ cursor: 'pointer' }}
+                      onClick={() => {
+                        setMessages([]);
+                        setToast('Chat cleared.');
+                      }}
+                    >
+                      Clear
+                    </button>
+                  )}
+                  <StatusPill
+                    label={isOnline ? 'Online' : 'Offline Queue'}
+                    tone={isOnline ? 'orange' : 'sos'}
+                  />
+                </div>
               }
             />
             {messages.length === 0 ? (
@@ -1391,7 +1478,30 @@ export default function App() {
                       alignItems: 'flex-end',
                     }}
                   >
-                    <div className="chat-bubble chat-me">{m.body}</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <button
+                        type="button"
+                        aria-label="Delete message"
+                        onClick={() =>
+                          setMessages((prev) => prev.filter((item) => item.id !== m.id))
+                        }
+                        style={{
+                          width: 24,
+                          height: 24,
+                          borderRadius: '50%',
+                          border: '1px solid var(--border)',
+                          background: '#FFFFFF',
+                          color: 'var(--text-sec)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <X size={12} weight="bold" />
+                      </button>
+                      <div className="chat-bubble chat-me">{m.body}</div>
+                    </div>
                     <span className="t-small" style={{ marginTop: 2 }}>
                       {m.time} · {m.status}
                     </span>
