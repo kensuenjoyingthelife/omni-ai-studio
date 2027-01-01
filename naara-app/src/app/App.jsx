@@ -143,6 +143,7 @@ export default function App() {
   const holdTimerRef = useRef(null);
   const chatEndRef = useRef(null);
   const fileInputRef = useRef(null);
+  const routeCacheRef = useRef({});
   const t = MESSAGES[lang] || MESSAGES.en;
 
   const logEvent = (type, label) => {
@@ -285,6 +286,24 @@ export default function App() {
     const startLat = userCoords?.lat ?? DEFAULT_CENTER[1];
     const endLng = member.lng;
     const endLat = member.lat;
+    const cacheKey = `${mode}:${startLat.toFixed(4)},${startLng.toFixed(4)}->${endLat.toFixed(4)},${endLng.toFixed(4)}`;
+
+    const cached = routeCacheRef.current[cacheKey];
+    if (cached) {
+      setRouteGeoJson(cached.geometry);
+      setSelectedRoute({
+        name: member.nickname || member.name,
+        distance: cached.distance,
+        duration: cached.duration,
+        originLabel: hasGps ? 'From your GPS' : 'From Tangub center',
+        lat: endLat,
+        lng: endLng,
+      });
+      fitMapToMembers(mapInstanceRef.current, { lat: startLat, lng: startLng }, [
+        member,
+      ]);
+      return;
+    }
 
     const fallbackGeoJson = {
       type: 'LineString',
@@ -301,11 +320,16 @@ export default function App() {
       const data = await res.json();
       const route = data?.routes?.[0];
       if (route?.geometry) {
-        setRouteGeoJson(route.geometry);
         const distM = Math.round(route.distance);
         const distLabel =
           distM >= 1000 ? `${(distM / 1000).toFixed(1)} km` : `${distM} m`;
         const minLabel = Math.max(1, Math.round(route.duration / 60));
+        routeCacheRef.current[cacheKey] = {
+          geometry: route.geometry,
+          distance: distLabel,
+          duration: `${minLabel} min`,
+        };
+        setRouteGeoJson(route.geometry);
         setSelectedRoute({
           name: member.nickname || member.name,
           distance: distLabel,
