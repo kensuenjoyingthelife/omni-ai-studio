@@ -33,7 +33,7 @@ import {
   AppHeader,
 } from '../components/ui';
 import { MESSAGES } from '../i18n/messages';
-import { DEFAULT_CENTER, fitMapToMembers } from '../features/map/LiveMap';
+import { DEFAULT_CENTER, fitMapToMembers } from '../features/map/mapUtils';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { getSession, signInWithGoogle, signOut as apiSignOut } from '../lib/api';
 
@@ -122,6 +122,8 @@ export default function App() {
   const [placeKind, setPlaceKind] = useState('pin');
   const [chatInput, setChatInput] = useState('');
   const [toast, setToast] = useState('');
+  const [undoPlace, setUndoPlace] = useState(null);
+  const [installPrompt, setInstallPrompt] = useState(null);
   const [map3d, setMap3d] = useState(false);
   const [mapStyle, setMapStyle] = useState('satellite');
   const [showTestPins, setShowTestPins] = useState(false);
@@ -188,11 +190,17 @@ export default function App() {
   useEffect(() => {
     const onOnline = () => setIsOnline(true);
     const onOffline = () => setIsOnline(false);
+    const onBeforeInstall = (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
     return () => {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
     };
   }, []);
 
@@ -373,8 +381,17 @@ export default function App() {
   };
 
   const handleDeletePlace = (id) => {
+    const removed = places.find((p) => p.id === id);
     setPlaces((prev) => prev.filter((p) => p.id !== id));
-    setToast('Place removed.');
+    if (removed) setUndoPlace(removed);
+    setToast(removed ? `Removed "${removed.name}".` : 'Place removed.');
+  };
+
+  const handleUndoDeletePlace = () => {
+    if (!undoPlace) return;
+    setPlaces((prev) => [undoPlace, ...prev]);
+    setToast(`Restored "${undoPlace.name}".`);
+    setUndoPlace(null);
   };
 
   const handleSendMessage = () => {
@@ -689,7 +706,15 @@ export default function App() {
           />
         }
       />
-      <Toast message={toast} onDismiss={() => setToast('')} />
+      <Toast
+        message={toast}
+        actionLabel={undoPlace ? 'Undo' : undefined}
+        onAction={undoPlace ? handleUndoDeletePlace : undefined}
+        onDismiss={() => {
+          setToast('');
+          setUndoPlace(null);
+        }}
+      />
 
       {!isOnline && (
         <div
@@ -731,11 +756,25 @@ export default function App() {
                 <button
                   type="button"
                   className="round-btn"
-                  style={{ width: 40, height: 40 }}
+                  style={{ width: 40, height: 40, position: 'relative' }}
                   aria-label="Alerts"
                   onClick={() => setAlertsSheetOpen(true)}
                 >
                   <Bell size={18} />
+                  {events.length > 0 && (
+                    <span
+                      style={{
+                        position: 'absolute',
+                        top: 8,
+                        right: 9,
+                        width: 8,
+                        height: 8,
+                        borderRadius: '50%',
+                        background: 'var(--brand)',
+                      }}
+                      aria-hidden="true"
+                    />
+                  )}
                 </button>
               </div>
             }
@@ -967,15 +1006,7 @@ export default function App() {
                 }}
               />
             </Suspense>
-            <div
-              style={{
-                display: 'flex',
-                gap: 6,
-                marginTop: 8,
-                justifyContent: 'center',
-              }}
-              aria-label="Map layers"
-            >
+            <div className="map-layer-dock" aria-label="Map layers">
               {[
                 { id: 'satellite', label: 'Satellite' },
                 { id: 'street', label: 'Street' },
@@ -984,8 +1015,7 @@ export default function App() {
                 <button
                   key={layer.id}
                   type="button"
-                  className={`pill ${mapStyle === layer.id ? 'pill-orange' : ''}`}
-                  style={{ cursor: 'pointer', padding: '5px 12px' }}
+                  className={`map-layer-btn ${mapStyle === layer.id ? 'active' : ''}`}
                   onClick={() => setMapStyle(layer.id)}
                 >
                   {layer.label}
@@ -1388,10 +1418,15 @@ export default function App() {
             <input
               type="tel"
               className="field"
-              placeholder="Optional phone number for SMS SOS"
+              placeholder="Optional phone number (e.g. +639171234567)"
               value={profilePhone}
               onChange={(e) => setProfilePhone(e.target.value)}
             />
+            {profilePhone.trim() && !/^\+?[0-9]{7,15}$/.test(profilePhone.trim()) && (
+              <p className="t-small" style={{ color: 'var(--sos)' }}>
+                Use 7 to 15 digits (optional + prefix) for SMS SOS.
+              </p>
+            )}
           </div>
 
           <div className="card">
@@ -1605,6 +1640,19 @@ export default function App() {
               Disable battery optimization for NAA RA in phone settings so location updates stay active.
             </p>
           </div>
+          {installPrompt && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={async () => {
+                installPrompt.prompt();
+                await installPrompt.userChoice;
+                setInstallPrompt(null);
+              }}
+            >
+              Install NAA RA App
+            </button>
+          )}
         </div>
       </BottomSheet>
 
@@ -1623,21 +1671,33 @@ export default function App() {
             </p>
           </div>
         ) : (
-          <div>
-            {events.map((ev) => (
-              <div key={ev.id} className="list-row">
-                <div>
-                  <div style={{ fontWeight: 600 }}>{ev.label}</div>
-                  <div className="t-small">
-                    {ev.date} · {ev.time}
+          <div className="stack-12">
+            <div>
+              {events.map((ev) => (
+                <div key={ev.id} className="list-row">
+                  <div>
+                    <div style={{ fontWeight: 600 }}>{ev.label}</div>
+                    <div className="t-small">
+                      {ev.date} · {ev.time}
+                    </div>
                   </div>
+                  <StatusPill
+                    label={ev.type.toUpperCase()}
+                    tone={ev.type === 'sos' ? 'sos' : 'orange'}
+                  />
                 </div>
-                <StatusPill
-                  label={ev.type.toUpperCase()}
-                  tone={ev.type === 'sos' ? 'sos' : 'orange'}
-                />
-              </div>
-            ))}
+              ))}
+            </div>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => {
+                setEvents([]);
+                setToast('Alerts cleared.');
+              }}
+            >
+              Clear Alerts
+            </button>
           </div>
         )}
       </BottomSheet>
@@ -1659,21 +1719,33 @@ export default function App() {
             <p className="t-sec">{t.historyNote}</p>
           </div>
         ) : (
-          <div>
-            <p className="t-small" style={{ marginBottom: 8 }}>
-              {t.historyNote}
-            </p>
-            {events.map((ev) => (
-              <div key={ev.id} className="list-row">
-                <div>
-                  <div style={{ fontWeight: 600 }}>{ev.label}</div>
-                  <div className="t-small">
-                    {ev.date} · {ev.time}
+          <div className="stack-12">
+            <div>
+              <p className="t-small" style={{ marginBottom: 8 }}>
+                {t.historyNote}
+              </p>
+              {events.map((ev) => (
+                <div key={ev.id} className="list-row">
+                  <div>
+                    <div style={{ fontWeight: 600 }}>{ev.label}</div>
+                    <div className="t-small">
+                      {ev.date} · {ev.time}
+                    </div>
                   </div>
+                  <span className="t-small">{ev.type}</span>
                 </div>
-                <span className="t-small">{ev.type}</span>
-              </div>
-            ))}
+              ))}
+            </div>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => {
+                setEvents([]);
+                setToast('History cleared.');
+              }}
+            >
+              Clear History
+            </button>
           </div>
         )}
       </BottomSheet>

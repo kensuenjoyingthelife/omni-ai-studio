@@ -1,15 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import {
-  Map as MapLibreMap,
-  LngLatBounds,
-  Marker,
-  NavigationControl,
-} from 'maplibre-gl';
+import { Map as MapLibreMap, Marker, NavigationControl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-
-// Default center: Tangub City, Misamis Occidental
-export const DEFAULT_CENTER = [123.7514644, 8.061049];
-export const DEFAULT_ZOOM = 13.5;
+import { DEFAULT_CENTER, DEFAULT_ZOOM } from './mapUtils';
 
 const MAP_STYLES = {
   satellite: {
@@ -74,33 +66,6 @@ const MAP_STYLES = {
     layers: [{ id: 'topo-layer', type: 'raster', source: 'topo' }],
   },
 };
-
-export function fitMapToMembers(map, userCoords, members = []) {
-  if (!map) return false;
-  const points = [];
-  if (userCoords && typeof userCoords.lng === 'number' && typeof userCoords.lat === 'number') {
-    points.push([userCoords.lng, userCoords.lat]);
-  }
-  members.forEach((m) => {
-    if (typeof m.lng === 'number' && typeof m.lat === 'number') {
-      points.push([m.lng, m.lat]);
-    }
-  });
-
-  if (points.length === 0) {
-    map.flyTo({ center: DEFAULT_CENTER, zoom: DEFAULT_ZOOM });
-    return false;
-  }
-  if (points.length === 1) {
-    map.flyTo({ center: points[0], zoom: 17 });
-    return true;
-  }
-
-  const bounds = new LngLatBounds(points[0], points[0]);
-  points.forEach((pt) => bounds.extend(pt));
-  map.fitBounds(bounds, { padding: 56, maxZoom: 17, duration: 600 });
-  return true;
-}
 
 export default function LiveMap({
   is3d = false,

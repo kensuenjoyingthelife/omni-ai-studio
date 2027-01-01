@@ -132,7 +132,7 @@ export function CodeInput({ value, onChange }) {
           type="text"
           inputMode="numeric"
           maxLength={6}
-          className="otp-cell"
+          className={`otp-cell ${digit ? 'filled' : ''}`}
           value={digit}
           onChange={(e) => handleDigit(idx, e.target.value)}
           onKeyDown={(e) => handleKeyDown(idx, e)}
@@ -143,11 +143,16 @@ export function CodeInput({ value, onChange }) {
   );
 }
 
-export function Toast({ message, onDismiss }) {
+export function Toast({ message, actionLabel, onAction, onDismiss }) {
   if (!message) return null;
   return (
     <div className="toast" role="status">
       <span className="toast-text">{message}</span>
+      {actionLabel && onAction && (
+        <button type="button" className="toast-action" onClick={onAction}>
+          {actionLabel}
+        </button>
+      )}
       <button
         type="button"
         className="toast-close"
