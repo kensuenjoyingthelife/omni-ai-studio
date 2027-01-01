@@ -108,6 +108,7 @@ export default function LiveMap({
   places = [],
   members = [],
   userCoords = null,
+  routeGeoJson = null,
   pinMode = false,
   onMapClick,
   onSelectMember,
@@ -173,6 +174,48 @@ export default function LiveMap({
     const styleDef = MAP_STYLES[mapStyle] || MAP_STYLES.satellite;
     map.setStyle(styleDef);
   }, [mapStyle]);
+
+  // Draw highlighted road route line when a user pin is clicked
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const applyRoute = () => {
+      if (map.getLayer('naara-route-line')) map.removeLayer('naara-route-line');
+      if (map.getLayer('naara-route-casing')) map.removeLayer('naara-route-casing');
+      if (map.getSource('naara-route')) map.removeSource('naara-route');
+
+      if (!routeGeoJson) return;
+
+      map.addSource('naara-route', {
+        type: 'geojson',
+        data: {
+          type: 'Feature',
+          geometry: routeGeoJson,
+        },
+      });
+      map.addLayer({
+        id: 'naara-route-casing',
+        type: 'line',
+        source: 'naara-route',
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': '#FFFFFF', 'line-width': 9 },
+      });
+      map.addLayer({
+        id: 'naara-route-line',
+        type: 'line',
+        source: 'naara-route',
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': '#FD5E01', 'line-width': 5 },
+      });
+    };
+
+    if (map.isStyleLoaded()) {
+      applyRoute();
+    } else {
+      map.once('style.load', applyRoute);
+    }
+  }, [routeGeoJson, mapStyle]);
 
   useEffect(() => {
     const map = mapRef.current;

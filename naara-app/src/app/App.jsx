@@ -128,6 +128,8 @@ export default function App() {
   const [userCoords, setUserCoords] = useState(null);
   const [pinMode, setPinMode] = useState(false);
   const [pendingPinCoords, setPendingPinCoords] = useState(null);
+  const [routeGeoJson, setRouteGeoJson] = useState(null);
+  const [selectedRoute, setSelectedRoute] = useState(null);
 
   const mapInstanceRef = useRef(null);
   const holdTimerRef = useRef(null);
@@ -228,6 +230,57 @@ export default function App() {
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
+  };
+
+  const handleSelectMember = async (member) => {
+    const startLng = userCoords?.lng ?? DEFAULT_CENTER[0];
+    const startLat = userCoords?.lat ?? DEFAULT_CENTER[1];
+    const endLng = member.lng;
+    const endLat = member.lat;
+
+    const fallbackGeoJson = {
+      type: 'LineString',
+      coordinates: [
+        [startLng, startLat],
+        [endLng, endLat],
+      ],
+    };
+
+    try {
+      const url = `https://router.project-osrm.org/route/v1/driving/${startLng},${startLat};${endLng},${endLat}?overview=full&geometries=geojson`;
+      const res = await fetch(url);
+      const data = await res.json();
+      const route = data?.routes?.[0];
+      if (route?.geometry) {
+        setRouteGeoJson(route.geometry);
+        const distM = Math.round(route.distance);
+        const distLabel = distM >= 1000 ? `${(distM / 1000).toFixed(1)} km` : `${distM} m`;
+        const minLabel = Math.max(1, Math.round(route.duration / 60));
+        setSelectedRoute({
+          name: member.nickname || member.name,
+          distance: distLabel,
+          duration: `${minLabel} min`,
+          lat: endLat,
+          lng: endLng,
+        });
+        fitMapToMembers(mapInstanceRef.current, { lat: startLat, lng: startLng }, [member]);
+        setToast(`Route to ${member.nickname || member.name}: ${distLabel} · ${minLabel} min`);
+        return;
+      }
+    } catch {
+      // Offline or rate-limited: fall back to direct line
+    }
+
+    setRouteGeoJson(fallbackGeoJson);
+    setSelectedRoute({
+      name: member.nickname || member.name,
+      distance: 'Direct line',
+      duration: 'No road data',
+      lat: endLat,
+      lng: endLng,
+    });
+    fitMapToMembers(mapInstanceRef.current, { lat: startLat, lng: startLng }, [member]);
+    setToast(`Showing path to ${member.nickname || member.name}.`);
   };
 
   const handleFitEveryone = () => {
@@ -594,6 +647,49 @@ export default function App() {
             </div>
           )}
 
+          {selectedRoute && (
+            <div
+              className="card"
+              style={{ padding: '10px 14px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+            >
+              <div>
+                <div style={{ fontWeight: 700, fontSize: 14 }}>
+                  Way to {selectedRoute.name}
+                </div>
+                <div className="t-small">
+                  {selectedRoute.distance} · {selectedRoute.duration}
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <button
+                  type="button"
+                  className="pill pill-orange"
+                  style={{ cursor: 'pointer' }}
+                  onClick={() =>
+                    window.open(
+                      `https://www.openstreetmap.org/directions?to=${selectedRoute.lat},${selectedRoute.lng}`,
+                      '_blank',
+                      'noopener,noreferrer'
+                    )
+                  }
+                >
+                  Open
+                </button>
+                <button
+                  type="button"
+                  className="pill"
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => {
+                    setRouteGeoJson(null);
+                    setSelectedRoute(null);
+                  }}
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+          )}
+
           <div style={{ position: 'relative', minHeight: 380 }}>
             <LiveMap
               is3d={map3d}
@@ -601,13 +697,14 @@ export default function App() {
               places={places}
               members={showTestPins ? TANGUB_PREVIEW_MEMBERS : []}
               userCoords={userCoords}
+              routeGeoJson={routeGeoJson}
               pinMode={pinMode}
               onMapClick={(coords) => {
                 if (!pinMode) return;
                 setPendingPinCoords(coords);
                 setPlaceSheetOpen(true);
               }}
-              onSelectMember={(m) => setToast(`${m.nickname || m.name} · Tangub City`)}
+              onSelectMember={handleSelectMember}
               onReady={(map) => {
                 mapInstanceRef.current = map;
               }}
