@@ -48,6 +48,20 @@ const PLACE_KINDS = [
   { id: 'pin', label: 'Purok / Pin' },
 ];
 
+// Optional visual QA preview only (OFF by default; never auto-saved)
+const TANGUB_PREVIEW_MEMBERS = [
+  { id: 't1', name: 'Ana', nickname: 'Ana', lat: 8.0615, lng: 123.7512 },
+  { id: 't2', name: 'Ben', nickname: 'Ben', lat: 8.0638, lng: 123.7486 },
+  { id: 't3', name: 'Clara', nickname: 'Clara', lat: 8.0592, lng: 123.7539 },
+  { id: 't4', name: 'Dino', nickname: 'Dino', lat: 8.0664, lng: 123.7555 },
+  { id: 't5', name: 'Ella', nickname: 'Ella', lat: 8.0574, lng: 123.7470 },
+  { id: 't6', name: 'Faye', nickname: 'Faye', lat: 8.0690, lng: 123.7448 },
+  { id: 't7', name: 'Gino', nickname: 'Gino', lat: 8.0549, lng: 123.7582 },
+  { id: 't8', name: 'Hana', nickname: 'Hana', lat: 8.0712, lng: 123.7520 },
+  { id: 't9', name: 'Ian', nickname: 'Ian', lat: 8.0525, lng: 123.7425 },
+  { id: 't10', name: 'Jules', nickname: 'Jules', lat: 8.0628, lng: 123.7604 },
+];
+
 function generateSixDigitCode() {
   const arr = new Uint32Array(1);
   crypto.getRandomValues(arr);
@@ -109,6 +123,7 @@ export default function App() {
   const [chatInput, setChatInput] = useState('');
   const [toast, setToast] = useState('');
   const [map3d, setMap3d] = useState(false);
+  const [showTestPins, setShowTestPins] = useState(false);
   const [userCoords, setUserCoords] = useState(null);
 
   const mapInstanceRef = useRef(null);
@@ -213,11 +228,12 @@ export default function App() {
   };
 
   const handleFitEveryone = () => {
-    const fitted = fitMapToMembers(mapInstanceRef.current, userCoords, []);
+    const activeMembers = showTestPins ? TANGUB_PREVIEW_MEMBERS : [];
+    const fitted = fitMapToMembers(mapInstanceRef.current, userCoords, activeMembers);
     setToast(
       fitted
-        ? 'Showing everyone currently sharing on the map.'
-        : 'Centered on Misamis Occidental.'
+        ? `Showing ${activeMembers.length + (userCoords ? 1 : 0)} pins on the map.`
+        : 'Centered on Tangub City, Misamis Occidental.'
     );
   };
 
@@ -529,6 +545,25 @@ export default function App() {
             </button>
             <button
               type="button"
+              className={`pill ${showTestPins ? 'pill-orange' : ''}`}
+              style={{ cursor: 'pointer' }}
+              onClick={() => {
+                const next = !showTestPins;
+                setShowTestPins(next);
+                if (next) {
+                  fitMapToMembers(
+                    mapInstanceRef.current,
+                    userCoords,
+                    TANGUB_PREVIEW_MEMBERS
+                  );
+                  setToast('Previewing 10 test pins across Tangub City.');
+                }
+              }}
+            >
+              {showTestPins ? 'Hide 10 Pins' : 'Preview 10 Pins'}
+            </button>
+            <button
+              type="button"
               className="pill"
               style={{ cursor: 'pointer' }}
               onClick={() => setPlaceSheetOpen(true)}
@@ -537,11 +572,13 @@ export default function App() {
             </button>
           </div>
 
-          <div style={{ position: 'relative', minHeight: 360 }}>
+          <div style={{ position: 'relative', minHeight: 380 }}>
             <LiveMap
               is3d={map3d}
               places={places}
+              members={showTestPins ? TANGUB_PREVIEW_MEMBERS : []}
               userCoords={userCoords}
+              onSelectMember={(m) => setToast(`${m.nickname || m.name} · Tangub City`)}
               onReady={(map) => {
                 mapInstanceRef.current = map;
               }}

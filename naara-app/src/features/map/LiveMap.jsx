@@ -57,11 +57,31 @@ export default function LiveMap({
 
     const map = new MapLibreMap({
       container: containerRef.current,
-      style: 'https://tiles.openfreemap.org/styles/liberty',
+      style: {
+        version: 8,
+        sources: {
+          osm: {
+            type: 'raster',
+            tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+            tileSize: 256,
+            attribution: '© OpenStreetMap contributors',
+            maxzoom: 19,
+          },
+        },
+        layers: [
+          {
+            id: 'osm-layer',
+            type: 'raster',
+            source: 'osm',
+          },
+        ],
+      },
       center: DEFAULT_CENTER,
       zoom: DEFAULT_ZOOM,
-      pitch: is3d ? 58 : 0,
-      bearing: is3d ? -18 : 0,
+      minZoom: 3,
+      maxZoom: 19,
+      pitch: is3d ? 50 : 0,
+      bearing: is3d ? -12 : 0,
       attributionControl: true,
     });
 
