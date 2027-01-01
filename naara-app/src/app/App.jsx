@@ -126,6 +126,7 @@ export default function App() {
   const [chatInput, setChatInput] = useState('');
   const [toast, setToast] = useState('');
   const [undoPlace, setUndoPlace] = useState(null);
+  const [undoMessages, setUndoMessages] = useState(null);
   const [installPrompt, setInstallPrompt] = useState(null);
   const [map3d, setMap3d] = useState(false);
   const [mapStyle, setMapStyle] = useState('satellite');
@@ -778,11 +779,22 @@ export default function App() {
       />
       <Toast
         message={toast}
-        actionLabel={undoPlace ? 'Undo' : undefined}
-        onAction={undoPlace ? handleUndoDeletePlace : undefined}
+        actionLabel={undoPlace || undoMessages ? 'Undo' : undefined}
+        onAction={
+          undoPlace
+            ? handleUndoDeletePlace
+            : undoMessages
+            ? () => {
+                setMessages(undoMessages);
+                setUndoMessages(null);
+                setToast('Chat restored.');
+              }
+            : undefined
+        }
         onDismiss={() => {
           setToast('');
           setUndoPlace(null);
+          setUndoMessages(null);
         }}
       />
 
@@ -1507,6 +1519,8 @@ export default function App() {
                       className="pill"
                       style={{ cursor: 'pointer' }}
                       onClick={() => {
+                        setUndoMessages(messages);
+                        setUndoPlace(null);
                         setMessages([]);
                         setToast('Chat cleared.');
                       }}
@@ -1605,7 +1619,14 @@ export default function App() {
 
       {tab === 'profile' && (
         <main className="screen with-nav">
-          <TopBar title="PROFILE" />
+          <TopBar
+            title="PROFILE"
+            right={
+              profileName.trim() || profilePhone.trim() ? (
+                <StatusPill label="Saved" tone="orange" />
+              ) : null
+            }
+          />
 
           <div className="card">
             <div className="row-center">
