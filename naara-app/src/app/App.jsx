@@ -464,8 +464,16 @@ export default function App() {
     return (
       <div className="app-shell">
         <div className="safe-top" />
+        <AppHeader
+          right={
+            <StatusPill
+              label={!isOnline ? 'Offline' : sharingPaused ? 'Paused' : 'Live'}
+              tone={!isOnline ? 'sos' : sharingPaused ? 'neutral' : 'orange'}
+            />
+          }
+        />
         <Toast message={toast} onDismiss={() => setToast('')} />
-        <main className="screen">
+        <main className="screen with-nav">
           <TopBar
             title="My Circle"
             onBack={() => {
@@ -578,6 +586,15 @@ export default function App() {
             </button>
           </div>
         </main>
+        <div className="bottom-chrome">
+          <FloatingNav
+            active="family"
+            onChange={(nextTab) => {
+              setView('app');
+              setTab(nextTab);
+            }}
+          />
+        </div>
         <div className="safe-bottom" />
       </div>
     );
