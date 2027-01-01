@@ -941,6 +941,7 @@ export default function App() {
           <div style={{ display: 'flex', gap: 8, overflowX: 'auto' }}>
             <button
               type="button"
+              aria-pressed={map3d}
               className={`pill ${map3d ? 'pill-orange' : ''}`}
               style={{ cursor: 'pointer' }}
               onClick={() => setMap3d((v) => !v)}
@@ -949,6 +950,7 @@ export default function App() {
             </button>
             <button
               type="button"
+              aria-pressed={showTestPins}
               className={`pill ${showTestPins ? 'pill-orange' : ''}`}
               style={{ cursor: 'pointer' }}
               onClick={() => {
@@ -968,6 +970,7 @@ export default function App() {
             </button>
             <button
               type="button"
+              aria-pressed={pinMode}
               className={`pill ${pinMode ? 'pill-orange' : ''}`}
               style={{ cursor: 'pointer' }}
               onClick={() => {
@@ -1239,7 +1242,7 @@ export default function App() {
                       {p.name}
                     </div>
                     <div className="t-small">
-                      {p.kind.toUpperCase()} · {p.lat.toFixed(5)},{' '}
+                      {p.kind.toUpperCase()} · {p.radius_m || 150} m · {p.lat.toFixed(5)},{' '}
                       {p.lng.toFixed(5)}
                     </div>
                   </button>
@@ -1262,6 +1265,7 @@ export default function App() {
                         setEditingPlaceId(p.id);
                         setPlaceName(p.name);
                         setPlaceKind(p.kind || 'pin');
+                        setPlaceRadius(p.radius_m || 150);
                         setPlaceSheetOpen(true);
                       }}
                     >
