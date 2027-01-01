@@ -1148,6 +1148,7 @@ export default function App() {
                 <button
                   key={layer.id}
                   type="button"
+                  aria-pressed={mapStyle === layer.id}
                   className={`map-layer-btn ${mapStyle === layer.id ? 'active' : ''}`}
                   onClick={() => setMapStyle(layer.id)}
                 >
@@ -1778,6 +1779,9 @@ export default function App() {
           value={placeName}
           maxLength={40}
           onChange={(e) => setPlaceName(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') handleSavePlace();
+          }}
         />
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {PLACE_KINDS.map((k) => (
@@ -1843,6 +1847,16 @@ export default function App() {
           maxLength={20}
           value={selectedLabel}
           onChange={(e) => setSelectedLabel(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              setLabelSheetOpen(false);
+              setToast(
+                selectedLabel.trim()
+                  ? `Nickname saved as "${selectedLabel.trim()}".`
+                  : 'Real name will be shown.'
+              );
+            }
+          }}
         />
         <div className="grid-2">
           <button
