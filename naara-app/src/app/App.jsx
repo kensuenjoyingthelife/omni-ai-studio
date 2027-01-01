@@ -811,6 +811,28 @@ export default function App() {
         </div>
       )}
 
+      {sharingPaused && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            padding: '8px 16px',
+            background: 'var(--brand-tint)',
+            borderBottom: '1px solid var(--brand-border)',
+          }}
+        >
+          <img
+            src="/mascot/location-off.webp"
+            alt="Location sharing paused"
+            style={{ width: 32, height: 32, borderRadius: 8, objectFit: 'contain' }}
+          />
+          <span className="t-small" style={{ color: 'var(--brand-dark)', fontWeight: 600 }}>
+            Location sharing is paused. Your circle is notified.
+          </span>
+        </div>
+      )}
+
       {tab === 'map' && (
         <main className="screen with-nav">
           <TopBar
