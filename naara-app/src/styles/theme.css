@@ -461,43 +461,6 @@ input:focus-visible {
   pointer-events: auto;
 }
 
-/* Centered Solo SOS Button (compact pill, red icon, clear label) */
-.sos-solo-btn {
-  height: 44px;
-  padding: 0 18px;
-  border-radius: 999px;
-  background: #FFFFFF;
-  color: var(--sos);
-  border: 1.5px solid #F5C2C9;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.10);
-  transition: transform 0.1s ease, background 0.12s ease;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.sos-solo-btn strong {
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  line-height: 1;
-}
-
-.sos-solo-btn span {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-sec);
-}
-
-.sos-solo-btn:active {
-  transform: scale(0.96);
-  background: var(--sos-tint);
-}
-
 .sos-hero-btn {
   width: 156px;
   height: 156px;
@@ -651,38 +614,6 @@ input:focus-visible {
 .map-layer-btn.active {
   background: var(--brand-dark);
   color: #FFFFFF;
-}
-
-/* Map Surface */
-.map-box {
-  position: relative;
-  min-height: 330px;
-  border-radius: var(--radius-card);
-  border: 1px solid var(--border);
-  background: #F0F4F1;
-  overflow: hidden;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.map-road {
-  position: absolute;
-  background: #FFFFFF;
-  opacity: 0.9;
-}
-
-.map-attribution {
-  position: relative;
-  z-index: 2;
-  align-self: flex-start;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 3px 8px;
-  font-size: 11px;
-  color: var(--text-sec);
 }
 
 /* Chat bubbles */
