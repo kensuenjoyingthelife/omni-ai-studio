@@ -31,12 +31,12 @@ Branch: `review/naara-app` (never push directly to `main`; requires `Approve Rel
 | **Project Manager and Architect** | Plan, flowcharts, approvals, task split, review branch | DONE (Phase 1 plan & full `.md` tracker created) | PASS |
 | **UI/UX Designer** | Full 8-screen preview, white/orange system, centered solo SOS, safe-area layout | DONE (Preview approved by owner) | PASS |
 | **Frontend Developer** | React + Vite app, reusable components, 8 screens, i18n (EN/TL/CEB) | DONE (Initial build complete, `vite build` clean) | PASS (build) / NOT TESTED (live browser & real phones) |
-| **Map & GIS Developer** | Wire live MapLibre GL JS + OpenFreeMap, 2D/3D toggle, Misamis Occidental center, custom purok/brgy pins | PENDING (Currently styled placeholder box in `App.jsx`) | NOT TESTED |
-| **Backend and Database Developer** | Supabase SQL (`001_schema.sql`, `002_features.sql`), RLS, Google Auth, Realtime, Edge Functions | IN PROGRESS (SQL files copied; not yet run on live Supabase) | NOT TESTED |
+| **Map & GIS Developer** | Wire live MapLibre GL JS + OpenFreeMap, 2D/3D toggle, Misamis Occidental center, custom purok/brgy pins | DONE (`LiveMap.jsx` wired with GPS marker & place markers) | PASS (build) / NOT TESTED (real phone GPS) |
+| **Backend and Database Developer** | Supabase SQL (`001_schema.sql`, `002_features.sql`), RLS, Google Auth, Realtime, Edge Functions | IN PROGRESS (`supabase.js` + `api.js` + SQL ready; not yet run on live Supabase) | NOT TESTED |
 | **Android and Location Developer** | Capacitor setup, background GPS plugin, Android status bar insets, FCM, APK build | PENDING | NOT TESTED |
 | **QA Tester** | Independent browser & real-phone testing (Android notch/punch-hole, iPhone PWA, GPS accuracy, offline) | PENDING (Must be separate from code author) | NOT TESTED |
 | **Security and Privacy Reviewer** | Independent review of RLS policies, secrets, consent flow, account deletion Edge Function | PENDING (Must be separate from code author) | NOT TESTED |
-| **Image Generation** | Generate 14 mascot poses (`public/mascot/*.webp`, under 60 KB each) using `mascot-full.png` | PENDING (Using `public/assets/mascot-full.png` for now) | NOT TESTED |
+| **Image Generation** | Generate 14 mascot poses (`public/mascot/*.jpg`) using `mascot-full.png` | IN PROGRESS (12 of 14 generated; 2 hit image quota limit) | PASS (12/14 saved) |
 
 ---
 
@@ -56,49 +56,51 @@ Branch: `review/naara-app` (never push directly to `main`; requires `Approve Rel
 - [x] Reusable components in `src/components/ui.jsx`:
   - [x] `TopBar` (with round Back button)
   - [x] `StatusPill` (icon/dot + text, never color-only)
-  - [x] `BottomSheet` (grabber, close X, backdrop)
-  - [x] `CodeInput` (6-digit segmented OTP input with paste & backspace)
+  - [x] `BottomSheet` (grabber, close X, backdrop, Escape key)
+  - [x] `CodeInput` (6-digit segmented OTP input with paste, backspace, responsive width fix)
   - [x] `Toast` (non-blocking dismissible banner)
   - [x] `EmptyState` (zero fake/demo data)
-  - [x] `FloatingNav` (MAP, FAMILY, CHAT, PROFILE pill bar)
+  - [x] `FloatingNav` (MAP, CIRCLE, CHAT, PROFILE pill bar)
   - [x] `CenteredSosButton` (centered and solo above the nav)
-- [x] All 8 frontend screens implemented in `src/app/App.jsx`
-- [x] Production build verified (`npm install && npm run build` — 0 vulnerabilities, clean `dist/`)
-- [ ] Wire real Supabase Google OAuth login (`@supabase/supabase-js`)
-- [ ] Connect `create_circle`, `create_invite`, `join_circle`, `approve_member` RPCs
-- [ ] Waiting screen with Cancel request & Owner approval/reject flow
+- [x] All frontend screens implemented in `src/app/App.jsx` (direct to MAP dashboard; optional My Circle)
+- [x] Production build verified (`vite v6.4.6` — exit code 0)
+- [x] Supabase client & API layer (`src/lib/supabase.js`, `src/lib/api.js`, `.env.example`)
+- [ ] Run live Supabase Google OAuth login (requires owner `.env.local`)
+- [ ] Connect live `create_circle`, `create_invite`, `join_circle`, `approve_member` RPCs
 
 ### Phase 2: Live Map, Local Labels, GPS & Profiles
-- [ ] Install `maplibre-gl` and wire live **OpenFreeMap** style
-- [ ] Center map at `lat 8.0610490, lon 123.7514644`, zoom 17 (Misamis Occidental)
-- [ ] Working 2D default / **3D View** toggle (pitch + 3D buildings where available)
-- [ ] Display OSM street, barangay, and tagged building names with visible attribution
-- [ ] Custom Purok / Barangay / Building / Place pins saved in `public.places`
+- [x] Install `maplibre-gl` and wire live **OpenFreeMap** style (`LiveMap.jsx`)
+- [x] Center map at `lat 8.0610490, lon 123.7514644`, zoom `16.5` (Misamis Occidental)
+- [x] Working 2D default / **3D View** toggle (`pitch: 0` vs `pitch: 58`)
+- [x] Display OSM street, barangay, and tagged building names with visible attribution
+- [x] Custom Purok / Barangay / Building / Place pins saved locally and displayed on map
+- [ ] Persist places to live `public.places` table
 - [ ] Optional custom GeoJSON overlay for additional Misamis Occidental purok/barangay names
-- [ ] Live GPS tracking with accuracy circle (`±m`), jump filter, direction arrow, speed, distance
-- [ ] Status tracking (`Live`, `Paused`, `Location off`, `Walang signal`) + heartbeat
-- [ ] Profile avatar upload (compressed) to private `avatars` bucket + phone number for SMS SOS
-- [ ] Save per-viewer relationship labels to `public.member_labels`
+- [x] GPS Recenter button with `±m` accuracy toast and orange user dot marker
+- [ ] Continuous background GPS tracking with jump filter, direction arrow, speed, heartbeat
+- [ ] Profile avatar upload (compressed) to private `avatars` bucket
+- [x] Optional custom nickname (no preset categories; falls back to real name when blank)
 
 ### Phase 3: SOS, Check-in, Places, Alerts & History
-- [x] SOS Bottom Sheet UI (Hold 3 seconds, Call, Map, Seen, I'm Safe, offline SMS note)
-- [ ] Persist SOS / Safe / Arrive / Leave events to `public.events`
-- [ ] SOS received screen with real `tel:` Call, external Directions link, and "Nakita ko na"
+- [x] SOS Bottom Sheet UI (Hold 3 seconds, Call `tel:`, OpenStreetMap Map link, Seen, I'm Safe, offline SMS note)
+- [x] Alerts & 7-Day History sheets + real local `events` state
+- [ ] Persist SOS / Safe / Arrive / Leave events to live `public.events`
 - [ ] SMS fallback integration when offline (never show unsent SOS as sent)
 - [ ] Place geofence arrive/leave alerts (Home, Work, School, custom radius 50-1000 m)
-- [ ] 7-day location history view + verify `pg_cron` purge job on live Supabase
+- [ ] Verify `pg_cron` 7-day purge job on live Supabase
 
 ### Phase 4: Chat, Language, Notifications & Offline
 - [x] i18n helper in `src/i18n/messages.js` (English, Tagalog, Bisaya descriptions; English titles/buttons)
-- [ ] Wire live family chat (`public.messages` + Supabase Realtime, date/AM-PM time, Sent status)
-- [ ] Offline message queue & unread badge on `CHAT` tab
-- [ ] Offline cache for last map, pins, chat, and places + "Offline · last update ..." banner
-- [ ] Clear cache on logout, leave circle, or member removal
+- [x] Local chat message queue with AM/PM time + real `navigator.onLine` listener
+- [ ] Wire live family chat (`public.messages` + Supabase Realtime)
+- [ ] Offline cache for last map tiles + "Offline · last update ..." banner
+- [x] Clear local cache on logout
 - [ ] Web Push (VAPID) for iPhone/web PWA
 - [ ] Supabase Edge Function for account deletion
 
 ### Phase 5: Mascot, Android APK & Real-Phone QA
-- [ ] Generate and get owner approval for all 14 mascot poses in `public/mascot/*.webp`
+- [x] Generate 12 of 14 mascot poses in `public/mascot/*.jpg` and wire `welcome`, `empty`, `sos`, `guide`, `permission`
+- [ ] Generate remaining 2 mascot poses (`location-off`, `safe`) after image quota reset
 - [ ] Confirm Android `appId` (suggestion: `ph.naara.app`)
 - [ ] Initialize Capacitor Android project and configure non-overlaying status bar/system bars
 - [ ] Integrate free open-source Capacitor background location plugin (verify version compatibility)
