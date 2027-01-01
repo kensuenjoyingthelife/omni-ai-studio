@@ -130,6 +130,7 @@ export default function App() {
   const [userCoords, setUserCoords] = useState(null);
   const [pinMode, setPinMode] = useState(false);
   const [pendingPinCoords, setPendingPinCoords] = useState(null);
+  const [editingPlaceId, setEditingPlaceId] = useState(null);
   const [routeGeoJson, setRouteGeoJson] = useState(null);
   const [routeMode, setRouteMode] = useState('driving'); // driving | walking
   const [selectedMember, setSelectedMember] = useState(null);
@@ -188,7 +189,14 @@ export default function App() {
   }, [avatarUrl]);
 
   useEffect(() => {
-    const onOnline = () => setIsOnline(true);
+    const onOnline = () => {
+      setIsOnline(true);
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.status === 'Offline queue' ? { ...m, status: 'Sent' } : m
+        )
+      );
+    };
     const onOffline = () => setIsOnline(false);
     const onBeforeInstall = (e) => {
       e.preventDefault();
@@ -356,6 +364,18 @@ export default function App() {
     const clean = placeName.trim();
     if (!clean) {
       setToast('Enter a place or purok name first.');
+      return;
+    }
+    if (editingPlaceId) {
+      setPlaces((prev) =>
+        prev.map((p) =>
+          p.id === editingPlaceId ? { ...p, name: clean, kind: placeKind } : p
+        )
+      );
+      setEditingPlaceId(null);
+      setPlaceName('');
+      setPlaceSheetOpen(false);
+      setToast(`Updated "${clean}".`);
       return;
     }
     const center = mapInstanceRef.current?.getCenter();
