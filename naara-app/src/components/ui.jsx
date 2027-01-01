@@ -166,27 +166,34 @@ export function EmptyState({ icon, title, description, action }) {
   );
 }
 
-export function FloatingNav({ active, onChange }) {
+export function FloatingNav({ active, onChange, onSos }) {
   const items = [
     { id: 'map', label: 'MAP', Icon: MapPin },
     { id: 'family', label: 'CIRCLE', Icon: UsersThree },
+    { id: 'sos', label: 'SOS', Icon: Siren, isSos: true },
     { id: 'chat', label: 'CHAT', Icon: ChatCircleText },
     { id: 'profile', label: 'PROFILE', Icon: UserCircle },
   ];
 
   return (
     <nav className="floating-nav" aria-label="Primary navigation">
-      {items.map(({ id, label, Icon }) => {
-        const isActive = active === id;
+      {items.map(({ id, label, Icon, isSos }) => {
+        const isActive = !isSos && active === id;
         return (
           <button
             key={id}
             type="button"
-            className={`nav-tab ${isActive ? 'active' : ''}`}
-            onClick={() => onChange(id)}
+            className={`nav-tab ${isSos ? 'nav-tab-sos' : ''} ${
+              isActive ? 'active' : ''
+            }`}
+            onClick={() => (isSos ? onSos?.() : onChange(id))}
             aria-current={isActive ? 'page' : undefined}
           >
-            <Icon size={22} weight={isActive ? 'fill' : 'regular'} />
+            <Icon
+              size={22}
+              weight={isActive || isSos ? 'fill' : 'regular'}
+              color={isSos ? 'var(--sos)' : undefined}
+            />
             <span>{label}</span>
           </button>
         );

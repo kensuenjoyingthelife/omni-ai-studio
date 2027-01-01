@@ -271,8 +271,9 @@ export default function App() {
     holdTimerRef.current = setTimeout(() => {
       setSosHolding(false);
       setSosSent(true);
-      setToast('SOS prepared. Connect Supabase and SMS fallback to alert family.');
-    }, 3000);
+      logEvent('sos', 'SOS prepared');
+      setToast('SOS prepared. Connect Supabase and SMS fallback to alert circle.');
+    }, 6000);
   };
 
   const cancelHoldSos = () => {
@@ -849,17 +850,16 @@ export default function App() {
         </main>
       )}
 
-      {/* Centered Solo SOS + Floating Pill Nav */}
+      {/* Floating Pill Nav (with centered SOS tab) */}
       <div className="bottom-chrome">
-        {tab === 'map' && (
-          <CenteredSosButton
-            onOpen={() => {
-              setSosSent(false);
-              setSosOpen(true);
-            }}
-          />
-        )}
-        <FloatingNav active={tab} onChange={setTab} />
+        <FloatingNav
+          active={tab}
+          onChange={setTab}
+          onSos={() => {
+            setSosSent(false);
+            setSosOpen(true);
+          }}
+        />
       </div>
 
       {/* SOS Bottom Sheet */}
@@ -890,7 +890,7 @@ export default function App() {
             onTouchEnd={cancelHoldSos}
           >
             <strong>{sosHolding ? 'HOLD...' : sosSent ? 'SENT' : 'SOS'}</strong>
-            <span>{sosHolding ? 'KEEP HOLDING' : 'HOLD 3 SECONDS'}</span>
+            <span>{sosHolding ? 'KEEP HOLDING (6s)' : 'HOLD 6 SECONDS'}</span>
           </button>
 
           <p className="t-small">{t.sosOfflineNote}</p>
