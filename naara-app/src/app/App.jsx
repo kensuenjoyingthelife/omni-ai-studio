@@ -123,8 +123,11 @@ export default function App() {
   const [chatInput, setChatInput] = useState('');
   const [toast, setToast] = useState('');
   const [map3d, setMap3d] = useState(false);
+  const [mapStyle, setMapStyle] = useState('satellite');
   const [showTestPins, setShowTestPins] = useState(false);
   const [userCoords, setUserCoords] = useState(null);
+  const [pinMode, setPinMode] = useState(false);
+  const [pendingPinCoords, setPendingPinCoords] = useState(null);
 
   const mapInstanceRef = useRef(null);
   const holdTimerRef = useRef(null);
@@ -244,18 +247,23 @@ export default function App() {
       return;
     }
     const center = mapInstanceRef.current?.getCenter();
+    const targetLat = pendingPinCoords?.lat ?? (center ? center.lat : DEFAULT_CENTER[1]);
+    const targetLng = pendingPinCoords?.lng ?? (center ? center.lng : DEFAULT_CENTER[0]);
     const newPlace = {
       id: Date.now().toString(),
       name: clean,
       kind: placeKind,
-      lat: center ? center.lat : DEFAULT_CENTER[1],
-      lng: center ? center.lng : DEFAULT_CENTER[0],
+      lat: targetLat,
+      lng: targetLng,
       radius_m: 150,
     };
     setPlaces((prev) => [newPlace, ...prev]);
     setPlaceName('');
+    setPendingPinCoords(null);
+    setPinMode(false);
     setPlaceSheetOpen(false);
-    setToast(`Pinned "${clean}" at current map center.`);
+    logEvent('pin', `Pinned "${clean}"`);
+    setToast(`Pinned "${clean}" (${targetLat.toFixed(5)}, ${targetLng.toFixed(5)}).`);
   };
 
   const handleDeletePlace = (id) => {
@@ -564,25 +572,71 @@ export default function App() {
             </button>
             <button
               type="button"
-              className="pill"
+              className={`pill ${pinMode ? 'pill-orange' : ''}`}
               style={{ cursor: 'pointer' }}
-              onClick={() => setPlaceSheetOpen(true)}
+              onClick={() => {
+                const next = !pinMode;
+                setPinMode(next);
+                setToast(
+                  next
+                    ? 'Tap anywhere on the map to drop your pin.'
+                    : 'Pin mode canceled.'
+                );
+              }}
             >
-              Pin Purok / Place
+              {pinMode ? 'Cancel Pin' : 'Pin Purok / Place'}
             </button>
           </div>
+
+          {pinMode && (
+            <div className="pill pill-orange" style={{ justifyContent: 'center' }}>
+              Tap the exact spot on the map to pin a Purok or Place
+            </div>
+          )}
 
           <div style={{ position: 'relative', minHeight: 380 }}>
             <LiveMap
               is3d={map3d}
+              mapStyle={mapStyle}
               places={places}
               members={showTestPins ? TANGUB_PREVIEW_MEMBERS : []}
               userCoords={userCoords}
+              pinMode={pinMode}
+              onMapClick={(coords) => {
+                if (!pinMode) return;
+                setPendingPinCoords(coords);
+                setPlaceSheetOpen(true);
+              }}
               onSelectMember={(m) => setToast(`${m.nickname || m.name} · Tangub City`)}
               onReady={(map) => {
                 mapInstanceRef.current = map;
               }}
             />
+            <div
+              style={{
+                display: 'flex',
+                gap: 6,
+                marginTop: 8,
+                justifyContent: 'center',
+              }}
+              aria-label="Map layers"
+            >
+              {[
+                { id: 'satellite', label: 'Satellite' },
+                { id: 'street', label: 'Street' },
+                { id: 'terrain', label: 'Terrain' },
+              ].map((layer) => (
+                <button
+                  key={layer.id}
+                  type="button"
+                  className={`pill ${mapStyle === layer.id ? 'pill-orange' : ''}`}
+                  style={{ cursor: 'pointer', padding: '5px 12px' }}
+                  onClick={() => setMapStyle(layer.id)}
+                >
+                  {layer.label}
+                </button>
+              ))}
+            </div>
             <div
               className="stack-12"
               style={{

@@ -7,9 +7,73 @@ import {
 } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-// Default center: Misamis Occidental (owner reference coordinate)
+// Default center: Tangub City, Misamis Occidental
 export const DEFAULT_CENTER = [123.7514644, 8.061049];
 export const DEFAULT_ZOOM = 13.5;
+
+const MAP_STYLES = {
+  satellite: {
+    version: 8,
+    sources: {
+      imagery: {
+        type: 'raster',
+        tiles: [
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        ],
+        tileSize: 256,
+        attribution: '© Esri, Maxar, Earthstar Geographics',
+        maxzoom: 19,
+      },
+      roads: {
+        type: 'raster',
+        tiles: [
+          'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
+        ],
+        tileSize: 256,
+        maxzoom: 19,
+      },
+      labels: {
+        type: 'raster',
+        tiles: [
+          'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+        ],
+        tileSize: 256,
+        maxzoom: 19,
+      },
+    },
+    layers: [
+      { id: 'imagery-layer', type: 'raster', source: 'imagery' },
+      { id: 'roads-layer', type: 'raster', source: 'roads', paint: { 'raster-opacity': 0.85 } },
+      { id: 'labels-layer', type: 'raster', source: 'labels' },
+    ],
+  },
+  street: {
+    version: 8,
+    sources: {
+      osm: {
+        type: 'raster',
+        tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+        tileSize: 256,
+        attribution: '© OpenStreetMap',
+        maxzoom: 19,
+      },
+    },
+    layers: [{ id: 'osm-layer', type: 'raster', source: 'osm' }],
+  },
+  terrain: {
+    version: 8,
+    sources: {
+      topo: {
+        type: 'raster',
+        tiles: ['https://tile.opentopomap.org/{z}/{x}/{y}.png'],
+        tileSize: 256,
+        attribution: '© OpenTopoMap, © OpenStreetMap',
+        maxzoom: 17,
+      },
+    },
+    layers: [{ id: 'topo-layer', type: 'raster', source: 'topo' }],
+  },
+};
 
 export function fitMapToMembers(map, userCoords, members = []) {
   if (!map) return false;
@@ -40,49 +104,45 @@ export function fitMapToMembers(map, userCoords, members = []) {
 
 export default function LiveMap({
   is3d = false,
+  mapStyle = 'satellite',
   places = [],
   members = [],
   userCoords = null,
+  pinMode = false,
+  onMapClick,
   onSelectMember,
   onReady,
 }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
+  const onMapClickRef = useRef(onMapClick);
   const placeMarkersRef = useRef([]);
   const memberMarkersRef = useRef([]);
   const userMarkerRef = useRef(null);
+
+  useEffect(() => {
+    onMapClickRef.current = onMapClick;
+  }, [onMapClick]);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
     const map = new MapLibreMap({
       container: containerRef.current,
-      style: {
-        version: 8,
-        sources: {
-          osm: {
-            type: 'raster',
-            tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-            tileSize: 256,
-            attribution: '© OpenStreetMap contributors',
-            maxzoom: 19,
-          },
-        },
-        layers: [
-          {
-            id: 'osm-layer',
-            type: 'raster',
-            source: 'osm',
-          },
-        ],
-      },
+      style: MAP_STYLES[mapStyle] || MAP_STYLES.satellite,
       center: DEFAULT_CENTER,
       zoom: DEFAULT_ZOOM,
       minZoom: 3,
       maxZoom: 19,
       pitch: is3d ? 50 : 0,
       bearing: is3d ? -12 : 0,
-      attributionControl: true,
+      attributionControl: { compact: true },
+    });
+
+    map.on('click', (e) => {
+      if (onMapClickRef.current) {
+        onMapClickRef.current({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+      }
     });
 
     map.addControl(
@@ -110,14 +170,20 @@ export default function LiveMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
+    const styleDef = MAP_STYLES[mapStyle] || MAP_STYLES.satellite;
+    map.setStyle(styleDef);
+  }, [mapStyle]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
     map.easeTo({
-      pitch: is3d ? 58 : 0,
-      bearing: is3d ? -18 : 0,
+      pitch: is3d ? 50 : 0,
+      bearing: is3d ? -12 : 0,
       duration: 500,
     });
   }, [is3d]);
 
-  // Render user GPS marker when available
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -147,7 +213,6 @@ export default function LiveMap({
     }
   }, [userCoords]);
 
-  // Render compact, clutter-free circular avatar pins for all circle members
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -189,7 +254,6 @@ export default function LiveMap({
     });
   }, [members, onSelectMember]);
 
-  // Render custom saved places (Purok, Barangay, Home, Work, School)
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -227,8 +291,9 @@ export default function LiveMap({
         borderRadius: 22,
         overflow: 'hidden',
         border: '1px solid var(--border)',
+        cursor: pinMode ? 'crosshair' : 'grab',
       }}
-      aria-label="Misamis Occidental live map powered by OpenFreeMap"
+      aria-label="Tangub City live map with Satellite, Street, and Terrain layers"
     />
   );
 }
