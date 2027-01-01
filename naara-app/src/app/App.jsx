@@ -244,9 +244,14 @@ export default function App() {
 
   useEffect(() => {
     if (!toast) return;
-    const id = setTimeout(() => setToast(''), 3400);
+    const ms = undoPlace || undoMessages ? 6000 : 3400;
+    const id = setTimeout(() => {
+      setToast('');
+      setUndoPlace(null);
+      setUndoMessages(null);
+    }, ms);
     return () => clearTimeout(id);
-  }, [toast]);
+  }, [toast, undoPlace, undoMessages]);
 
   useEffect(() => {
     if (tab === 'chat') {

@@ -55,11 +55,25 @@ export function StatusPill({ label, tone = 'neutral' }) {
 export function BottomSheet({ open, title, onClose, children }) {
   React.useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const onKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
     };
+    const onPopState = () => {
+      onClose();
+    };
+
+    window.history.pushState({ naaraSheet: true }, '');
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('popstate', onPopState);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('popstate', onPopState);
+    };
   }, [open, onClose]);
 
   if (!open) return null;
