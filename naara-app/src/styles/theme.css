@@ -317,6 +317,8 @@ input:focus-visible {
 }
 
 .otp-cell {
+  width: 100%;
+  min-width: 0;
   height: 54px;
   border: 1.5px solid var(--border);
   border-radius: 14px;

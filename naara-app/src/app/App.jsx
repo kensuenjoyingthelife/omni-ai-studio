@@ -315,7 +315,8 @@ export default function App() {
                   const { error } = await signInWithGoogle();
                   if (error) setToast(error.message);
                 } else {
-                  setView('circle');
+                  setView('app');
+                  setTab('map');
                 }
               }}
             >
@@ -338,11 +339,16 @@ export default function App() {
         <Toast message={toast} onDismiss={() => setToast('')} />
         <main className="screen">
           <TopBar
-            title="Family Circle"
-            onBack={() => setView('login')}
+            title="My Circle"
+            onBack={() => {
+              setView('app');
+              setTab('family');
+            }}
             right={<StatusPill label="24h Code" tone="orange" />}
           />
-          <p className="t-sec">{t.circleDesc}</p>
+          <p className="t-sec">
+            Connect with family, partner, siblings, or friends anytime. You can explore the app first.
+          </p>
 
           <div className="card">
             <div className="row-between">
