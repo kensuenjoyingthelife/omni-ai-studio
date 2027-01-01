@@ -513,10 +513,6 @@ export default function App() {
                 >
                   <Bell size={18} />
                 </button>
-                <StatusPill
-                  label={sharingPaused ? 'Paused' : 'Live'}
-                  tone={sharingPaused ? 'neutral' : 'orange'}
-                />
               </div>
             }
           />

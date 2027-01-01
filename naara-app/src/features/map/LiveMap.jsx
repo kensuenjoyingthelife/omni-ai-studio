@@ -9,7 +9,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 
 // Default center: Misamis Occidental (owner reference coordinate)
 export const DEFAULT_CENTER = [123.7514644, 8.061049];
-export const DEFAULT_ZOOM = 16.5;
+export const DEFAULT_ZOOM = 13.5;
 
 export function fitMapToMembers(map, userCoords, members = []) {
   if (!map) return false;
