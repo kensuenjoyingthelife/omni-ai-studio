@@ -597,7 +597,7 @@ export default function App() {
       {tab === 'family' && (
         <main className="screen with-nav">
           <TopBar
-            title="FAMILY"
+            title="MY CIRCLE"
             right={
               <button
                 type="button"
@@ -609,6 +609,9 @@ export default function App() {
               </button>
             }
           />
+          <p className="t-sec">
+            Your trusted group for live location and safety. Add anyone you trust.
+          </p>
 
           <EmptyState
             icon={
@@ -618,7 +621,7 @@ export default function App() {
                 style={{ width: 92, height: 92, objectFit: 'contain' }}
               />
             }
-            title={circleName.trim() || 'No Circle Members Yet'}
+            title={circleName.trim() || 'No Members Yet'}
             description={t.emptyMembers}
             action={
               <button
@@ -633,18 +636,18 @@ export default function App() {
 
           <div className="card">
             <div className="row-between">
-              <div className="t-section">Relationship Label</div>
+              <div className="t-section">Nickname (Optional)</div>
               <button
                 type="button"
                 className="pill pill-orange"
                 style={{ cursor: 'pointer' }}
                 onClick={() => setLabelSheetOpen(true)}
               >
-                {selectedLabel}
+                {selectedLabel.trim() ? selectedLabel : 'Real name'}
               </button>
             </div>
             <p className="t-small">
-              Each viewer picks their own label per member.
+              Give a member any nickname so you can spot them fast. If empty, their real name is shown.
             </p>
           </div>
         </main>
@@ -974,28 +977,49 @@ export default function App() {
         </button>
       </BottomSheet>
 
-      {/* Relationship Label Sheet */}
+      {/* Optional Nickname Sheet */}
       <BottomSheet
         open={labelSheetOpen}
-        title="Choose Label"
+        title="Nickname (Optional)"
         onClose={() => setLabelSheetOpen(false)}
       >
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          {RELATIONSHIP_LABELS.map((item) => (
-            <button
-              key={item}
-              type="button"
-              className={`pill ${selectedLabel === item ? 'pill-orange' : ''}`}
-              style={{ cursor: 'pointer' }}
-              onClick={() => {
-                setSelectedLabel(item);
-                setLabelSheetOpen(false);
-                setToast(`Label updated to ${item}.`);
-              }}
-            >
-              {item}
-            </button>
-          ))}
+        <p className="t-small">
+          Leave empty to show the member&apos;s real name.
+        </p>
+        <input
+          type="text"
+          className="field"
+          placeholder="Optional nickname"
+          maxLength={20}
+          value={selectedLabel}
+          onChange={(e) => setSelectedLabel(e.target.value)}
+        />
+        <div className="grid-2">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => {
+              setSelectedLabel('');
+              setLabelSheetOpen(false);
+              setToast('Nickname cleared. Real name will be shown.');
+            }}
+          >
+            Use Real Name
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              setLabelSheetOpen(false);
+              setToast(
+                selectedLabel.trim()
+                  ? `Nickname saved as "${selectedLabel.trim()}".`
+                  : 'Real name will be shown.'
+              );
+            }}
+          >
+            Save
+          </button>
         </div>
       </BottomSheet>
 

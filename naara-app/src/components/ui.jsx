@@ -168,7 +168,7 @@ export function EmptyState({ icon, title, description, action }) {
 export function FloatingNav({ active, onChange }) {
   const items = [
     { id: 'map', label: 'MAP', Icon: MapPin },
-    { id: 'family', label: 'FAMILY', Icon: UsersThree },
+    { id: 'family', label: 'CIRCLE', Icon: UsersThree },
     { id: 'chat', label: 'CHAT', Icon: ChatCircleText },
     { id: 'profile', label: 'PROFILE', Icon: UserCircle },
   ];
