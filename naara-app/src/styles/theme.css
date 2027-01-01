@@ -563,34 +563,51 @@ input:focus-visible {
   color: var(--brand-dark);
 }
 
-/* Toast */
+/* Top Floating Notification Card */
 .toast {
   position: fixed;
-  top: calc(16px + env(safe-area-inset-top, 0px));
+  top: calc(64px + env(safe-area-inset-top, 0px));
   left: 50%;
   transform: translateX(-50%);
   width: calc(100% - 32px);
   max-width: 448px;
-  background: var(--text);
-  color: #FFFFFF;
-  border-radius: 14px;
-  padding: 12px 14px;
+  background: #FFFFFF;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--brand);
+  border-radius: 16px;
+  padding: 12px 12px 12px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   font-size: 14px;
+  font-weight: 500;
   z-index: 80;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
 }
 
-.toast button {
-  background: none;
-  border: none;
-  color: #FFB085;
-  font-weight: 700;
-  font-size: 14px;
+.toast-text {
+  flex: 1;
+  line-height: 1.35;
+}
+
+.toast-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #FFFFFF;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+  flex-shrink: 0;
+}
+
+.toast-close:active {
+  background: var(--surface-soft);
 }
 
 /* Map Surface */

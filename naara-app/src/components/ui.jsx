@@ -147,9 +147,14 @@ export function Toast({ message, onDismiss }) {
   if (!message) return null;
   return (
     <div className="toast" role="status">
-      <span>{message}</span>
-      <button type="button" onClick={onDismiss}>
-        Dismiss
+      <span className="toast-text">{message}</span>
+      <button
+        type="button"
+        className="toast-close"
+        onClick={onDismiss}
+        aria-label="Close notification"
+      >
+        <X size={16} weight="bold" />
       </button>
     </div>
   );
