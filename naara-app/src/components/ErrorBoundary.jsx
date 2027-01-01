@@ -25,7 +25,7 @@ export default class ErrorBoundary extends React.Component {
           >
             <div className="card" style={{ alignItems: 'center' }}>
               <img
-                src="/mascot/error.jpg"
+                src="/mascot/error.webp"
                 alt="Something went wrong"
                 style={{ width: 96, height: 96, objectFit: 'contain' }}
               />

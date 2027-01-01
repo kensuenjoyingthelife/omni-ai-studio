@@ -77,6 +77,14 @@ function loadJson(key, fallback) {
   }
 }
 
+function saveJson(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage quota or private-mode errors
+  }
+}
+
 export default function App() {
   const [view, setView] = useState(() => loadJson('naara_view', 'login'));
   const [tab, setTab] = useState('map');
@@ -159,39 +167,17 @@ export default function App() {
     setEvents((prev) => [entry, ...prev].slice(0, 50));
   };
 
-  useEffect(() => {
-    localStorage.setItem('naara_view', JSON.stringify(view));
-  }, [view]);
-  useEffect(() => {
-    localStorage.setItem('naara_lang', JSON.stringify(lang));
-  }, [lang]);
-  useEffect(() => {
-    localStorage.setItem('naara_my_code', JSON.stringify(myInviteCode));
-  }, [myInviteCode]);
-  useEffect(() => {
-    localStorage.setItem('naara_circle_name', JSON.stringify(circleName));
-  }, [circleName]);
-  useEffect(() => {
-    localStorage.setItem('naara_profile_name', JSON.stringify(profileName));
-  }, [profileName]);
-  useEffect(() => {
-    localStorage.setItem('naara_profile_phone', JSON.stringify(profilePhone));
-  }, [profilePhone]);
-  useEffect(() => {
-    localStorage.setItem('naara_label', JSON.stringify(selectedLabel));
-  }, [selectedLabel]);
-  useEffect(() => {
-    localStorage.setItem('naara_places', JSON.stringify(places));
-  }, [places]);
-  useEffect(() => {
-    localStorage.setItem('naara_messages', JSON.stringify(messages));
-  }, [messages]);
-  useEffect(() => {
-    localStorage.setItem('naara_events', JSON.stringify(events));
-  }, [events]);
-  useEffect(() => {
-    localStorage.setItem('naara_avatar', JSON.stringify(avatarUrl));
-  }, [avatarUrl]);
+  useEffect(() => { saveJson('naara_view', view); }, [view]);
+  useEffect(() => { saveJson('naara_lang', lang); }, [lang]);
+  useEffect(() => { saveJson('naara_my_code', myInviteCode); }, [myInviteCode]);
+  useEffect(() => { saveJson('naara_circle_name', circleName); }, [circleName]);
+  useEffect(() => { saveJson('naara_profile_name', profileName); }, [profileName]);
+  useEffect(() => { saveJson('naara_profile_phone', profilePhone); }, [profilePhone]);
+  useEffect(() => { saveJson('naara_label', selectedLabel); }, [selectedLabel]);
+  useEffect(() => { saveJson('naara_places', places); }, [places]);
+  useEffect(() => { saveJson('naara_messages', messages); }, [messages]);
+  useEffect(() => { saveJson('naara_events', events); }, [events]);
+  useEffect(() => { saveJson('naara_avatar', avatarUrl); }, [avatarUrl]);
 
   useEffect(() => {
     const onOnline = () => {
@@ -575,7 +561,7 @@ export default function App() {
         <main className="screen" style={{ justifyContent: 'space-between' }}>
           <div style={{ textAlign: 'center', marginTop: 28 }} className="stack-12">
             <img
-              src="/mascot/welcome.jpg"
+              src="/mascot/welcome.webp"
               alt="NAA RA welcome mascot"
               className="mascot-img"
             />
@@ -815,7 +801,7 @@ export default function App() {
           }}
         >
           <img
-            src="/mascot/offline.jpg"
+            src="/mascot/offline.webp"
             alt="Offline"
             style={{ width: 32, height: 32, borderRadius: 8, objectFit: 'contain' }}
           />
@@ -1122,7 +1108,7 @@ export default function App() {
                   }}
                 >
                   <img
-                    src="/mascot/loading.jpg"
+                    src="/mascot/loading.webp"
                     alt="Loading map"
                     style={{ width: 84, height: 84, objectFit: 'contain' }}
                   />
@@ -1352,7 +1338,7 @@ export default function App() {
           <EmptyState
             icon={
               <img
-                src="/mascot/empty.jpg"
+                src="/mascot/empty.webp"
                 alt="No circle members yet"
                 style={{ width: 92, height: 92, objectFit: 'contain' }}
               />
@@ -1399,7 +1385,7 @@ export default function App() {
           />
           <div className="card card-sos" style={{ textAlign: 'center' }}>
             <img
-              src="/mascot/sos.jpg"
+              src="/mascot/sos.webp"
               alt="Emergency SOS mascot"
               style={{ width: 92, height: 92, objectFit: 'contain', margin: '0 auto' }}
             />
@@ -1945,7 +1931,7 @@ export default function App() {
       >
         <div className="stack-12">
           <img
-            src="/mascot/guide.jpg"
+            src="/mascot/guide.webp"
             alt="NAA RA guide mascot"
             style={{ width: 84, height: 84, objectFit: 'contain', margin: '0 auto' }}
           />
@@ -2079,7 +2065,7 @@ export default function App() {
       >
         <div className="stack-12" style={{ textAlign: 'center' }}>
           <img
-            src="/mascot/permission.jpg"
+            src="/mascot/permission.webp"
             alt="NAA RA location permission mascot"
             style={{ width: 88, height: 88, objectFit: 'contain', margin: '0 auto' }}
           />
@@ -2107,7 +2093,7 @@ export default function App() {
       >
         <div className="stack-12" style={{ textAlign: 'center' }}>
           <img
-            src="/mascot/goodbye.jpg"
+            src="/mascot/goodbye.webp"
             alt="Log out confirmation"
             style={{ width: 84, height: 84, objectFit: 'contain', margin: '0 auto' }}
           />
@@ -2141,7 +2127,7 @@ export default function App() {
       >
         <div className="stack-12" style={{ textAlign: 'center' }}>
           <img
-            src="/mascot/confirm.jpg"
+            src="/mascot/confirm.webp"
             alt="Delete account confirmation"
             style={{ width: 84, height: 84, objectFit: 'contain', margin: '0 auto' }}
           />
