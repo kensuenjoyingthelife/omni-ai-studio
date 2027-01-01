@@ -21,6 +21,8 @@ import {
   ClockCounterClockwise,
   MagnifyingGlass,
   Camera,
+  X,
+  PencilSimple,
 } from '@phosphor-icons/react';
 import {
   TopBar,
@@ -815,12 +817,50 @@ export default function App() {
             <input
               type="search"
               className="field"
-              style={{ paddingLeft: 40, minHeight: 42, borderRadius: 999 }}
+              style={{
+                paddingLeft: 40,
+                paddingRight: searchQuery ? 40 : 14,
+                minHeight: 42,
+                borderRadius: 999,
+              }}
               placeholder="Search saved places or circle members"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
+            {searchQuery && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => setSearchQuery('')}
+                style={{
+                  position: 'absolute',
+                  right: 10,
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  width: 26,
+                  height: 26,
+                  borderRadius: '50%',
+                  border: 'none',
+                  background: 'var(--surface-soft)',
+                  color: 'var(--text-sec)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                }}
+              >
+                <X size={14} weight="bold" />
+              </button>
+            )}
           </div>
+
+          {q && matchingPlaces.length === 0 && matchingMembers.length === 0 && (
+            <div className="card" style={{ padding: '10px 14px' }}>
+              <span className="t-small">
+                No matching place or member for &quot;{searchQuery.trim()}&quot;.
+              </span>
+            </div>
+          )}
 
           {(matchingPlaces.length > 0 || matchingMembers.length > 0) && (
             <div className="card" style={{ padding: 10, gap: 6 }}>
@@ -1120,15 +1160,40 @@ export default function App() {
                       {p.lng.toFixed(5)}
                     </div>
                   </button>
-                  <button
-                    type="button"
-                    className="round-btn"
-                    style={{ width: 38, height: 38 }}
-                    aria-label={`Delete ${p.name}`}
-                    onClick={() => handleDeletePlace(p.id)}
-                  >
-                    <Trash size={16} color="var(--sos)" />
-                  </button>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <button
+                      type="button"
+                      className="round-btn"
+                      style={{ width: 36, height: 36 }}
+                      aria-label={`Route to ${p.name}`}
+                      onClick={() => handleSelectMember({ name: p.name, lat: p.lat, lng: p.lng })}
+                    >
+                      <NavigationArrow size={15} color="var(--brand-dark)" />
+                    </button>
+                    <button
+                      type="button"
+                      className="round-btn"
+                      style={{ width: 36, height: 36 }}
+                      aria-label={`Edit ${p.name}`}
+                      onClick={() => {
+                        setEditingPlaceId(p.id);
+                        setPlaceName(p.name);
+                        setPlaceKind(p.kind || 'pin');
+                        setPlaceSheetOpen(true);
+                      }}
+                    >
+                      <PencilSimple size={15} color="var(--text)" />
+                    </button>
+                    <button
+                      type="button"
+                      className="round-btn"
+                      style={{ width: 36, height: 36 }}
+                      aria-label={`Delete ${p.name}`}
+                      onClick={() => handleDeletePlace(p.id)}
+                    >
+                      <Trash size={15} color="var(--sos)" />
+                    </button>
+                  </div>
                 </div>
               ))
             )}
