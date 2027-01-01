@@ -1,20 +1,55 @@
 import React, { useEffect, useRef } from 'react';
-import { Map as MapLibreMap, Marker, NavigationControl } from 'maplibre-gl';
+import {
+  Map as MapLibreMap,
+  LngLatBounds,
+  Marker,
+  NavigationControl,
+} from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 // Default center: Misamis Occidental (owner reference coordinate)
 export const DEFAULT_CENTER = [123.7514644, 8.061049];
 export const DEFAULT_ZOOM = 16.5;
 
+export function fitMapToMembers(map, userCoords, members = []) {
+  if (!map) return false;
+  const points = [];
+  if (userCoords && typeof userCoords.lng === 'number' && typeof userCoords.lat === 'number') {
+    points.push([userCoords.lng, userCoords.lat]);
+  }
+  members.forEach((m) => {
+    if (typeof m.lng === 'number' && typeof m.lat === 'number') {
+      points.push([m.lng, m.lat]);
+    }
+  });
+
+  if (points.length === 0) {
+    map.flyTo({ center: DEFAULT_CENTER, zoom: DEFAULT_ZOOM });
+    return false;
+  }
+  if (points.length === 1) {
+    map.flyTo({ center: points[0], zoom: 17 });
+    return true;
+  }
+
+  const bounds = new LngLatBounds(points[0], points[0]);
+  points.forEach((pt) => bounds.extend(pt));
+  map.fitBounds(bounds, { padding: 56, maxZoom: 17, duration: 600 });
+  return true;
+}
+
 export default function LiveMap({
   is3d = false,
   places = [],
+  members = [],
   userCoords = null,
+  onSelectMember,
   onReady,
 }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const placeMarkersRef = useRef([]);
+  const memberMarkersRef = useRef([]);
   const userMarkerRef = useRef(null);
 
   useEffect(() => {
@@ -44,6 +79,8 @@ export default function LiveMap({
     return () => {
       placeMarkersRef.current.forEach((m) => m.remove());
       placeMarkersRef.current = [];
+      memberMarkersRef.current.forEach((m) => m.remove());
+      memberMarkersRef.current = [];
       if (userMarkerRef.current) userMarkerRef.current.remove();
       map.remove();
       mapRef.current = null;
@@ -75,6 +112,7 @@ export default function LiveMap({
     const lngLat = [userCoords.lng, userCoords.lat];
     if (!userMarkerRef.current) {
       const el = document.createElement('div');
+      el.title = 'You';
       el.style.width = '20px';
       el.style.height = '20px';
       el.style.borderRadius = '50%';
@@ -88,6 +126,48 @@ export default function LiveMap({
       userMarkerRef.current.setLngLat(lngLat);
     }
   }, [userCoords]);
+
+  // Render compact, clutter-free circular avatar pins for all circle members
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    memberMarkersRef.current.forEach((m) => m.remove());
+    memberMarkersRef.current = [];
+
+    members.forEach((member) => {
+      if (typeof member.lng !== 'number' || typeof member.lat !== 'number') return;
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.title = member.nickname || member.name || 'Member';
+      el.setAttribute('aria-label', member.nickname || member.name || 'Member');
+      el.style.width = '34px';
+      el.style.height = '34px';
+      el.style.borderRadius = '50%';
+      el.style.background = '#C2410C';
+      el.style.color = '#FFFFFF';
+      el.style.border = '2.5px solid #FFFFFF';
+      el.style.boxShadow = '0 3px 10px rgba(0,0,0,0.24)';
+      el.style.fontSize = '11px';
+      el.style.fontWeight = '700';
+      el.style.display = 'flex';
+      el.style.alignItems = 'center';
+      el.style.justifyContent = 'center';
+      el.style.cursor = 'pointer';
+      el.textContent = (member.nickname || member.name || 'M')
+        .slice(0, 2)
+        .toUpperCase();
+
+      if (onSelectMember) {
+        el.addEventListener('click', () => onSelectMember(member));
+      }
+
+      const marker = new Marker({ element: el })
+        .setLngLat([member.lng, member.lat])
+        .addTo(map);
+      memberMarkersRef.current.push(marker);
+    });
+  }, [members, onSelectMember]);
 
   // Render custom saved places (Purok, Barangay, Home, Work, School)
   useEffect(() => {
@@ -123,8 +203,7 @@ export default function LiveMap({
       ref={containerRef}
       style={{
         width: '100%',
-        height: '100%',
-        minHeight: 360,
+        height: 380,
         borderRadius: 22,
         overflow: 'hidden',
         border: '1px solid var(--border)',

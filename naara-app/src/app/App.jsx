@@ -32,7 +32,7 @@ import {
   AppHeader,
 } from '../components/ui';
 import { MESSAGES } from '../i18n/messages';
-import LiveMap, { DEFAULT_CENTER } from '../features/map/LiveMap';
+import LiveMap, { DEFAULT_CENTER, fitMapToMembers } from '../features/map/LiveMap';
 import { isSupabaseConfigured } from '../lib/supabase';
 import {
   getSession,
@@ -213,10 +213,12 @@ export default function App() {
   };
 
   const handleFitEveryone = () => {
-    const map = mapInstanceRef.current;
-    if (!map) return;
-    map.flyTo({ center: DEFAULT_CENTER, zoom: 16.5 });
-    setToast('Centered on Misamis Occidental.');
+    const fitted = fitMapToMembers(mapInstanceRef.current, userCoords, []);
+    setToast(
+      fitted
+        ? 'Showing everyone currently sharing on the map.'
+        : 'Centered on Misamis Occidental.'
+    );
   };
 
   const handleSavePlace = () => {
