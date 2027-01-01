@@ -196,6 +196,93 @@ export default function LiveMap({
     });
   }, [is3d]);
 
+  const animateMarkerTo = (marker, targetLngLat, duration = 650) => {
+    const start = marker.getLngLat();
+    const startLng = start.lng;
+    const startLat = start.lat;
+    const [endLng, endLat] = targetLngLat;
+    if (
+      Math.abs(startLng - endLng) < 0.000001 &&
+      Math.abs(startLat - endLat) < 0.000001
+    ) {
+      return;
+    }
+    const startTime = performance.now();
+    const step = (now) => {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      marker.setLngLat([
+        startLng + (endLng - startLng) * eased,
+        startLat + (endLat - startLat) * eased,
+      ]);
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  const createNeonPinElement = ({ label, isYou = false, title = '' }) => {
+    const wrap = document.createElement(isYou ? 'div' : 'button');
+    if (!isYou) wrap.type = 'button';
+    wrap.title = title;
+    wrap.setAttribute('aria-label', title);
+    wrap.style.display = 'flex';
+    wrap.style.flexDirection = 'column';
+    wrap.style.alignItems = 'center';
+    wrap.style.background = 'none';
+    wrap.style.border = 'none';
+    wrap.style.padding = '0';
+    wrap.style.cursor = isYou ? 'default' : 'pointer';
+
+    const head = document.createElement('div');
+    if (isYou) {
+      head.style.padding = '4px 10px';
+      head.style.borderRadius = '999px';
+      head.style.background = '#FFFFFF';
+      head.style.color = '#C2410C';
+      head.style.border = '2px solid #FF6B00';
+      head.style.boxShadow =
+        '0 0 12px rgba(255, 107, 0, 0.72), 0 3px 10px rgba(0, 0, 0, 0.25)';
+      head.style.fontSize = '11px';
+      head.style.fontWeight = '800';
+      head.style.letterSpacing = '0.04em';
+    } else {
+      head.style.width = '34px';
+      head.style.height = '34px';
+      head.style.borderRadius = '50%';
+      head.style.background = '#FF6B00';
+      head.style.color = '#FFFFFF';
+      head.style.border = '2.5px solid #FFFFFF';
+      head.style.boxShadow =
+        '0 0 14px rgba(255, 107, 0, 0.78), 0 4px 12px rgba(0, 0, 0, 0.28)';
+      head.style.fontSize = '11px';
+      head.style.fontWeight = '800';
+      head.style.display = 'flex';
+      head.style.alignItems = 'center';
+      head.style.justifyContent = 'center';
+    }
+    head.textContent = label;
+
+    const stem = document.createElement('div');
+    stem.style.width = '2.5px';
+    stem.style.height = isYou ? '20px' : '26px';
+    stem.style.background =
+      'linear-gradient(180deg, #FF6B00 0%, rgba(255, 107, 0, 0.28) 100%)';
+    stem.style.boxShadow = '0 0 8px rgba(255, 107, 0, 0.8)';
+
+    const dot = document.createElement('div');
+    dot.style.width = '10px';
+    dot.style.height = '10px';
+    dot.style.borderRadius = '50%';
+    dot.style.background = '#FF6B00';
+    dot.style.border = '2px solid #FFFFFF';
+    dot.style.boxShadow = '0 0 12px rgba(255, 107, 0, 0.95)';
+
+    wrap.appendChild(head);
+    wrap.appendChild(stem);
+    wrap.appendChild(dot);
+    return wrap;
+  };
+
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -209,19 +296,16 @@ export default function LiveMap({
 
     const lngLat = [userCoords.lng, userCoords.lat];
     if (!userMarkerRef.current) {
-      const el = document.createElement('div');
-      el.title = 'You';
-      el.style.width = '20px';
-      el.style.height = '20px';
-      el.style.borderRadius = '50%';
-      el.style.background = '#FD5E01';
-      el.style.border = '3px solid #FFFFFF';
-      el.style.boxShadow = '0 2px 10px rgba(0,0,0,0.28)';
-      userMarkerRef.current = new Marker({ element: el })
+      const el = createNeonPinElement({
+        label: 'YOU',
+        isYou: true,
+        title: 'Your live location',
+      });
+      userMarkerRef.current = new Marker({ element: el, anchor: 'bottom' })
         .setLngLat(lngLat)
         .addTo(map);
     } else {
-      userMarkerRef.current.setLngLat(lngLat);
+      animateMarkerTo(userMarkerRef.current, lngLat);
     }
   }, [userCoords]);
 
@@ -234,32 +318,18 @@ export default function LiveMap({
 
     members.forEach((member) => {
       if (typeof member.lng !== 'number' || typeof member.lat !== 'number') return;
-      const el = document.createElement('button');
-      el.type = 'button';
-      el.title = member.nickname || member.name || 'Member';
-      el.setAttribute('aria-label', member.nickname || member.name || 'Member');
-      el.style.width = '34px';
-      el.style.height = '34px';
-      el.style.borderRadius = '50%';
-      el.style.background = '#C2410C';
-      el.style.color = '#FFFFFF';
-      el.style.border = '2.5px solid #FFFFFF';
-      el.style.boxShadow = '0 3px 10px rgba(0,0,0,0.24)';
-      el.style.fontSize = '11px';
-      el.style.fontWeight = '700';
-      el.style.display = 'flex';
-      el.style.alignItems = 'center';
-      el.style.justifyContent = 'center';
-      el.style.cursor = 'pointer';
-      el.textContent = (member.nickname || member.name || 'M')
-        .slice(0, 2)
-        .toUpperCase();
+      const name = member.nickname || member.name || 'Member';
+      const el = createNeonPinElement({
+        label: name.slice(0, 2).toUpperCase(),
+        isYou: false,
+        title: name,
+      });
 
       if (onSelectMember) {
         el.addEventListener('click', () => onSelectMember(member));
       }
 
-      const marker = new Marker({ element: el })
+      const marker = new Marker({ element: el, anchor: 'bottom' })
         .setLngLat([member.lng, member.lat])
         .addTo(map);
       memberMarkersRef.current.push(marker);
