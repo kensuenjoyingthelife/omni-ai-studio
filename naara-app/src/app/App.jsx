@@ -108,6 +108,7 @@ export default function App() {
   const [sosHolding, setSosHolding] = useState(false);
   const [sosCountdown, setSosCountdown] = useState(6);
   const [sosSent, setSosSent] = useState(false);
+  const [markedSafe, setMarkedSafe] = useState(false);
 
   const [placeSheetOpen, setPlaceSheetOpen] = useState(false);
   const [labelSheetOpen, setLabelSheetOpen] = useState(false);
@@ -1407,8 +1408,8 @@ export default function App() {
           />
           <div className="card card-sos" style={{ textAlign: 'center' }}>
             <img
-              src="/mascot/sos.webp"
-              alt="Emergency SOS mascot"
+              src={markedSafe ? '/mascot/safe.webp' : '/mascot/sos.webp'}
+              alt={markedSafe ? 'Marked as safe mascot' : 'Emergency SOS mascot'}
               style={{ width: 92, height: 92, objectFit: 'contain', margin: '0 auto' }}
             />
             <p className="t-sec">{t.sosHint}</p>
@@ -1508,6 +1509,7 @@ export default function App() {
               className="btn btn-secondary"
               onClick={() => {
                 setSosSent(false);
+                setMarkedSafe(true);
                 logEvent('safe', 'Marked as safe');
                 setToast('Marked as safe.');
               }}
