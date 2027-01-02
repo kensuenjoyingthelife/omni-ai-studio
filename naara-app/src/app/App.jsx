@@ -484,6 +484,7 @@ export default function App() {
   };
 
   const startHoldSos = () => {
+    setMarkedSafe(false);
     setSosHolding(true);
     setSosCountdown(6);
     if (navigator.vibrate) navigator.vibrate(40);
